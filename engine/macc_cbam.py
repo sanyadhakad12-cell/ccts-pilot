@@ -125,9 +125,10 @@ def compute_cbam_liability(
     uk_cbam_rate_gbp = uk_cbam_rate_gbp if uk_cbam_rate_gbp is not None else currency.get("uk_cbam_rate_gbp_per_tco2", 45.0)
 
     sector = plant_row.get("Sector", "")
-    actual_prod = plant_row.get("Actual_Production", 0) or 0
-    baseline_gei = plant_row.get("Baseline_GEI", 0) or 0
-    emissions_tco2 = actual_prod * baseline_gei
+    actual_prod = float(plant_row.get("Actual_Production", 0) or 0)
+    baseline_gei = float(plant_row.get("Baseline_GEI", 0) or 0)
+    active_gei = float(plant_row.get("Mode_GEI", 0) or 0) or baseline_gei
+    emissions_tco2 = actual_prod * active_gei
 
     # Domestic CCTS liability: applies strictly to compliance shortfall (Expected_Purchases_Demand), NOT total gross emissions
     deficit_tco2 = float(plant_row.get("Expected_Purchases_Demand", 0.0) or 0.0)
