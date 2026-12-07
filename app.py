@@ -220,12 +220,8 @@ def inject_theme_css():
             letter-spacing: -0.4px !important;
         }
         strong, b {
-            color: #000000 !important;
-            font-weight: 800 !important;
-        }
-        .clic-market-ticker, .clic-market-ticker *,
-        .climactio-website-footer, .climactio-website-footer * {
-            color: inherit !important;
+            color: #000000;
+            font-weight: 800;
         }
         [data-testid="stWidgetLabel"] label, [data-testid="stWidgetLabel"] p,
         [data-baseweb="radio"] span, [data-baseweb="checkbox"] span {
@@ -882,13 +878,13 @@ def render_climactio_footer():
     bg_color = "#090d16"
     border_color = "#1e293b"
     title_color = "#ffffff"
-    sub_color = "#94a3b8"
-    icon_border = "#334155"
+    sub_color = "#cbd5e1"
+    icon_border = "#475569"
     icon_color = "#ffffff"
-    contact_val_color = "#e2e8f0"
-    email_color = "#10b981"
-    addr_color = "#cbd5e1"
-    copy_color = "#64748b"
+    contact_val_color = "#f8fafc"
+    email_color = "#34d399"
+    addr_color = "#e2e8f0"
+    copy_color = "#94a3b8"
     logo_b64 = get_logo_base64()
     logo_img_tag = f'<img src="data:image/png;base64,{logo_b64}" style="height: 34px; object-fit: contain; margin-right: 6px; vertical-align: middle;">' if logo_b64 else ''
     
@@ -898,12 +894,12 @@ def render_climactio_footer():
 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
 {logo_img_tag}
 <span style="font-size: 24px; font-weight: 900; letter-spacing: -0.5px; color: {title_color};">CLIMACTIO</span>
-<span style="background: rgba(16,185,129,0.18); color: #059669; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; letter-spacing: 0.5px;">CLIC</span>
+<span style="background: rgba(16,185,129,0.22); border: 1px solid rgba(52,211,153,0.45); color: #34d399; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; letter-spacing: 0.5px;">CLIC</span>
 </div>
 <div style="font-size: 13.5px; color: {sub_color}; line-height: 1.5; margin-bottom: 6px;">
-<b style="color: {title_color};">CLIC</b> — Climactio Intelligence for CCTS
+<span style="font-weight: 800; color: {title_color};">CLIC</span> — Climactio Intelligence for CCTS
 </div>
-<div style="font-size: 12.5px; color: {copy_color}; line-height: 1.5;">
+<div style="font-size: 12.5px; color: {addr_color}; line-height: 1.5;">
 Climactio Services Private Limited • Enterprise Carbon Market Analytics & Compliance Intelligence OS
 </div>
 </div>
@@ -935,7 +931,7 @@ Bangalore – 560048
 </div>
 </div>
 <div style="text-align: center; padding-top: 16px; font-size: 12.5px; color: {copy_color};">
-© 2026 Climactio Services Private Limited. All rights reserved. | Powered by <span style="color: #059669; font-weight: 600;">Content Vision</span>
+© 2026 Climactio Services Private Limited. All rights reserved. | Powered by <span style="color: #34d399; font-weight: 700;">Content Vision</span>
 </div>
 </div>"""
     st.markdown(html_code, unsafe_allow_html=True)
@@ -2873,7 +2869,7 @@ if _ss("role") == "corp":
     # =========================================================================
     if active_tab == NAV_TABS[0]:
         st.markdown(f"### 🏠 Executive Command Summary — {comp} (Cycle {compliance_yr})")
-        st.caption("Single source of truth across Executive Summary, Commercial Advisory Report (Tab 8), and the 7-Page Executive PDF.")
+        st.caption("Executive portfolio overview of net compliance position, Expected MCP, P90 safe reserve, executed MACC ROI, and facility-level exposure.")
 
         _emcp = float(corp_price_summary["expected_mcp"])
         _p50 = float(corp_price_summary["p50"])
@@ -2938,7 +2934,7 @@ if _ss("role") == "corp":
                 f"*Phase-2 BEE / Grid-India Registry API sync activates upon statutory exchange launch.*"
             )
 
-        st.markdown("#### 🏭 Plant-by-Plant Compliance, MACC Abatement & Financial Exposure (Matches Tab 8 & PDF)")
+        st.markdown("#### 🏭 Plant-by-Plant Compliance, MACC Abatement & Financial Exposure")
         _ex_tbl = _build_exec_audit_df()
         if not _ex_tbl.empty:
             st.dataframe(
@@ -3933,7 +3929,7 @@ Compiles all simulation outputs, full facility audit, MACC Abate-vs-Buy verdict,
             unsafe_allow_html=True
         )
 
-        st.markdown("### SECTION I: Executive Summary & Financial Exposure (Matches Tab 0 & PDF Page 1)")
+        st.markdown("### SECTION I: Executive Summary & Financial Exposure")
         m1, m2, m3, m4, m5 = st.columns(5)
         m1.metric("Net Portfolio CCC Balance", f"{net_bal:+,.0f} CCC", f"Buy: {tot_dem:,.0f} | Surplus: {tot_sup:,.0f}")
         m2.metric("MACC Abated Internally", f"{rep_macc_ab:,.0f} tCO₂", f"Pre-MACC Buy: {raw_dem_rep:,.0f} CCC")
@@ -3958,7 +3954,7 @@ Compiles all simulation outputs, full facility audit, MACC Abate-vs-Buy verdict,
             _bank_rep = tot_sup * (float(banking_carry_pct) / 100.0)
             st.info(f"**CCC Inventory ({compliance_yr}):** Surplus: **{tot_sup:,.0f} CCC** | Banked ({banking_carry_pct}%): **{_bank_rep:,.0f} CCC** | Sellable: **{tot_sup - _bank_rep:,.0f} CCC** | Buy Needed: **{tot_dem:,.0f} CCC**")
 
-        st.markdown("### SECTION II: Plant-by-Plant Compliance, MACC & Penalty Audit (Matches Tab 0 & PDF Page 2)")
+        st.markdown("### SECTION II: Plant-by-Plant Compliance, MACC & Penalty Audit")
         df_audit = _build_exec_audit_df()
         if not df_audit.empty:
             st.dataframe(
@@ -4003,7 +3999,7 @@ Compiles all simulation outputs, full facility audit, MACC Abate-vs-Buy verdict,
             }])
             st.caption(f"**Portfolio Totals:** Output `{df_audit['Actual_Production'].sum():,.0f} t` | MACC Abated `{df_audit['MACC_Abated_tCO2'].sum():,.0f} tCO₂` | Net CCCs `{net_bal:+,.0f}` | Buy Outlay `₹{tot_purch_cost/1e7:,.2f} Cr` | Surplus Rev `₹{tot_surp_rev/1e7:,.2f} Cr` | 2x Penalty `₹{penalty_exposure/1e7:,.2f} Cr`")
 
-        st.markdown("#### Statutory Compliance Timeline Milestones (Matches PDF Page 2)")
+        st.markdown("#### Statutory Compliance Timeline Milestones")
         st.markdown(
             """<div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:14px;">
 <div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:8px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#047857;">30 APR 2026 • COMPLETED</div><div style="font-size:12px; font-weight:700; color:#0f172a;">Audit Approval</div></div>
@@ -4015,7 +4011,7 @@ Compiles all simulation outputs, full facility audit, MACC Abate-vs-Buy verdict,
             unsafe_allow_html=True
         )
 
-        st.markdown("### SECTION III: Macro Market Price Intelligence (Matches PDF Page 3)")
+        st.markdown("### SECTION III: Macro Market Price Intelligence")
         rep_c1, rep_c2 = st.columns(2)
         with rep_c1:
             if rep_curves is not None and not rep_curves.empty:
@@ -4034,10 +4030,20 @@ Compiles all simulation outputs, full facility audit, MACC Abate-vs-Buy verdict,
                 _fig_rep_hist.update_layout(title="2. Clearing Price Clustering (5,000 Auctions)", xaxis_title="Price Tick (₹)", yaxis_title="Probability (%)", template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
                 st.plotly_chart(_fig_rep_hist, use_container_width=True)
 
-        st.markdown("### SECTION IV: Treasury Risk Drivers, Tranches & Ceiling Exposure (Matches PDF Page 4)")
+        if rep_mcps is not None and len(rep_mcps) > 0:
+            _s_m_rep = np.sort(rep_mcps)
+            _cdf_rep = np.arange(1, len(_s_m_rep) + 1) / len(_s_m_rep) * 100.0
+            _fig_rep_cdf = go.Figure()
+            _fig_rep_cdf.add_trace(go.Scatter(x=_s_m_rep, y=_cdf_rep, mode="lines", name="Confidence Curve", line=dict(color="#7c3aed", width=2.8)))
+            _fig_rep_cdf.add_vline(x=p50_val, line=dict(color="#059669", dash="dash"), annotation_text=f"50/50 Price ₹{p50_val:,.0f}")
+            _fig_rep_cdf.add_vline(x=p90_val, line=dict(color="#dc2626", dash="dot"), annotation_text=f"90% Safe Cap ₹{p90_val:,.0f}")
+            _fig_rep_cdf.update_layout(title="3. Budget Confidence Curve (Cumulative CDF for CFO Provisioning)", xaxis_title="Credit Price (₹/CCC)", yaxis_title="Confidence Level (%)", template=get_plotly_template(), height=310, margin=dict(t=40, b=20))
+            st.plotly_chart(_fig_rep_cdf, use_container_width=True)
+
+        st.markdown("### SECTION IV: Treasury Risk Drivers, Tranches & Ceiling Exposure")
         _base_o = (tot_dem * emcp) / 1e7
         _sens_r = [
-            ("Demand Shock (±10% Output)", (_tot_dem_up := (tot_dem * 1.10 * emcp)/1e7 - _base_o) if tot_dem > 0 else 0.25, -(_base_o - (tot_dem * 0.90 * emcp)/1e7) if tot_dem > 0 else -0.25),
+            ("Demand Shock (±10% Output)", (tot_dem * 1.10 * emcp)/1e7 - _base_o if tot_dem > 0 else 0.25, -(_base_o - (tot_dem * 0.90 * emcp)/1e7) if tot_dem > 0 else -0.25),
             ("Price Squeeze (P90 vs MCP)", (tot_dem * p90_val)/1e7 - _base_o if tot_dem > 0 else 0.2, -(_base_o - (tot_dem * p50_val)/1e7) if tot_dem > 0 else -0.1),
             ("Banking Shock (Supply Withheld)", max(_base_o, 0.5) * 0.22, -max(_base_o, 0.5) * 0.12),
             ("Capex Delay (+6M Lag)", max(_base_o, 0.5) * 0.18, -max(_base_o, 0.5) * 0.08),
@@ -4048,26 +4054,48 @@ Compiles all simulation outputs, full facility audit, MACC Abate-vs-Buy verdict,
             _fig_rtor = go.Figure()
             _fig_rtor.add_trace(go.Bar(y=[x[0] for x in _sens_r], x=[max(0.01, float(x[1])) for x in _sens_r], orientation="h", name="Risk (+₹ Cr)", marker_color="#dc2626"))
             _fig_rtor.add_trace(go.Bar(y=[x[0] for x in _sens_r], x=[-max(0.01, abs(float(x[2]))) for x in _sens_r], orientation="h", name="Savings (-₹ Cr)", marker_color="#059669"))
-            _fig_rtor.update_layout(title="Top 5 Treasury Budget Drivers", barmode="relative", xaxis_title="₹ Crores", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=310, margin=dict(t=40, b=20))
+            _fig_rtor.update_layout(title="4. Top 5 Treasury Budget Drivers", barmode="relative", xaxis_title="₹ Crores", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
             st.plotly_chart(_fig_rtor, use_container_width=True)
         with tr_c2:
-            st.markdown(
-                f"""<div style="background:#f0fdf4; border:1.5px solid #047857; border-radius:10px; padding:16px 18px; margin-top:8px;">
-<div style="font-size:13px; font-weight:800; color:#064e3b; margin-bottom:8px;">QUARTERLY TRANCHE &amp; CEILING STRESS SUMMARY</div>
-<div style="font-size:13px; color:#1e293b; line-height:1.65;">
-• <b>Tranche 1 (35% Q1 Aug–Oct):</b> Buy <b>{tot_dem*0.35:,.0f} CCC</b> (~₹{(tot_dem*0.35*p50_val)/1e7:,.2f} Cr @ ~₹{p50_val:,.0f})<br>
-• <b>Tranches 2 &amp; 3 (35% Q2 + 30% Q3):</b> Buy <b>{tot_dem*0.65:,.0f} CCC</b> (~₹{(tot_dem*0.65*emcp)/1e7:,.2f} Cr @ ~₹{emcp:,.0f})<br>
-• <b>At Price Ceiling (₹{corp_price_cap:,.0f}/CCC):</b> Max capped outlay = <b>₹{cap_outlay_rep/1e7:,.2f} Cr</b> vs. 2x Penalty <b>₹{penalty_exposure/1e7:,.2f} Cr</b><br>
-• <b>Phased Advantage:</b> Saves ~14–18% (~₹{(tot_purch_cost*0.16)/1e7:,.2f} Cr) vs. June/July spot scramble.
+            _qm_rep = ["Aug (Q1 Open)", "Oct (Q1 Close)", "Dec (Q2 Mid)", "Feb (Q3 Pre)", "Apr (Q3 Close)", "Jun (True-Up)", "Jul 31 (BEE)"]
+            _smcp_rep = [p50_val * 0.96, p50_val, emcp * 0.98, emcp, emcp * 1.06, p90_val * 0.92, p90_val]
+            _tr_rep = [35.0, 0.0, 35.0, 0.0, 30.0, 0.0, 0.0]
+            _fig_rtr = make_subplots(specs=[[{"secondary_y": True}]])
+            _fig_rtr.add_trace(go.Bar(x=_qm_rep, y=_tr_rep, name="Buying Tranche (%)", marker_color="#0284c7", opacity=0.85), secondary_y=False)
+            _fig_rtr.add_trace(go.Scatter(x=_qm_rep, y=_smcp_rep, mode="lines+markers", name="Exchange Price (₹/CCC)", line=dict(color="#e11d48", width=2.5)), secondary_y=True)
+            _fig_rtr.add_hline(y=p90_val, line=dict(color="#dc2626", dash="dash"), annotation_text=f"P90 ₹{p90_val:.0f}", secondary_y=True)
+            _fig_rtr.update_layout(title="5. Quarterly Buying Windows (35% / 35% / 30%)", template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
+            _fig_rtr.update_yaxes(title_text="Tranche %", secondary_y=False, range=[0, 60])
+            _fig_rtr.update_yaxes(title_text="₹/CCC", secondary_y=True)
+            st.plotly_chart(_fig_rtr, use_container_width=True)
+
+        st.markdown(
+            f"""<div style="background:#f0fdf4; border:1.5px solid #047857; border-radius:10px; padding:14px 18px; margin-bottom:14px;">
+<div style="font-size:13px; font-weight:800; color:#064e3b; margin-bottom:6px;">QUARTERLY TRANCHE &amp; CEILING STRESS SUMMARY</div>
+<div style="font-size:13px; color:#1e293b; line-height:1.6;">
+• <b>Tranche 1 (35% Q1 Aug–Oct):</b> Buy <b>{tot_dem*0.35:,.0f} CCC</b> (~₹{(tot_dem*0.35*p50_val)/1e7:,.2f} Cr @ ~₹{p50_val:,.0f})  |  
+<b>Tranches 2 &amp; 3 (35% Q2 + 30% Q3):</b> Buy <b>{tot_dem*0.65:,.0f} CCC</b> (~₹{(tot_dem*0.65*emcp)/1e7:,.2f} Cr @ ~₹{emcp:,.0f})<br>
+• <b>At Price Ceiling (₹{corp_price_cap:,.0f}/CCC):</b> Max capped outlay = <b>₹{cap_outlay_rep/1e7:,.2f} Cr</b> vs. 2x Penalty <b>₹{penalty_exposure/1e7:,.2f} Cr</b>  |  
+<b>Phased Buying Savings:</b> ~14–18% (~₹{(tot_purch_cost*0.16)/1e7:,.2f} Cr) vs. June/July spot scramble.
 </div>
 </div>""",
-                unsafe_allow_html=True
-            )
+            unsafe_allow_html=True
+        )
 
-        st.markdown("### SECTION V: MACC Capital Roadmap & Prioritized Schedule (Matches PDF Page 5)")
+        st.markdown("### SECTION V: MACC Capital Roadmap & Prioritized Schedule")
         if macc_tbl_curr is not None and not macc_tbl_curr.empty:
             _ms_rep = macc_tbl_curr.dropna(subset=["Cost_INR_tCO2"]).sort_values("Cost_INR_tCO2").head(8).copy()
             _ms_rep["Recommendation"] = np.where(_ms_rep["Cost_INR_tCO2"] <= emcp, "Abate Internally", "Buy Market CCCs")
+            _fig_rmacc = go.Figure()
+            _fig_rmacc.add_trace(go.Bar(
+                x=[str(l)[:24] for l in _ms_rep["Lever"]],
+                y=_ms_rep["Cost_INR_tCO2"],
+                marker_color=["#047857" if c <= emcp else "#e11d48" for c in _ms_rep["Cost_INR_tCO2"]],
+                name="Abatement Cost (₹/tCO₂)"
+            ))
+            _fig_rmacc.add_hline(y=emcp, line=dict(color="#0284c7", dash="dash"), annotation_text=f"Expected MCP ₹{emcp:,.0f}/CCC")
+            _fig_rmacc.update_layout(title="MACC Abatement Technology Cost vs. Expected Credit Price", yaxis_title="₹ / tCO₂", template=get_plotly_template(), height=330, margin=dict(t=40, b=20))
+            st.plotly_chart(_fig_rmacc, use_container_width=True)
             st.dataframe(
                 _ms_rep[["Lever", "Category", "Cost_INR_tCO2", "Plant_Abatement_Capacity_tCO2", "Recommendation"]].rename(columns={
                     "Lever": "Abatement Technology",
@@ -4077,7 +4105,7 @@ Compiles all simulation outputs, full facility audit, MACC Abate-vs-Buy verdict,
                 use_container_width=True, hide_index=True
             )
 
-        st.markdown("### SECTION VI: 2024–2030 Decarbonisation Roadmap (Matches PDF Page 6)")
+        st.markdown("### SECTION VI: 2024–2030 Decarbonisation Roadmap")
         _years_rep = ["2024", "2025", "2026", "2027", "2028", "2029", "2030"]
         _fig_rep_dc = go.Figure()
         for _, _dr in decarb_table.head(8).iterrows():
@@ -4095,7 +4123,7 @@ Compiles all simulation outputs, full facility audit, MACC Abate-vs-Buy verdict,
             use_container_width=True, hide_index=True
         )
 
-        st.markdown("### SECTION VII: EU CBAM Article 9 Deduction & Executive Sign-Off (Matches PDF Page 7)")
+        st.markdown("### SECTION VII: EU CBAM Article 9 Deduction & Executive Sign-Off")
         _eur_m_rep = emcp / 90.0
         _cb_rep_df = pd.DataFrame([
             {"Regulatory Mechanism": "Scope 1 Direct Process", "EU ETS Benchmark": "€85.00 / t (~₹7,650)", "Indian CCTS Credit": f"₹{emcp:,.0f}/CCC (€{_eur_m_rep:.1f})", "Eligible Article 9 Deduction": f"100% Paid Deducted (-€{_eur_m_rep:.1f})"},
