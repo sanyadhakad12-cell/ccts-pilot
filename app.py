@@ -86,7 +86,7 @@ MAIN_SHEET_COLS = [
 # Page Configuration & Dynamic Dual Theme (Light/Dark) — CLIC Branding
 # ---------------------------------------------------------------------------
 st.set_page_config(
-    page_title="CLIC — Climactio Intelligence for CCTS | Climactio Private Services Limited",
+    page_title="CLIC — Climactio Intelligence for CCTS | Climactio Services Private Limited",
     page_icon=LOGO_PATH if os.path.exists(LOGO_PATH) else "🌱",
     layout="wide",
 )
@@ -810,7 +810,7 @@ def render_tab_guide(title: str, subtitle: str, guide_markdown: str):
             st.markdown(guide_markdown)
 
 # ---------------------------------------------------------------------------
-# Responsive Footer (Social & Official Contact) — Climactio Private Services
+# Responsive Footer (Social & Official Contact) — Climactio Services Private
 # ---------------------------------------------------------------------------
 # ---------------------------------------------------------------------------
 # Professional Company Name Formatter (Title Case & Acronym Preservation)
@@ -866,7 +866,7 @@ def render_climactio_footer():
 <b style="color: {title_color};">CLIC</b> — Climactio Intelligence for CCTS
 </div>
 <div style="font-size: 12.5px; color: {copy_color}; line-height: 1.5;">
-Climactio Private Services Limited • Enterprise Carbon Market Analytics & Compliance Intelligence OS
+Climactio Services Private Limited • Enterprise Carbon Market Analytics & Compliance Intelligence OS
 </div>
 </div>
 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 14px;">
@@ -897,7 +897,7 @@ Bangalore – 560048
 </div>
 </div>
 <div style="text-align: center; padding-top: 16px; font-size: 12.5px; color: {copy_color};">
-© 2026 Climactio Private Services Limited. All rights reserved. | Powered by <span style="color: #059669; font-weight: 600;">Content Vision</span>
+© 2026 Climactio Services Private Limited. All rights reserved. | Powered by <span style="color: #059669; font-weight: 600;">Content Vision</span>
 </div>
 </div>"""
     st.markdown(html_code, unsafe_allow_html=True)
@@ -919,7 +919,7 @@ def render_knowledge_base_faq(portal_type: str = "corporate"):
         {
             "cat": "🏛️ CCTS Statutory Regime & Core Architecture",
             "q": "What is CLIC and what is its role in CCTS?",
-            "a": """**CLIC** stands for **Climactio Intelligence for CCTS**, developed and operated by **Climactio Private Services Limited**.
+            "a": """**CLIC** stands for **Climactio Intelligence for CCTS**, developed and operated by **Climactio Services Private Limited**.
             It is Climactio's proprietary enterprise simulation, pricing, and compliance risk analytics platform designed specifically for the Indian Carbon Credit Trading Scheme (CCTS). It enables corporate treasuries, sustainability directors, plant heads, and compliance officers to model 10,000-draw Monte Carlo compliance risks, execute merit-order double-auction price discovery, evaluate MACC decarbonization levers, and assess EU CBAM Article 9 export deductions."""
         },
         {
@@ -1106,8 +1106,8 @@ Importers into the EU are legally entitled to deduct the explicit carbon price p
         },
         {
             "cat": "📋 Data Governance & Support",
-            "q": "How can I contact Climactio Private Services Limited for enterprise advisory or technical support?",
-            "a": """**Climactio Private Services Limited**
+            "q": "How can I contact Climactio Services Private Limited for enterprise advisory or technical support?",
+            "a": """**Climactio Services Private Limited**
 - **Phone:** +91 8660310017
 - **Email:** Kaustav@Climactio.In
 - **Corporate Address:** 3rd Floor, Raj Pinnacle, Doddanekundi Industrial Area, Bangalore – 560048."""
@@ -1181,7 +1181,7 @@ def render_climactio_header(subtitle: str = "Enterprise Carbon Market Architectu
                     <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px; opacity: 0.95;">Climactio Intelligence for CCTS</span>
                 </div>
                 <div style="font-size: 15px; font-weight: 600; color: #059669; margin-top: 3px; letter-spacing: 0.2px;">
-                    Climactio Private Services Limited • {subtitle}
+                    Climactio Services Private Limited • {subtitle}
                 </div>
             </div>
             """,
@@ -1263,7 +1263,7 @@ def render_sidebar_branding():
         f"""<div style="margin-top: -6px; margin-bottom: 12px; padding: 10px 12px; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); border-radius: 10px;">
 <div style="font-size: 20px; font-weight: 900; color: #10b981; letter-spacing: 0.5px; line-height: 1.1;">CLIC</div>
 <div style="font-size: 12.5px; font-weight: 800; color: {c_title}; line-height: 1.25; margin-top: 3px;">Climactio Intelligence for CCTS</div>
-<div style="font-size: 10.5px; color: {c_sub}; margin-top: 2px;">Climactio Private Services Limited</div>
+<div style="font-size: 10.5px; color: {c_sub}; margin-top: 2px;">Climactio Services Private Limited</div>
 </div>""",
         unsafe_allow_html=True
     )
@@ -2100,7 +2100,7 @@ Climactio Intelligence for CCTS (Carbon Credit Trading Scheme)
 </div>
 <div style="text-align: right;">
 <div style="font-size: 11.5px; font-weight: 700; color: {txt_sub}; text-transform: uppercase; letter-spacing: 0.8px;">DEVELOPED & OPERATED BY</div>
-<div style="font-size: 16px; font-weight: 800; color: {txt_main}; margin-top: 3px;">Climactio Private Services Limited</div>
+<div style="font-size: 16px; font-weight: 800; color: {txt_main}; margin-top: 3px;">Climactio Services Private Limited</div>
 <div style="font-size: 12.5px; color: #059669; font-weight: 700; margin-top: 4px;">● Climactio Platform Operational</div>
 </div>
 </div>
@@ -2276,20 +2276,30 @@ if _ss("role") == "corp":
         st.session_state[ov_storage_key] = {}
     user_ov = st.session_state[ov_storage_key]
 
-    # Ingest pending table editor edits immediately
+    # Ingest pending table editor edits immediately (supports Verified Emissions auto-GEI calculation)
     corp_ed_key = f"corp_inline_editor_{comp}_{compliance_yr}"
     if corp_ed_key in st.session_state:
         c_ed_state = st.session_state[corp_ed_key]
         if isinstance(c_ed_state, dict) and "edited_rows" in c_ed_state and c_ed_state["edited_rows"]:
-            for r_i, chgs in c_ed_state["edited_rows"].items():
-                if r_i < len(my_indices):
+            for r_i_raw, chgs in c_ed_state["edited_rows"].items():
+                r_i = int(r_i_raw)
+                if 0 <= r_i < len(my_indices):
                     r_idx = my_indices[r_i]
                     r_reg = str(all_plants.loc[r_idx, "Reg_Number"])
                     if r_reg not in user_ov:
                         user_ov[r_reg] = {}
                     for col_k, val in chgs.items():
-                        user_ov[r_reg][col_k] = float(val) if val is not None else 0.0
-                    if "Mode_GEI" in chgs:
+                        if col_k in ("Baseline_GEI", "Target_GEI", "Base_Production", "Actual_Production", "Min_GEI", "Mode_GEI", "Max_GEI"):
+                            user_ov[r_reg][col_k] = float(val) if val is not None else 0.0
+                    if "Verified_Emissions_tCO2" in chgs and chgs["Verified_Emissions_tCO2"] is not None:
+                        ver_em = float(chgs["Verified_Emissions_tCO2"])
+                        cur_prod_v = float(user_ov[r_reg].get("Actual_Production", all_plants.loc[r_idx, "Actual_Production"]) or 0.0)
+                        if cur_prod_v > 0 and ver_em >= 0:
+                            ver_gei = round(ver_em / cur_prod_v, 6)
+                            user_ov[r_reg]["Mode_GEI"] = ver_gei
+                            user_ov[r_reg]["Min_GEI"] = ver_gei
+                            user_ov[r_reg]["Max_GEI"] = ver_gei
+                    elif "Mode_GEI" in chgs:
                         m_val = float(chgs["Mode_GEI"]) if chgs["Mode_GEI"] is not None else 0.0
                         if "Min_GEI" not in chgs:
                             user_ov[r_reg]["Min_GEI"] = m_val * 0.98 if m_val > 0 else 0.0
@@ -2367,14 +2377,24 @@ if _ss("role") == "corp":
         sb_bgei = st.number_input(f"Baseline Intensity (Fixed) (GEI)", value=cur_bgei, step=0.0001, min_value=0.0, key=k_bgei, format="%.4f", help="Historical audited baseline GHG intensity (Fixed by Bureau of Energy Efficiency).", disabled=True)
         sb_bprod = st.number_input(f"Baseline Output (Fixed) (t)", value=cur_bprod, step=1.0, min_value=0.0, key=k_bprod, format="%.0f", help="Historical audited baseline output in tonnes (Fixed by Bureau of Energy Efficiency).", disabled=True)
 
-        if reg_id not in user_ov: user_ov[reg_id] = {}
-        user_ov[reg_id]["Actual_Production"] = sb_aprod
-        user_ov[reg_id]["Mode_GEI"] = sb_agei
-        user_ov[reg_id]["Min_GEI"] = sb_agei * 0.98 if sb_agei > 0 else 0.0
-        user_ov[reg_id]["Max_GEI"] = sb_agei * 1.02 if sb_agei > 0 else 0.0
-        user_ov[reg_id]["Target_GEI"] = sb_tgei
-        user_ov[reg_id]["Baseline_GEI"] = sb_bgei
-        user_ov[reg_id]["Base_Production"] = sb_bprod
+        sb_changed = (
+            abs(sb_aprod - cur_aprod) > 1e-6
+            or abs(sb_agei - cur_agei) > 1e-7
+            or abs(sb_tgei - cur_tgei) > 1e-7
+        )
+        if sb_changed:
+            if reg_id not in user_ov: user_ov[reg_id] = {}
+            if abs(sb_aprod - cur_aprod) > 1e-6:
+                user_ov[reg_id]["Actual_Production"] = sb_aprod
+            if abs(sb_agei - cur_agei) > 1e-7:
+                user_ov[reg_id]["Mode_GEI"] = sb_agei
+                user_ov[reg_id]["Min_GEI"] = sb_agei * 0.98 if sb_agei > 0 else 0.0
+                user_ov[reg_id]["Max_GEI"] = sb_agei * 1.02 if sb_agei > 0 else 0.0
+            if abs(sb_tgei - cur_tgei) > 1e-7:
+                user_ov[reg_id]["Target_GEI"] = sb_tgei
+            user_ov[reg_id]["Baseline_GEI"] = sb_bgei
+            user_ov[reg_id]["Base_Production"] = sb_bprod
+            st.session_state[ov_storage_key] = user_ov
 
         if st.sidebar.button(f"🔄 Reset {compliance_yr} Inputs to Master", type="secondary", key="reset_all_ov"):
             st.session_state[ov_storage_key] = {}
@@ -2401,13 +2421,14 @@ if _ss("role") == "corp":
                     if k in sim_market_df.columns:
                         sim_market_df.at[idx, k] = val
 
+    my_base_plants = sim_market_df.loc[my_indices].copy()
     sim_market_df = apply_sidebar_adjustments(sim_market_df, compliance_yr, banking_carry_pct, cuf_shock_val)
     my_active_plants = sim_market_df.loc[my_indices].copy()
 
     # Quantitative Simulation & Market Settlement Deck
     st.markdown("""<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-        <span style="font-size: 12px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px;">⚡ Quantitative Simulation & Market Settlement Deck</span>
-        <span style="font-size: 11.5px; color: #10b981; font-weight: 700;">● Monte Carlo PERT Engine Active</span>
+        <span style="font-size: 12px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px;">⚡ Quantitative Simulation & Market Settlement Deck (Live Auto-Sync Enabled)</span>
+        <span style="font-size: 11.5px; color: #10b981; font-weight: 700;">● Monte Carlo + Auction Engines Synchronized</span>
     </div>""", unsafe_allow_html=True)
     col_sim1, col_sim2, col_sim3 = st.columns([1.1, 1.1, 1.4])
     with col_sim1:
@@ -2417,8 +2438,23 @@ if _ss("role") == "corp":
     with col_sim3:
         run_both = st.button("🚀 Execute Full Market Settlement", type="primary", use_container_width=True, key="corp_central_both_btn", help="Synchronously runs 10k Monte Carlo, double-auction clearing, MACC abatement decisions, and financial provisioning.")
 
+    # Auto-sync signatures so Live Grid Edits, Sidebar Shocks, and MACC locks propagate immediately
+    sim1_sig = (
+        comp, int(compliance_yr), float(cuf_shock_val),
+        json.dumps(user_ov, sort_keys=True, default=str),
+    )
+    sim2_sig = (
+        sim1_sig, float(banking_carry_pct), float(corp_price_floor), float(corp_price_cap),
+        str(corp_engine),
+        json.dumps(macc_ov, sort_keys=True, default=str),
+        json.dumps(auction_bid_ov, sort_keys=True, default=str),
+    )
+
+    need_sim1 = run_sim1 or run_both or (_ss("corp_full_res_df") is None) or (_ss("corp_sim1_sig") != sim1_sig)
+    need_sim2 = run_sim2 or run_both or (_ss("corp_price_summary") is None) or (_ss("corp_sim2_sig") != sim2_sig)
+
     # --- Simulation 1 Execution ---
-    if run_sim1 or run_both:
+    if need_sim1:
         with st.spinner(f"⚡ Simulating 10,000 Monte Carlo draws across full market (Year {compliance_yr}, Shock {cuf_shock_val}%)…"):
             full_res_df, full_summary, _balances = run_ccc_monte_carlo(sim_market_df, n_sim=N_CCC_SIM, seed=SEED)
 
@@ -2434,26 +2470,13 @@ if _ss("role") == "corp":
         st.session_state["corp_full_summary"] = full_summary
         st.session_state["corp_my_res"] = corp_my_res
         st.session_state["corp_my_summary"] = corp_my_summary
-        st.success(f"✅ Demand & Supply Complete: {len(corp_my_res)} plants | Demand: {corp_my_summary['total_gross_demand']:,.0f} CCC | Supply: {corp_my_summary['total_gross_supply']:,.0f} CCC")
+        st.session_state["corp_sim1_sig"] = sim1_sig
+        if run_sim1 or run_both:
+            st.success(f"✅ Demand & Supply Complete: {len(corp_my_res)} plants | Demand: {corp_my_summary['total_gross_demand']:,.0f} CCC | Supply: {corp_my_summary['total_gross_supply']:,.0f} CCC")
 
     # --- Simulation 2 Execution ---
-    if run_sim2 or run_both:
+    if need_sim2:
         full_res_df = _ss("corp_full_res_df")
-        if full_res_df is None:
-            with st.spinner("Running initial 10,000-iteration CCC Monte Carlo first…"):
-                full_res_df, full_summary, _balances = run_ccc_monte_carlo(sim_market_df, n_sim=N_CCC_SIM, seed=SEED)
-                st.session_state["corp_full_res_df"] = full_res_df
-                st.session_state["corp_full_summary"] = full_summary
-                my_regs = set(my_active_plants["Reg_Number"].astype(str))
-                corp_my_res = full_res_df[full_res_df["Reg_Number"].astype(str).isin(my_regs)].copy()
-                st.session_state["corp_my_res"] = corp_my_res
-                st.session_state["corp_my_summary"] = {
-                    "n_plants": len(corp_my_res),
-                    "total_gross_demand": float(corp_my_res["Expected_Purchases_Demand"].sum()),
-                    "total_gross_supply": float(corp_my_res["Expected_Credits_Surplus"].sum()),
-                    "total_mean_net": float(corp_my_res["Mean_Net_Position_CCC"].sum()),
-                }
-
         bank_factor = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
         demand_vols = full_res_df["Expected_Purchases_Demand"].to_numpy(dtype=float).copy()
         surplus_vols = full_res_df["Expected_Credits_Surplus"].to_numpy(dtype=float).copy() * bank_factor
@@ -2512,7 +2535,9 @@ if _ss("role") == "corp":
         st.session_state["corp_session_df"] = corp_session_df
         st.session_state["corp_curves_df"] = corp_curves_df
         st.session_state["corp_sim_mcps"] = corp_sim_mcps
-        st.success(f"✅ Price Discovery Complete: Expected MCP = ₹{corp_price_summary['expected_mcp']:.0f}/CCC | P90 Risk Cap = ₹{corp_price_summary['p90']:.0f}/CCC")
+        st.session_state["corp_sim2_sig"] = sim2_sig
+        if run_sim2 or run_both:
+            st.success(f"✅ Price Discovery Complete: Expected MCP = ₹{corp_price_summary['expected_mcp']:.0f}/CCC | P90 Risk Cap = ₹{corp_price_summary['p90']:.0f}/CCC")
 
     corp_full_res_df = _ss("corp_full_res_df")
     corp_full_summary = _ss("corp_full_summary")
@@ -2523,20 +2548,141 @@ if _ss("role") == "corp":
     corp_curves_df = _ss("corp_curves_df")
     corp_sim_mcps = _ss("corp_sim_mcps")
 
-    # --- 9 Corporate Modules (CCTS & CBAM Compliance Suite) ---
-    (tab_overview, tab_mc, tab_price, tab_macc,
+    # Unified Post-MACC Effective Exposure (Single Source of Truth across Executive Summary, Price Exposure & Commercial Report)
+    corp_effective_res = corp_my_res.copy() if corp_my_res is not None else None
+    if corp_effective_res is not None and not corp_effective_res.empty:
+        eff_dem = []
+        eff_sup = []
+        eff_macc = []
+        for _, _er in corp_effective_res.iterrows():
+            _rid = str(_er["Reg_Number"])
+            _ab = float(macc_ov.get(_rid, 0.0) or 0.0)
+            _d0 = float(_er["Expected_Purchases_Demand"] or 0.0)
+            _s0 = float(_er["Expected_Credits_Surplus"] or 0.0)
+            if _ab > 0:
+                if _d0 > 0:
+                    _rem = _d0 - _ab
+                    if _rem >= 0:
+                        _d1, _s1 = _rem, _s0
+                    else:
+                        _d1, _s1 = 0.0, _s0 + abs(_rem)
+                else:
+                    _d1, _s1 = 0.0, _s0 + _ab
+            else:
+                _d1, _s1 = _d0, _s0
+            eff_dem.append(_d1)
+            eff_sup.append(_s1)
+            eff_macc.append(_ab)
+        corp_effective_res["MACC_Abated_tCO2"] = eff_macc
+        corp_effective_res["Expected_Purchases_Demand"] = eff_dem
+        corp_effective_res["Expected_Credits_Surplus"] = eff_sup
+        corp_effective_res["Mean_Net_Position_CCC"] = corp_effective_res["Expected_Credits_Surplus"] - corp_effective_res["Expected_Purchases_Demand"]
+        corp_effective_summary = {
+            "n_plants": len(corp_effective_res),
+            "total_gross_demand": float(corp_effective_res["Expected_Purchases_Demand"].sum()),
+            "total_gross_supply": float(corp_effective_res["Expected_Credits_Surplus"].sum()),
+            "total_mean_net": float(corp_effective_res["Mean_Net_Position_CCC"].sum()),
+            "total_macc_abated": float(sum(eff_macc)),
+        }
+    else:
+        corp_effective_summary = corp_my_summary
+
+    # Guided 5-Step Executive Workflow Stepper
+    has_macc_lock = len(macc_ov) > 0
+    has_intake = len(glob.glob(os.path.join(CONFIG_DIR, "intake_submissions", f"intake_{''.join(ch if ch.isalnum() else '_' for ch in str(comp))}*.json"))) > 0
+    stepper_html = f"""<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 14px 0;">
+<div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:7px 10px;">
+<div style="font-size:10px; font-weight:800; color:#047857;">STEP 1 • VERIFY</div>
+<div style="font-size:12px; font-weight:700; color:#0f172a;">✓ Plant & Verified Inputs</div>
+</div>
+<div style="background:{'#ecfdf5' if has_macc_lock else '#f8fafc'}; border:1px solid {'#a7f3d0' if has_macc_lock else '#e2e8f0'}; border-radius:8px; padding:7px 10px;">
+<div style="font-size:10px; font-weight:800; color:{'#047857' if has_macc_lock else '#475569'};">STEP 2 • ENGINEER</div>
+<div style="font-size:12px; font-weight:700; color:#0f172a;">{'✓' if has_macc_lock else '→'} MACC & 2030 Roadmap</div>
+</div>
+<div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:7px 10px;">
+<div style="font-size:10px; font-weight:800; color:#047857;">STEP 3 • SIMULATE</div>
+<div style="font-size:12px; font-weight:700; color:#0f172a;">✓ 10k MC & 5k Price Clear</div>
+</div>
+<div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:7px 10px;">
+<div style="font-size:10px; font-weight:800; color:#047857;">STEP 4 • TRADE & EXPORT</div>
+<div style="font-size:12px; font-weight:700; color:#0f172a;">✓ Market & CBAM Shield</div>
+</div>
+<div style="background:{'#ecfdf5' if has_intake else '#f8fafc'}; border:1px solid {'#a7f3d0' if has_intake else '#e2e8f0'}; border-radius:8px; padding:7px 10px;">
+<div style="font-size:10px; font-weight:800; color:{'#047857' if has_intake else '#475569'};">STEP 5 • BOARD DOSSIER</div>
+<div style="font-size:12px; font-weight:700; color:#0f172a;">→ Advisory PDF & Intake</div>
+</div>
+</div>"""
+    st.markdown(stepper_html, unsafe_allow_html=True)
+
+    # --- 11 Corporate Modules (Guided Enterprise Workflow) ---
+    (tab_exec_summary, tab_overview, tab_macc, tab_mc, tab_price,
      tab_market_sec, tab_cbam, tab_decarb, tab_exports, tab_intake_form, tab_faq) = st.tabs([
-        "📊 My Installations",
-        "⚡ CCC Monte Carlo",
-        "💰 Price Discovery & Exposure",
-        "🏭 MACC Abatement Studio",
-        "📈 Market & Sector Analytics",
-        "🌍 CBAM",
-        "🌱 Decarbonisation Roadmap",
-        "📄 Commercial Advisory Report",
-        "📋 Multi-Year Data Intake",
-        "❓ Knowledge Base & FAQs"
+        "🏠 0. Executive Summary",
+        "📊 1. Plant Profile & Inputs",
+        "🏭 2. MACC Abatement Studio",
+        "⚡ 3. CCC Monte Carlo",
+        "💰 4. Price Discovery & Exposure",
+        "📈 5. Market & Sector Analytics",
+        "🌍 6. CBAM Shield",
+        "🌱 7. 2030 Decarb Roadmap",
+        "📄 8. Commercial Advisory Report",
+        "📋 9. Multi-Year Data Intake",
+        "❓ 10. Knowledge Base & FAQs"
     ])
+
+    # Tab 0: Overall Executive Summary Dashboard
+    with tab_exec_summary:
+        st.markdown(f"### 🏠 Executive Command Summary — {comp} (Cycle {compliance_yr})")
+        st.caption("Single-screen board summary combining portfolio compliance standing, live market clearing price, optimal Abate-vs-Buy verdict, EU CBAM exposure, and 2030 trajectory.")
+
+        _emcp = float(corp_price_summary["expected_mcp"])
+        _p90 = float(corp_price_summary["p90"])
+        _dem = float(corp_effective_summary["total_gross_demand"])
+        _sup = float(corp_effective_summary["total_gross_supply"])
+        _net = float(corp_effective_summary["total_mean_net"])
+        _outlay = _dem * _emcp
+        _p90_outlay = _dem * _p90
+        _cap_outlay = _dem * float(corp_price_cap)
+        _penalty = _dem * _emcp * 2.0
+
+        # Compute portfolio-wide optimal MACC opportunity vs buying at MCP
+        _macc_data_sum = load_macc()
+        _sec_em_sum = get_sector_emissions_mtco2()
+        _comp_sec_sum = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
+        _tot_em_sum = float((my_active_plants["Actual_Production"].fillna(0) * my_active_plants["Baseline_GEI"].fillna(0)).sum())
+        _port_macc = compute_plant_macc_table(_comp_sec_sum, _tot_em_sum, _macc_data_sum, _sec_em_sum)
+        _opt_abate = abate_vs_buy_decision(_port_macc[_port_macc["Cost_INR_tCO2"] <= _emcp] if not _port_macc.empty else _port_macc, _dem, _emcp)
+
+        e1, e2, e3, e4 = st.columns(4)
+        e1.metric("Effective Net CCC Position", f"{_net:+,.0f} CCC", f"Demand: {_dem:,.0f} | Surplus: {_sup:,.0f}")
+        e2.metric("Expected Clearing Price", f"₹{_emcp:,.0f}/CCC", f"P90 Cap: ₹{_p90:,.0f}/CCC")
+        e3.metric("Compliance Outlay @ MCP", f"₹{_outlay/1e7:,.2f} Cr", f"P90 Budget: ₹{_p90_outlay/1e7:,.2f} Cr")
+        e4.metric("2x Statutory Penalty Risk", f"₹{_penalty/1e7:,.2f} Cr", f"At Ceiling Cap (₹{corp_price_cap}): ₹{_cap_outlay/1e7:,.2f} Cr", delta_color="inverse")
+
+        st.markdown("---")
+        ex_c1, ex_c2 = st.columns(2)
+        with ex_c1:
+            st.markdown("#### 🎯 Optimal Abate vs. Buy Recommendation")
+            if _dem > 0 and _opt_abate["abated_tco2"] > 0:
+                ab_pct = (_opt_abate["abated_tco2"] / _dem) * 100.0
+                st.success(
+                    f"**RECOMMENDED HYBRID STRATEGY:** Internally abate **{ab_pct:.1f}%** ({_opt_abate['abated_tco2']:,.0f} tCO₂) via sub-MCP MACC levers and procure remaining **{_opt_abate['bought_tco2']:,.0f} CCCs** on the exchange. "
+                    f"**Net Savings vs 100% Buying: ₹{_opt_abate['net_savings_inr']/1e7:,.2f} Cr**"
+                )
+            elif _dem > 0:
+                st.info(f"**RECOMMENDED MARKET BUY:** All internal MACC levers exceed ₹{_emcp:,.0f}/tCO₂; procure **{_dem:,.0f} CCCs** via 35%/35%/30% quarterly tranches.")
+            else:
+                st.success(f"**NET SURPLUS POSITION (+{_sup:,.0f} CCCs):** Monetize surplus on PXIL/IEX at ~₹{_emcp:,.0f}/CCC (₹{(_sup*_emcp)/1e7:,.2f} Cr potential revenue) or bank against 2027–30 tightening.")
+
+        with ex_c2:
+            st.markdown("#### 🏦 CCC Inventory & Registry Readiness")
+            bank_held = _sup * (float(banking_carry_pct) / 100.0)
+            mkt_sell = _sup - bank_held
+            st.info(
+                f"**Active Cycle Ledger ({compliance_yr}):** Earned Surplus: **{_sup:,.0f} CCC** | Banked Carry-Forward ({banking_carry_pct}%): **{bank_held:,.0f} CCC** | "
+                f"Available to Monetize: **{mkt_sell:,.0f} CCC** | Surrender Obligation: **{_dem:,.0f} CCC**.\n\n"
+                f"*Phase-2 BEE / Grid-India Registry API sync ready upon statutory exchange launch.*"
+            )
 
     # Tab 1: Editable Installations
     with tab_overview:
@@ -2598,9 +2744,22 @@ if _ss("role") == "corp":
         else:
             k4.metric(f"Weighted Target GEI", "0.0000 (Blank)")
 
-        display_cols = ["S_No", "Plant", "Reg_Number", "Baseline_GEI", "Target_GEI",
-                        "Base_Production", "Actual_Production", "Min_GEI", "Mode_GEI", "Max_GEI", "Sector"]
-        edit_df = my_active_plants[display_cols].copy()
+        edit_df = my_base_plants[[
+            "S_No", "Plant", "Reg_Number", "Baseline_GEI", "Target_GEI",
+            "Base_Production", "Actual_Production", "Min_GEI", "Mode_GEI", "Max_GEI", "Sector"
+        ]].copy()
+        edit_df["Verified_Emissions_tCO2"] = edit_df["Mode_GEI"].fillna(0) * edit_df["Actual_Production"].fillna(0)
+        edit_df["Variance_vs_Target_Pct"] = np.where(
+            edit_df["Target_GEI"].fillna(0) > 0,
+            ((edit_df["Mode_GEI"].fillna(0) - edit_df["Target_GEI"].fillna(0)) / edit_df["Target_GEI"].fillna(1)) * 100.0,
+            0.0,
+        )
+        display_cols = [
+            "S_No", "Plant", "Reg_Number", "Baseline_GEI", "Target_GEI",
+            "Mode_GEI", "Variance_vs_Target_Pct", "Actual_Production",
+            "Verified_Emissions_tCO2", "Min_GEI", "Max_GEI", "Base_Production", "Sector"
+        ]
+        edit_df = edit_df[display_cols]
 
         edited_data = st.data_editor(
             edit_df,
@@ -2610,23 +2769,44 @@ if _ss("role") == "corp":
                 "Reg_Number": st.column_config.TextColumn("Registration ID", disabled=True),
                 "Baseline_GEI": st.column_config.NumberColumn("Baseline GEI (Fixed)", format="%.4f", disabled=True, help="Historical audited baseline GHG intensity (Fixed by Bureau of Energy Efficiency)."),
                 "Target_GEI": st.column_config.NumberColumn(f"Target GEI ({compliance_yr})", format="%.4f", help="Statutory annual compliance target GHG intensity."),
-                "Base_Production": st.column_config.NumberColumn("Base Output (t) (Fixed)", format="%,.0f", disabled=True, help="Historical audited baseline output in tonnes (Fixed by Bureau of Energy Efficiency)."),
+                "Mode_GEI": st.column_config.NumberColumn("Projected / Actual GEI", format="%.4f", help="Expected or verified operational GHG intensity (tCO2/t)."),
+                "Variance_vs_Target_Pct": st.column_config.NumberColumn("GEI Variance vs Target", format="%+.2f%%", disabled=True, help="Side-by-side comparison: positive means above target (deficit risk); negative means cleaner than target (surplus)."),
                 "Actual_Production": st.column_config.NumberColumn(f"Achieved Output ({compliance_yr}) (t)", format="%,.0f", help="Plant annual operational production output in tonnes."),
+                "Verified_Emissions_tCO2": st.column_config.NumberColumn("Verified Emissions (tCO₂)", format="%,.0f", help="Optional direct ACV verified CO2 input: editing this auto-computes Achieved GEI and locks Min=Mode=Max (zero uncertainty)."),
                 "Min_GEI": st.column_config.NumberColumn("Best Case GEI", format="%.4f", help="Best-case operational GHG intensity."),
-                "Mode_GEI": st.column_config.NumberColumn("Most Likely GEI", format="%.4f", help="Most likely / expected operating GHG intensity."),
                 "Max_GEI": st.column_config.NumberColumn("Worst Case GEI", format="%.4f", help="Worst-case operating GHG intensity."),
+                "Base_Production": st.column_config.NumberColumn("Base Output (t) (Fixed)", format="%,.0f", disabled=True, help="Historical audited baseline output in tonnes (Fixed by Bureau of Energy Efficiency)."),
                 "Sector": st.column_config.TextColumn("Sector", disabled=True),
             },
             use_container_width=True, hide_index=True, key=f"corp_inline_editor_{comp}_{compliance_yr}"
         )
 
-        for _, r in edited_data.iterrows():
-            r_id = str(r["Reg_Number"])
-            if r_id not in user_ov: user_ov[r_id] = {}
-            for col_k in ["Baseline_GEI", "Target_GEI", "Base_Production", "Actual_Production", "Min_GEI", "Mode_GEI", "Max_GEI"]:
-                if col_k in r and pd.notna(r[col_k]):
-                    user_ov[r_id][col_k] = float(r[col_k])
-        st.session_state[ov_storage_key] = user_ov
+        grid_changed = False
+        for (_, r_orig), (_, r_new) in zip(edit_df.iterrows(), edited_data.iterrows()):
+            r_id = str(r_new["Reg_Number"])
+            row_diff = False
+            for col_k in ["Target_GEI", "Actual_Production", "Min_GEI", "Mode_GEI", "Max_GEI", "Verified_Emissions_tCO2"]:
+                v_old = float(r_orig[col_k]) if pd.notna(r_orig[col_k]) else 0.0
+                v_new = float(r_new[col_k]) if pd.notna(r_new[col_k]) else 0.0
+                if abs(v_old - v_new) > 1e-6:
+                    row_diff = True
+                    break
+            if row_diff:
+                grid_changed = True
+                if r_id not in user_ov: user_ov[r_id] = {}
+                for col_k in ["Baseline_GEI", "Target_GEI", "Base_Production", "Actual_Production", "Min_GEI", "Mode_GEI", "Max_GEI"]:
+                    if col_k in r_new and pd.notna(r_new[col_k]):
+                        user_ov[r_id][col_k] = float(r_new[col_k])
+                v_em_old = float(r_orig["Verified_Emissions_tCO2"] or 0.0)
+                v_em_new = float(r_new["Verified_Emissions_tCO2"] or 0.0)
+                if abs(v_em_new - v_em_old) > 1e-3 and float(r_new["Actual_Production"] or 0.0) > 0:
+                    ver_g = round(v_em_new / float(r_new["Actual_Production"]), 6)
+                    user_ov[r_id]["Mode_GEI"] = ver_g
+                    user_ov[r_id]["Min_GEI"] = ver_g
+                    user_ov[r_id]["Max_GEI"] = ver_g
+        if grid_changed:
+            st.session_state[ov_storage_key] = user_ov
+            st.rerun()
 
         csv_bytes = edited_data.to_csv(index=False).encode("utf-8")
         st.download_button("⬇️ Export My Plant Data (CSV)", csv_bytes, f"{comp}_installations.csv", "text/csv", key="corp_dl_csv")
@@ -2702,7 +2882,7 @@ Simulates 5,000 sealed double-auction clearing sessions across power exchanges (
 #### ⚠️ Statutory Non-Compliance Surcharge:
 Under draft CCTS rules, shortfalls not surrendered before statutory reconciliation deadlines face an environmental penalty of **2.0× the floor/clearing price**."""
         )
-        if corp_price_summary is not None and corp_my_res is not None:
+        if corp_price_summary is not None and corp_effective_res is not None:
             emcp = corp_price_summary["expected_mcp"]
             p90mcp = corp_price_summary["p90"]
 
@@ -2712,11 +2892,12 @@ Under draft CCTS rules, shortfalls not surrendered before statutory reconciliati
             p3.metric("P50 Median MCP", f"₹{corp_price_summary['p50']:.0f}")
             p4.metric("P90 Price Risk Cap", f"₹{p90mcp:.0f}")
 
-            exposure_df = corp_my_res[["Plant", "Reg_Number", "Expected_Purchases_Demand", "Expected_Credits_Surplus"]].copy()
+            exposure_df = corp_effective_res[["Plant", "Reg_Number", "MACC_Abated_tCO2", "Expected_Purchases_Demand", "Expected_Credits_Surplus"]].copy()
             exposure_df["Est. Purchase Cost (₹)"] = exposure_df["Expected_Purchases_Demand"] * emcp
             exposure_df["Est. Credit Revenue (₹)"] = exposure_df["Expected_Credits_Surplus"] * emcp
             exposure_df["Net Cashflow (₹)"] = exposure_df["Est. Credit Revenue (₹)"] - exposure_df["Est. Purchase Cost (₹)"]
             exposure_df["P90 Worst Case Outlay (₹)"] = exposure_df["Expected_Purchases_Demand"] * p90mcp
+            exposure_df["Ceiling Cap Outlay (₹)"] = exposure_df["Expected_Purchases_Demand"] * float(corp_price_cap)
 
             tot_purch_dem = float(exposure_df["Expected_Purchases_Demand"].sum())
             tot_surp_cred = float(exposure_df["Expected_Credits_Surplus"].sum())
@@ -2724,6 +2905,7 @@ Under draft CCTS rules, shortfalls not surrendered before statutory reconciliati
             tot_rev = float(exposure_df["Est. Credit Revenue (₹)"].sum())
             net_cf = tot_rev - tot_cost
             p90_tot_outlay = float(exposure_df["P90 Worst Case Outlay (₹)"].sum())
+            cap_tot_outlay = float(exposure_df["Ceiling Cap Outlay (₹)"].sum())
             penalty_exposure = tot_purch_dem * emcp * 2.0
 
             st.warning("⚖️ **Statutory CCTS Compliance Protocol — No Inter-Netting Permitted:** Under Bureau of Energy Efficiency (BEE) rules, inter-netting across separate designated consumer (DC) installations is strictly prohibited. Each deficit facility must independently purchase and surrender its required CCCs on the exchange.")
@@ -2734,14 +2916,42 @@ Under draft CCTS rules, shortfalls not surrendered before statutory reconciliati
             f3.metric("Net Financial Cashflow", f"₹{net_cf/1e7:+,.2f} Cr", delta="Net Inflow" if net_cf >= 0 else "Net Outflow")
             f4.metric("P90 Maximum Outlay Risk", f"₹{p90_tot_outlay/1e7:,.2f} Cr", f"at P90 ₹{p90mcp:.0f}/CCC")
 
+            with st.expander(f"🛡️ Ceiling Price & Breach Stress Test (Current Cap = ₹{corp_price_cap:,.0f}/CCC)", expanded=False):
+                bc1, bc2, bc3 = st.columns(3)
+                breach_px = st.slider("Simulate Ceiling Breach Price (₹/CCC)", int(corp_price_cap), 5000, int(min(5000, round(corp_price_cap * 1.25 / 25) * 25)), step=25, key="corp_breach_px_slider")
+                bc1.metric("Outlay @ Statutory Cap Price", f"₹{cap_tot_outlay/1e7:,.2f} Cr", f"at ₹{corp_price_cap:,.0f}/CCC")
+                bc2.metric("Outlay @ Simulated Breach Price", f"₹{(tot_purch_dem * breach_px)/1e7:,.2f} Cr", f"+₹{((tot_purch_dem * breach_px) - tot_cost)/1e7:,.2f} Cr vs MCP", delta_color="inverse")
+                bc3.metric("2.0× Non-Compliance Penalty", f"₹{penalty_exposure/1e7:,.2f} Cr", f"at ₹{emcp*2.0:,.0f}/CCC", delta_color="inverse")
+                st.caption("ℹ️ Under current double-auction rules, clearing ticks are bounded between Floor and Cap Price. To test a higher permanent cap in the 5,000-session auction, adjust 'Cap Price (₹/CCC)' in the left sidebar.")
+
             st.dataframe(
                 exposure_df.style.format({
+                    "MACC_Abated_tCO2": "{:,.0f}",
                     "Expected_Purchases_Demand": "{:,.0f}", "Expected_Credits_Surplus": "{:,.0f}",
                     "Est. Purchase Cost (₹)": "₹{:,.0f}", "Est. Credit Revenue (₹)": "₹{:,.0f}",
                     "Net Cashflow (₹)": "₹{:+,.0f}", "P90 Worst Case Outlay (₹)": "₹{:,.0f}",
+                    "Ceiling Cap Outlay (₹)": "₹{:,.0f}",
                 }),
                 use_container_width=True, hide_index=True
             )
+
+            with st.expander("🏦 Facility-Level CCC Inventory Ledger & Registry Interface (Phase-2 Sync Ready)", expanded=False):
+                inv_df = corp_effective_res[["Reg_Number", "Plant", "Expected_Credits_Surplus", "Expected_Purchases_Demand"]].copy()
+                inv_df["Banked_Carry_Forward_CCC"] = inv_df["Expected_Credits_Surplus"] * (float(banking_carry_pct) / 100.0)
+                inv_df["Tradable_Supply_CCC"] = inv_df["Expected_Credits_Surplus"] - inv_df["Banked_Carry_Forward_CCC"]
+                inv_df["Q1_Tranche_35pct"] = inv_df["Expected_Purchases_Demand"] * 0.35
+                inv_df["Q2_Tranche_35pct"] = inv_df["Expected_Purchases_Demand"] * 0.35
+                inv_df["Q3_Tranche_30pct"] = inv_df["Expected_Purchases_Demand"] * 0.30
+                inv_df["Registry_Status"] = np.where(inv_df["Expected_Purchases_Demand"] > 0, "Pending Exchange Surrender", "Surplus Eligible for Issuance")
+                st.dataframe(
+                    inv_df.style.format({
+                        "Expected_Credits_Surplus": "{:,.0f}", "Banked_Carry_Forward_CCC": "{:,.0f}",
+                        "Tradable_Supply_CCC": "{:,.0f}", "Expected_Purchases_Demand": "{:,.0f}",
+                        "Q1_Tranche_35pct": "{:,.0f}", "Q2_Tranche_35pct": "{:,.0f}", "Q3_Tranche_30pct": "{:,.0f}",
+                    }),
+                    use_container_width=True, hide_index=True
+                )
+                st.caption("🔌 **Registry Interface Roadmap:** Live serial-number CCC wallet reconciliation & automated API settlement with BEE / Grid-India CCTS Registry & IEX/PXIL exchanges activate upon statutory API launch.")
 
             st.markdown("### 📊 Market Clearing Price Analytics (All 5 Institutional Models)")
 
@@ -2998,7 +3208,30 @@ The Marginal Abatement Cost Curve (MACC) Studio models plant-specific engineerin
             m1.metric("Selected Internal Abatement", f"{sel_abated:,.0f} tCO₂")
             m2.metric("Total Capex/Opex Cost", f"₹{abate_cost:,.0f}")
             m3.metric("Post-Abatement Market Order", f"Buy {net_def:,.0f} CCC" if net_def > 0 else f"Sell {net_sur:,.0f} CCC")
-            m4.metric("Savings vs Buying", f"₹{max(0.0, (sel_abated * mcp_display) - abate_cost):,.0f}")
+            net_sav_inr = (sel_abated * mcp_display) - abate_cost
+            m4.metric("Savings vs Buying", f"₹{max(0.0, net_sav_inr):,.0f}")
+
+            opt_a_cost = plant_purch * mcp_display
+            opt_b_cost = abate_cost + (net_def * mcp_display) - (max(0.0, net_sur - plant_cred) * mcp_display)
+            verdict_sav = opt_a_cost - opt_b_cost
+            if plant_purch > 0 and sel_abated > 0 and verdict_sav > 0:
+                ab_share = min(100.0, (sel_abated / plant_purch) * 100.0)
+                st.success(
+                    f"🏆 **EXECUTIVE ABATE vs. BUY VERDICT:** **ABATE {ab_share:.1f}% INTERNALLY FIRST**  |  "
+                    f"Option A (100% Market Buy): **₹{opt_a_cost/1e7:,.2f} Cr**  vs.  "
+                    f"Option B (Hybrid Abate + Residual Buy): **₹{max(0.0, opt_b_cost)/1e7:,.2f} Cr**  →  "
+                    f"**Net Savings: ₹{verdict_sav/1e7:,.2f} Cr**"
+                )
+            elif plant_purch > 0:
+                st.info(
+                    f"⚖️ **EXECUTIVE ABATE vs. BUY VERDICT:** **PROCURE ON EXCHANGE**  |  "
+                    f"Selected projects cost above ₹{mcp_display:,.0f}/CCC. Buying {plant_purch:,.0f} CCCs via phased quarterly tranches is more capital-efficient (₹{opt_a_cost/1e7:,.2f} Cr)."
+                )
+            else:
+                st.success(
+                    f"💰 **EXECUTIVE ABATE vs. BUY VERDICT:** **SURPLUS MONETIZATION (+{net_sur:,.0f} CCC)**  |  "
+                    f"Plant already exceeds its target. Internal levers below ₹{mcp_display:,.0f}/t generate extra tradable CCCs worth ₹{(net_sur * mcp_display)/1e7:,.2f} Cr."
+                )
         else:
             sel_abated, net_def, net_sur, marg_px = 0.0, plant_purch, plant_cred, float(mcp_display)
 
@@ -3287,9 +3520,12 @@ Multi-year strategic planning studio modeling the trajectory of GHG emission int
             tot_red_pct = ((b - g30) / b) * 100.0 if b > 0 else 0.0
             co2_abate_30 = (b - g30) * float(r["Actual_Production"] or 0)
 
+            m_gei = float(r.get("Mode_GEI", t) or t)
+            var_pct = ((m_gei - t) / t) * 100.0 if t > 0 else 0.0
             decarb_rows.append({
                 "Plant": r["Plant"], "Reg_Number": r["Reg_Number"],
                 "2024_Base": b, "2025_Mid": mid_25, "2026_Target": t,
+                "Current_Actual_Proj_GEI": m_gei, "Variance_vs_Target_Pct": var_pct,
                 "2027_Proj": g27, "2028_Proj": g28, "2029_Proj": g29, "2030_Target": g30,
                 "Reduction_to_2030_Pct": tot_red_pct, "Cumulative_CO2_Abatement_t": co2_abate_30,
             })
@@ -3300,9 +3536,38 @@ Multi-year strategic planning studio modeling the trajectory of GHG emission int
         d2.metric("Average Portfolio 2030 Reduction", f"{decarb_table['Reduction_to_2030_Pct'].mean():.2f}%")
         d3.metric("Installations in Roadmap", f"{len(decarb_table)}")
 
+        if st.button("✨ Sync Roadmap & MACC Abatement into 2027–2029 Monte Carlo Projections", type="secondary", key="btn_sync_roadmap_mc"):
+            for yr_fut in [2027, 2028, 2029]:
+                dt_y = yr_fut - 2026
+                fut_key = f"corp_overrides_{yr_fut}"
+                fut_ov = st.session_state.get(fut_key, {})
+                for _, r_m in my_base_plants.iterrows():
+                    r_id_m = str(r_m["Reg_Number"])
+                    b_val = float(r_m["Baseline_GEI"] or 0.0)
+                    t_val = float(r_m["Target_GEI"] or 0.0)
+                    prod_val = float(r_m["Actual_Production"] or r_m["Base_Production"] or 0.0)
+                    ann_r = min(max(1.0 - (t_val / b_val)**0.5 if b_val > 0 and t_val > 0 and b_val > t_val else 0.02, 0.01), 0.05)
+                    tgt_y = round(t_val * ((1.0 - ann_r) ** dt_y), 4)
+                    prod_y = round(prod_val * ((1.0 + 0.04) ** dt_y), 0)
+                    ab_t = float(macc_ov.get(r_id_m, 0.0) or 0.0)
+                    gei_imp = (ab_t / prod_y) if prod_y > 0 else 0.0
+                    exp_gei = max(0.01, round(tgt_y - gei_imp, 4))
+                    fut_ov[r_id_m] = {
+                        "Baseline_GEI": b_val,
+                        "Target_GEI": tgt_y,
+                        "Base_Production": float(r_m["Base_Production"] or 0.0),
+                        "Actual_Production": prod_y,
+                        "Mode_GEI": exp_gei,
+                        "Min_GEI": round(exp_gei * 0.98, 4),
+                        "Max_GEI": round(exp_gei * 1.02, 4),
+                    }
+                st.session_state[fut_key] = fut_ov
+            st.success("✅ Synced 2027–2029 target tightening & locked MACC abatement into Multi-Year Monte Carlo overrides! Switch Compliance Year in sidebar to simulate 2027–2029.")
+
         st.dataframe(
             decarb_table.style.format({
                 "2024_Base": "{:.4f}", "2025_Mid": "{:.4f}", "2026_Target": "{:.4f}",
+                "Current_Actual_Proj_GEI": "{:.4f}", "Variance_vs_Target_Pct": "{:+.2f}%",
                 "2027_Proj": "{:.4f}", "2028_Proj": "{:.4f}", "2029_Proj": "{:.4f}", "2030_Target": "{:.4f}",
                 "Reduction_to_2030_Pct": "{:.2f}%", "Cumulative_CO2_Abatement_t": "{:,.0f}",
             }),
@@ -3428,10 +3693,10 @@ Automated institutional reporting engine that compiles all simulation outputs, M
                 })
             decarb_table = pd.DataFrame(decarb_rows)
 
-        # Prepare reporting data: Active Simulation if run, else baseline compliance estimation
-        if corp_my_res is not None and corp_price_summary is not None:
-            rep_res = corp_my_res
-            rep_sum = corp_my_summary
+        # Prepare reporting data: Unified Post-MACC Effective Results (100% synchronized with Price Discovery & Exposure)
+        if corp_effective_res is not None and corp_price_summary is not None:
+            rep_res = corp_effective_res
+            rep_sum = corp_effective_summary
             rep_price = corp_price_summary
             rep_tick = corp_price_tick_df
             rep_curves = corp_curves_df

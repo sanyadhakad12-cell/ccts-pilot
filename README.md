@@ -1,6 +1,6 @@
 # Climactio — CCTS Institutional Platform & Simulation Engine
 
-Official enterprise platform for India's Carbon Credit Trading Scheme (CCTS), developed by **Climactio Private Services Limited**.
+Official enterprise platform for India's Carbon Credit Trading Scheme (CCTS), developed by **Climactio Services Private Limited**.
 
 ## Quick Start
 ```bash

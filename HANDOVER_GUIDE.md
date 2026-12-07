@@ -1,6 +1,6 @@
 # Climactio — CCTS Institutional Platform & Simulation Engine
 ### Complete Product Handover & Deployment Guide
-**Organization:** Climactio Private Services Limited  
+**Organization:** Climactio Services Private Limited  
 **Version:** Institutional Edition 2.0  
 **Compliance Cycle:** CCTS 2026 (Projections 2024–2030)
 
@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary
 
-This package contains the complete, production-ready institutional software platform for India's **Carbon Credit Trading Scheme (CCTS)**, developed for **Climactio Private Services Limited**.
+This package contains the complete, production-ready institutional software platform for India's **Carbon Credit Trading Scheme (CCTS)**, developed for **Climactio Services Private Limited**.
 
 The platform is designed for two distinct audiences:
 1. **Market Authority & Policy Simulation Engine (Admin Portal)**: Used by regulators, power exchanges, and market policymakers to simulate national market liquidity, model double-auction price discovery across 248 facilities, manage regulatory gazette banners, and review corporate multi-year intake filings.
@@ -142,5 +142,5 @@ Streamlit will automatically open your web browser to:
 3. All data sheets, brand logos, pre-calculated results, and simulation engines are bundled inside the zip file — no external database or cloud connection is required.
 
 ---
-**Climactio Private Services Limited**  
+**Climactio Services Private Limited**  
 *Confidential — For Internal & Institutional Client Use Only*
