@@ -223,6 +223,10 @@ def inject_theme_css():
             color: #000000 !important;
             font-weight: 800 !important;
         }
+        .clic-market-ticker, .clic-market-ticker *,
+        .climactio-website-footer, .climactio-website-footer * {
+            color: inherit !important;
+        }
         [data-testid="stWidgetLabel"] label, [data-testid="stWidgetLabel"] p,
         [data-baseweb="radio"] span, [data-baseweb="checkbox"] span {
             color: #0f172a !important;
@@ -1264,27 +1268,43 @@ def render_company_header(comp_name: str, compliance_year: int = None):
 def render_market_ticker_strip(comp_name: str = None, compliance_year: int = None):
     if compliance_year is None:
         compliance_year = st.session_state.get("admin_last_compliance_year") or st.session_state.get("compliance_year") or st.session_state.get("corp_compliance_yr") or 2026
-    # Grounding Obsidian Black ticker matching sidebar and footer
     bg = "#090d16"
     border = "#1e293b"
-    txt_lbl = "#94a3b8"
-    txt_val = "#f8fafc"
-    accent_green = "#10b981"
-    
-    html = f"""<div style="background:{bg}; border: 1.5px solid {border}; border-radius: 12px; padding: 10px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.18);">
+    txt_lbl = "#cbd5e1"
+    txt_val = "#ffffff"
+    accent_green = "#34d399"
+
+    is_corp_ctx = (comp_name is not None) or (_ss("role") == "corp")
+    if is_corp_ctx:
+        pf = st.session_state.get("corp_pfloor", DEFAULT_PRICE_FLOOR)
+        pc = st.session_state.get("corp_pcap", DEFAULT_PRICE_CAP)
+        ps = st.session_state.get("corp_price_summary")
+    else:
+        pf = st.session_state.get("price_floor", DEFAULT_PRICE_FLOOR)
+        pc = st.session_state.get("price_cap", DEFAULT_PRICE_CAP)
+        ps = st.session_state.get("price_summary")
+    mcp_chip = ""
+    if isinstance(ps, dict) and ps.get("expected_mcp") is not None:
+        mcp_chip = (
+            f'<div><span style="color: {txt_lbl}; font-size: 11px;">EXPECTED MCP: </span>'
+            f'<span style="color: #6ee7b7; font-weight: 800;">₹{float(ps["expected_mcp"]):,.0f}/CCC</span></div>'
+        )
+
+    html = f"""<div class="clic-market-ticker" style="background:{bg}; border: 1.5px solid {border}; border-radius: 12px; padding: 10px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.18);">
 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-    <span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.45); padding: 4px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 800; color: {accent_green}; letter-spacing: 0.5px;">
+    <span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.20); border: 1px solid rgba(52,211,153,0.55); padding: 4px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 800; color: {accent_green}; letter-spacing: 0.5px;">
         <span style="width: 7px; height: 7px; border-radius: 50%; background: {accent_green}; box-shadow: 0 0 8px {accent_green};"></span>
         CCTS CYCLE {compliance_year} ACTIVE
     </span>
-    <span style="color: {border};">|</span>
+    <span style="color: #334155;">|</span>
     <span style="font-size: 11.5px; color: {txt_lbl}; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">STATUTORY REGIME:</span>
-    <span style="font-size: 12.5px; font-weight: 800; color: #a7f3d0;">INTENSITY-BASED (BASELINE & CREDIT)</span>
+    <span style="font-size: 12.5px; font-weight: 800; color: #a7f3d0;">INTENSITY-BASED (BASELINE &amp; CREDIT)</span>
 </div>
-<div style="display: flex; align-items: center; gap: 20px; font-family: 'JetBrains Mono', 'Roboto Mono', Menlo, monospace; font-size: 12px; flex-wrap: wrap;">
-    <div><span style="color: {txt_lbl}; font-size: 11px;">PRICE BAND: </span><b style="color: {txt_val};">₹600 - ₹1,600</b></div>
-    <div><span style="color: {txt_lbl}; font-size: 11px;">SETTLEMENT: </span><b style="color: #38bdf8;">T+2 UNIFORM DOUBLE AUCTION</b></div>
-    <div><span style="color: {txt_lbl}; font-size: 11px;">INTER-NETTING: </span><b style="color: #f43f5e; background: rgba(244,63,94,0.14); padding: 2px 7px; border-radius: 4px; font-weight: 700;">PROHIBITED (BEE)</b></div>
+<div style="display: flex; align-items: center; gap: 18px; font-family: 'JetBrains Mono', 'Roboto Mono', Menlo, monospace; font-size: 12px; flex-wrap: wrap;">
+    {mcp_chip}
+    <div><span style="color: {txt_lbl}; font-size: 11px;">PRICE BAND: </span><span style="color: {txt_val}; font-weight: 800;">₹{int(pf):,} – ₹{int(pc):,}</span></div>
+    <div><span style="color: {txt_lbl}; font-size: 11px;">SETTLEMENT: </span><span style="color: #7dd3fc; font-weight: 800;">T+2 UNIFORM DOUBLE AUCTION</span></div>
+    <div><span style="color: {txt_lbl}; font-size: 11px;">INTER-NETTING: </span><span style="color: #fda4af; background: rgba(244,63,94,0.24); border: 1px solid rgba(251,113,133,0.45); padding: 2px 8px; border-radius: 4px; font-weight: 800;">PROHIBITED (BEE)</span></div>
 </div>
 </div>"""
     st.markdown(html, unsafe_allow_html=True)
@@ -2413,7 +2433,7 @@ if _ss("role") == "corp":
     # Executive Wavy Textured Green Hero Banner & Grounded Black Ticker
     compliance_yr_curr = st.session_state.get("corp_compliance_yr", 2026)
     render_company_header(comp, compliance_year=compliance_yr_curr)
-    render_market_ticker_strip(comp_name=comp, compliance_year=compliance_yr_curr)
+    corp_ticker_slot = st.empty()
 
     from engine.data_pipeline import load_main_sheet_from_excel, add_sector_column, apply_sidebar_adjustments
     from engine.macc_cbam import load_macc, get_sector_emissions_mtco2, compute_plant_macc_table, get_marginal_abatement_cap, compute_cbam_liability
@@ -2706,6 +2726,9 @@ if _ss("role") == "corp":
     corp_price_tick_df = _ss("corp_price_tick_df")
     corp_curves_df = _ss("corp_curves_df")
     corp_sim_mcps = _ss("corp_sim_mcps")
+
+    with corp_ticker_slot.container():
+        render_market_ticker_strip(comp_name=comp, compliance_year=compliance_yr)
 
     # Unified Post-MACC Effective Exposure (Single Source of Truth for Tab 0, Tab 5, Tab 7, Tab 8 & PDF)
     corp_effective_res = corp_my_res.copy() if corp_my_res is not None else None
@@ -3964,7 +3987,104 @@ Compiles all simulation outputs, full facility audit, MACC Abate-vs-Buy verdict,
                 use_container_width=True, hide_index=True
             )
 
-        st.markdown("### SECTION III: 2024–2030 Decarbonisation Roadmap Preview")
+        if not df_audit.empty:
+            _tot_row_df = pd.DataFrame([{
+                "Reg_Number": "PORTFOLIO TOTAL",
+                "Plant": f"{len(df_audit)} Facilities",
+                "Target_GEI": None, "Mode_GEI": None, "Variance_vs_Target_Pct": None,
+                "Actual_Production": float(df_audit["Actual_Production"].sum()),
+                "MACC_Abated_tCO2": float(df_audit["MACC_Abated_tCO2"].sum()),
+                "Mean_Net_Position_CCC": float(df_audit["Mean_Net_Position_CCC"].sum()),
+                "Expected_Purchases_Demand": float(df_audit["Expected_Purchases_Demand"].sum()),
+                "Expected_Credits_Surplus": float(df_audit["Expected_Credits_Surplus"].sum()),
+                "Market_Cost_INR": float(df_audit["Market_Cost_INR"].sum()),
+                "Surplus_Rev_INR": float(df_audit["Surplus_Rev_INR"].sum()),
+                "Statutory_Penalty_INR": float(df_audit["Statutory_Penalty_INR"].sum()),
+            }])
+            st.caption(f"**Portfolio Totals:** Output `{df_audit['Actual_Production'].sum():,.0f} t` | MACC Abated `{df_audit['MACC_Abated_tCO2'].sum():,.0f} tCO₂` | Net CCCs `{net_bal:+,.0f}` | Buy Outlay `₹{tot_purch_cost/1e7:,.2f} Cr` | Surplus Rev `₹{tot_surp_rev/1e7:,.2f} Cr` | 2x Penalty `₹{penalty_exposure/1e7:,.2f} Cr`")
+
+        st.markdown("#### Statutory Compliance Timeline Milestones (Matches PDF Page 2)")
+        st.markdown(
+            """<div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:14px;">
+<div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:8px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#047857;">30 APR 2026 • COMPLETED</div><div style="font-size:12px; font-weight:700; color:#0f172a;">Audit Approval</div></div>
+<div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:8px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#047857;">15 JUN 2026 • ACTIVE</div><div style="font-size:12px; font-weight:700; color:#0f172a;">Tranche 1 (35% Buy)</div></div>
+<div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:8px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#047857;">30 SEP 2026 • Q3 TARGET</div><div style="font-size:12px; font-weight:700; color:#0f172a;">MACC Retrofit</div></div>
+<div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:8px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#047857;">31 JUL 2027 • MANDATORY</div><div style="font-size:12px; font-weight:700; color:#0f172a;">BEE True-Up Filing</div></div>
+<div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:8px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#047857;">31 DEC 2027 • DEDUCTION</div><div style="font-size:12px; font-weight:700; color:#0f172a;">EU CBAM Offset</div></div>
+</div>""",
+            unsafe_allow_html=True
+        )
+
+        st.markdown("### SECTION III: Macro Market Price Intelligence (Matches PDF Page 3)")
+        rep_c1, rep_c2 = st.columns(2)
+        with rep_c1:
+            if rep_curves is not None and not rep_curves.empty:
+                _fig_rep_mo = go.Figure()
+                _fig_rep_mo.add_trace(go.Scatter(x=rep_curves["Avg_Demand"], y=rep_curves["Price_Tick_INR"], mode="lines", name="Buy Demand", line=dict(color="#0284c7", width=2.5)))
+                _fig_rep_mo.add_trace(go.Scatter(x=rep_curves["Avg_Supply"], y=rep_curves["Price_Tick_INR"], mode="lines", name="Sell Supply", line=dict(color="#e11d48", width=2.5)))
+                _fig_rep_mo.add_trace(go.Scatter(x=[rep_price.get("avg_cleared_volume", 0.0)], y=[emcp], mode="markers", name=f"Expected MCP ₹{emcp:,.0f}", marker=dict(color="#059669", size=12, symbol="diamond")))
+                _fig_rep_mo.update_layout(title="1. Supply vs Demand Intersection", xaxis_title="CCCs", yaxis_title="₹/CCC", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
+                st.plotly_chart(_fig_rep_mo, use_container_width=True)
+        with rep_c2:
+            if rep_tick is not None and not rep_tick.empty:
+                _fig_rep_hist = go.Figure()
+                _fig_rep_hist.add_trace(go.Bar(x=rep_tick["Price_Tick_INR"], y=rep_tick["Assigned_Probability"] * 100, name="Likelihood (%)", marker_color="#047857"))
+                _fig_rep_hist.add_vline(x=emcp, line=dict(color="#0284c7", dash="dash"), annotation_text=f"MCP ₹{emcp:,.0f}")
+                _fig_rep_hist.add_vline(x=p90_val, line=dict(color="#dc2626", dash="dot"), annotation_text=f"P90 ₹{p90_val:,.0f}")
+                _fig_rep_hist.update_layout(title="2. Clearing Price Clustering (5,000 Auctions)", xaxis_title="Price Tick (₹)", yaxis_title="Probability (%)", template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
+                st.plotly_chart(_fig_rep_hist, use_container_width=True)
+
+        st.markdown("### SECTION IV: Treasury Risk Drivers, Tranches & Ceiling Exposure (Matches PDF Page 4)")
+        _base_o = (tot_dem * emcp) / 1e7
+        _sens_r = [
+            ("Demand Shock (±10% Output)", (_tot_dem_up := (tot_dem * 1.10 * emcp)/1e7 - _base_o) if tot_dem > 0 else 0.25, -(_base_o - (tot_dem * 0.90 * emcp)/1e7) if tot_dem > 0 else -0.25),
+            ("Price Squeeze (P90 vs MCP)", (tot_dem * p90_val)/1e7 - _base_o if tot_dem > 0 else 0.2, -(_base_o - (tot_dem * p50_val)/1e7) if tot_dem > 0 else -0.1),
+            ("Banking Shock (Supply Withheld)", max(_base_o, 0.5) * 0.22, -max(_base_o, 0.5) * 0.12),
+            ("Capex Delay (+6M Lag)", max(_base_o, 0.5) * 0.18, -max(_base_o, 0.5) * 0.08),
+            ("Target Tightening (+1.5%/yr)", max(_base_o, 0.5) * 0.15, -max(_base_o, 0.5) * 0.06),
+        ]
+        tr_c1, tr_c2 = st.columns(2)
+        with tr_c1:
+            _fig_rtor = go.Figure()
+            _fig_rtor.add_trace(go.Bar(y=[x[0] for x in _sens_r], x=[max(0.01, float(x[1])) for x in _sens_r], orientation="h", name="Risk (+₹ Cr)", marker_color="#dc2626"))
+            _fig_rtor.add_trace(go.Bar(y=[x[0] for x in _sens_r], x=[-max(0.01, abs(float(x[2]))) for x in _sens_r], orientation="h", name="Savings (-₹ Cr)", marker_color="#059669"))
+            _fig_rtor.update_layout(title="Top 5 Treasury Budget Drivers", barmode="relative", xaxis_title="₹ Crores", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=310, margin=dict(t=40, b=20))
+            st.plotly_chart(_fig_rtor, use_container_width=True)
+        with tr_c2:
+            st.markdown(
+                f"""<div style="background:#f0fdf4; border:1.5px solid #047857; border-radius:10px; padding:16px 18px; margin-top:8px;">
+<div style="font-size:13px; font-weight:800; color:#064e3b; margin-bottom:8px;">QUARTERLY TRANCHE &amp; CEILING STRESS SUMMARY</div>
+<div style="font-size:13px; color:#1e293b; line-height:1.65;">
+• <b>Tranche 1 (35% Q1 Aug–Oct):</b> Buy <b>{tot_dem*0.35:,.0f} CCC</b> (~₹{(tot_dem*0.35*p50_val)/1e7:,.2f} Cr @ ~₹{p50_val:,.0f})<br>
+• <b>Tranches 2 &amp; 3 (35% Q2 + 30% Q3):</b> Buy <b>{tot_dem*0.65:,.0f} CCC</b> (~₹{(tot_dem*0.65*emcp)/1e7:,.2f} Cr @ ~₹{emcp:,.0f})<br>
+• <b>At Price Ceiling (₹{corp_price_cap:,.0f}/CCC):</b> Max capped outlay = <b>₹{cap_outlay_rep/1e7:,.2f} Cr</b> vs. 2x Penalty <b>₹{penalty_exposure/1e7:,.2f} Cr</b><br>
+• <b>Phased Advantage:</b> Saves ~14–18% (~₹{(tot_purch_cost*0.16)/1e7:,.2f} Cr) vs. June/July spot scramble.
+</div>
+</div>""",
+                unsafe_allow_html=True
+            )
+
+        st.markdown("### SECTION V: MACC Capital Roadmap & Prioritized Schedule (Matches PDF Page 5)")
+        if macc_tbl_curr is not None and not macc_tbl_curr.empty:
+            _ms_rep = macc_tbl_curr.dropna(subset=["Cost_INR_tCO2"]).sort_values("Cost_INR_tCO2").head(8).copy()
+            _ms_rep["Recommendation"] = np.where(_ms_rep["Cost_INR_tCO2"] <= emcp, "Abate Internally", "Buy Market CCCs")
+            st.dataframe(
+                _ms_rep[["Lever", "Category", "Cost_INR_tCO2", "Plant_Abatement_Capacity_tCO2", "Recommendation"]].rename(columns={
+                    "Lever": "Abatement Technology",
+                    "Cost_INR_tCO2": "Cost (₹/tCO₂)",
+                    "Plant_Abatement_Capacity_tCO2": "Portfolio Capacity (tCO₂)",
+                }).style.format({"Cost (₹/tCO₂)": "₹{:,.0f}", "Portfolio Capacity (tCO₂)": "{:,.0f}"}),
+                use_container_width=True, hide_index=True
+            )
+
+        st.markdown("### SECTION VI: 2024–2030 Decarbonisation Roadmap (Matches PDF Page 6)")
+        _years_rep = ["2024", "2025", "2026", "2027", "2028", "2029", "2030"]
+        _fig_rep_dc = go.Figure()
+        for _, _dr in decarb_table.head(8).iterrows():
+            _ys = [_dr["2024_Base"], _dr["2025_Mid"], _dr["2026_Target"], _dr["2027_Proj"], _dr["2028_Proj"], _dr["2029_Proj"], _dr["2030_Target"]]
+            _fig_rep_dc.add_trace(go.Scatter(x=_years_rep, y=_ys, mode="lines+markers", name=str(_dr["Reg_Number"])))
+        _fig_rep_dc.update_layout(title=f"{comp} — Multi-Year Statutory GEI Tightening Trajectory (2024–2030)", xaxis=dict(type="category"), yaxis_title="GHG Intensity (tCO₂/t)", template=get_plotly_template(), height=340, margin=dict(t=40, b=20))
+        st.plotly_chart(_fig_rep_dc, use_container_width=True)
         st.dataframe(
             decarb_table.style.format({
                 "2024_Base": "{:.4f}", "2025_Mid": "{:.4f}", "2026_Target": "{:.4f}",
@@ -3973,6 +4093,25 @@ Compiles all simulation outputs, full facility audit, MACC Abate-vs-Buy verdict,
                 "Reduction_to_2030_Pct": "{:.2f}%", "Cumulative_CO2_Abatement_t": "{:,.0f}",
             }),
             use_container_width=True, hide_index=True
+        )
+
+        st.markdown("### SECTION VII: EU CBAM Article 9 Deduction & Executive Sign-Off (Matches PDF Page 7)")
+        _eur_m_rep = emcp / 90.0
+        _cb_rep_df = pd.DataFrame([
+            {"Regulatory Mechanism": "Scope 1 Direct Process", "EU ETS Benchmark": "€85.00 / t (~₹7,650)", "Indian CCTS Credit": f"₹{emcp:,.0f}/CCC (€{_eur_m_rep:.1f})", "Eligible Article 9 Deduction": f"100% Paid Deducted (-€{_eur_m_rep:.1f})"},
+            {"Regulatory Mechanism": "Scope 2 Grid Power", "EU ETS Benchmark": "Excluded EU Phase-1", "Indian CCTS Credit": "Covered in Indian CCTS", "Eligible Article 9 Deduction": "Full Domestic Credit Shield"},
+            {"Regulatory Mechanism": "Surrender Certificate", "EU ETS Benchmark": "EU Registry Deficit", "Indian CCTS Credit": "BEE CCC Surrender", "Eligible Article 9 Deduction": f"Net Offset (€85 - €{_eur_m_rep:.1f}/t)"},
+        ])
+        st.dataframe(_cb_rep_df, use_container_width=True, hide_index=True)
+        st.markdown(
+            f"""<div style="background:#f0fdf4; border:1.5px solid #047857; border-radius:10px; padding:14px 18px; margin-top:10px; margin-bottom:14px;">
+<div style="font-size:12px; font-weight:800; color:#064e3b; margin-bottom:8px;">EXECUTIVE BOARD SIGN-OFF &amp; AUDIT CLEARANCE (CLIMACTIO SERVICES PRIVATE LIMITED)</div>
+<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; font-size:12px; color:#334155;">
+<div><b>CHIEF FINANCIAL OFFICER (CFO)</b><br>Sanctioned Cap: ₹{p90_val:,.0f}/CCC<br>Sign: _____________________</div>
+<div><b>HEAD OF ESG &amp; OPERATIONS</b><br>DC Surrender Compliance Directive<br>Sign: _____________________</div>
+<div><b>ACCREDITED CARBON AUDITOR</b><br>BEE Verification Protocol Clear<br>Sign: _____________________</div>
+</div></div>""",
+            unsafe_allow_html=True
         )
 
         st.download_button(
