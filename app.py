@@ -1543,6 +1543,34 @@ def gemini_parse_pdf(pdf_file, api_key):
 # ---------------------------------------------------------------------------
 # Elite Commercial Advisory Report Generator (5 Core Sections in Uniform A4 PDF)
 # ---------------------------------------------------------------------------
+@st.cache_data(show_spinner=False, max_entries=16)
+def _cached_run_ccc_mc(df_in: pd.DataFrame, n_sim: int, seed: int):
+    return run_ccc_monte_carlo(df_in, n_sim=n_sim, seed=seed)
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def _cached_run_price_disc(
+    demand_vols: np.ndarray,
+    surplus_vols: np.ndarray,
+    price_floor: float,
+    price_cap: float,
+    n_sessions: int,
+    seed: int,
+    engine: str,
+    macc_caps: Optional[np.ndarray],
+    buyer_items: Tuple[Tuple[int, float], ...],
+    seller_items: Tuple[Tuple[int, float], ...],
+):
+    return run_price_discovery(
+        demand_vols, surplus_vols,
+        price_floor=price_floor, price_cap=price_cap,
+        n_sessions=n_sessions, seed=seed,
+        engine=engine,
+        macc_inr_per_tco2=macc_caps,
+        buyer_bid_overrides=dict(buyer_items) if buyer_items else None,
+        seller_offer_overrides=dict(seller_items) if seller_items else None,
+    )
+
+@st.cache_data(show_spinner=False, max_entries=8)
 def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum, price_sum, price_tick, curves_data, mcps, decarb_data, macc_table):
     buf = io.BytesIO()
     emcp = float(price_sum['expected_mcp']) if price_sum else float(DEFAULT_PRICE_CAP)
@@ -1625,7 +1653,7 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         # =====================================================================
         # PAGE 1: Executive Portfolio Overview, Status Trackers & Board Mandate
         # =====================================================================
-        fig1 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=300, facecolor='#ffffff')
+        fig1 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=150, facecolor='#ffffff')
         _draw_branding(fig1, 'EXECUTIVE CCTS STATUS REPORT', month_year_str, 1)
 
         ax_p1 = fig1.add_axes([0, 0, 1, 1])
@@ -1703,7 +1731,7 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         # =====================================================================
         # PAGE 2: Milestones Timeline, Key Targets & Registered Facility Inventory
         # =====================================================================
-        fig2 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=300, facecolor='#ffffff')
+        fig2 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=150, facecolor='#ffffff')
         _draw_branding(fig2, 'STATUTORY MILESTONES & AUDIT', month_year_str, 2)
 
         ax_p2 = fig2.add_axes([0, 0, 1, 1])
@@ -1798,7 +1826,7 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         # =====================================================================
         # PAGE 3: Macro Market-Clearance Dynamics & Price Intelligence
         # =====================================================================
-        fig3 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=300, facecolor='#ffffff')
+        fig3 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=150, facecolor='#ffffff')
         _draw_branding(fig3, 'MACRO PRICE INTELLIGENCE', month_year_str, 3)
 
         # Graph 1: Merit Order Curve
@@ -1851,7 +1879,7 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         # =====================================================================
         # PAGE 4: Treasury Risk Sensitivity & Tranche Procurement Timing (Graphs 4 & 5)
         # =====================================================================
-        fig4 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=300, facecolor='#ffffff')
+        fig4 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=150, facecolor='#ffffff')
         _draw_branding(fig4, 'TREASURY RISK & TIMING', month_year_str, 4)
 
         ax_p4_txt = fig4.add_axes([0, 0, 1, 1])
@@ -1940,7 +1968,7 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         # =====================================================================
         # PAGE 5: Marginal Abatement Cost (MACC) Capital Roadmap
         # =====================================================================
-        fig5 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=300, facecolor='#ffffff')
+        fig5 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=150, facecolor='#ffffff')
         _draw_branding(fig5, 'MACC CAPITAL ROADMAP', month_year_str, 5)
 
         ax_macc_chart = fig5.add_axes([0.08, 0.550, 0.84, 0.275])
@@ -1987,7 +2015,7 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         # =====================================================================
         # PAGE 6: Treasury Strategy & Cross-Border CBAM Shielding
         # =====================================================================
-        fig6 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=300, facecolor='#ffffff')
+        fig6 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=150, facecolor='#ffffff')
         _draw_branding(fig6, 'TREASURY & CBAM PLAYBOOK', month_year_str, 6)
 
         ax_strat = fig6.add_axes([0.050, 0.530, 0.900, 0.295])
@@ -2456,7 +2484,7 @@ if _ss("role") == "corp":
     # --- Simulation 1 Execution ---
     if need_sim1:
         with st.spinner(f"⚡ Simulating 10,000 Monte Carlo draws across full market (Year {compliance_yr}, Shock {cuf_shock_val}%)…"):
-            full_res_df, full_summary, _balances = run_ccc_monte_carlo(sim_market_df, n_sim=N_CCC_SIM, seed=SEED)
+            full_res_df, full_summary, _balances = _cached_run_ccc_mc(sim_market_df, N_CCC_SIM, SEED)
 
         my_regs = set(my_active_plants["Reg_Number"].astype(str))
         corp_my_res = full_res_df[full_res_df["Reg_Number"].astype(str).isin(my_regs)].copy()
@@ -2520,14 +2548,14 @@ if _ss("role") == "corp":
 
         with st.spinner(f"💰 Simulating 5,000 price discovery sessions [{corp_engine}]…"):
             (corp_price_summary, corp_price_tick_df, corp_session_df, corp_curves_df,
-             corp_sim_mcps, _sim_vols) = run_price_discovery(
+             corp_sim_mcps, _sim_vols) = _cached_run_price_disc(
                 demand_vols, surplus_vols,
-                price_floor=corp_price_floor, price_cap=corp_price_cap,
-                n_sessions=N_PRICE_SESSIONS, seed=SEED,
-                engine=corp_engine,
-                macc_inr_per_tco2=macc_caps,
-                buyer_bid_overrides=buyer_bid_overrides or None,
-                seller_offer_overrides=seller_offer_overrides or None
+                float(corp_price_floor), float(corp_price_cap),
+                N_PRICE_SESSIONS, SEED,
+                corp_engine,
+                macc_caps,
+                tuple(sorted(buyer_bid_overrides.items())),
+                tuple(sorted(seller_offer_overrides.items())),
             )
 
         st.session_state["corp_price_summary"] = corp_price_summary
@@ -2780,33 +2808,6 @@ if _ss("role") == "corp":
             },
             use_container_width=True, hide_index=True, key=f"corp_inline_editor_{comp}_{compliance_yr}"
         )
-
-        grid_changed = False
-        for (_, r_orig), (_, r_new) in zip(edit_df.iterrows(), edited_data.iterrows()):
-            r_id = str(r_new["Reg_Number"])
-            row_diff = False
-            for col_k in ["Target_GEI", "Actual_Production", "Min_GEI", "Mode_GEI", "Max_GEI", "Verified_Emissions_tCO2"]:
-                v_old = float(r_orig[col_k]) if pd.notna(r_orig[col_k]) else 0.0
-                v_new = float(r_new[col_k]) if pd.notna(r_new[col_k]) else 0.0
-                if abs(v_old - v_new) > 1e-6:
-                    row_diff = True
-                    break
-            if row_diff:
-                grid_changed = True
-                if r_id not in user_ov: user_ov[r_id] = {}
-                for col_k in ["Baseline_GEI", "Target_GEI", "Base_Production", "Actual_Production", "Min_GEI", "Mode_GEI", "Max_GEI"]:
-                    if col_k in r_new and pd.notna(r_new[col_k]):
-                        user_ov[r_id][col_k] = float(r_new[col_k])
-                v_em_old = float(r_orig["Verified_Emissions_tCO2"] or 0.0)
-                v_em_new = float(r_new["Verified_Emissions_tCO2"] or 0.0)
-                if abs(v_em_new - v_em_old) > 1e-3 and float(r_new["Actual_Production"] or 0.0) > 0:
-                    ver_g = round(v_em_new / float(r_new["Actual_Production"]), 6)
-                    user_ov[r_id]["Mode_GEI"] = ver_g
-                    user_ov[r_id]["Min_GEI"] = ver_g
-                    user_ov[r_id]["Max_GEI"] = ver_g
-        if grid_changed:
-            st.session_state[ov_storage_key] = user_ov
-            st.rerun()
 
         csv_bytes = edited_data.to_csv(index=False).encode("utf-8")
         st.download_button("⬇️ Export My Plant Data (CSV)", csv_bytes, f"{comp}_installations.csv", "text/csv", key="corp_dl_csv")
