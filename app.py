@@ -3132,23 +3132,20 @@ Each installation's compliance position compares **Statutory Target GEI** agains
         st.download_button("⬇️ Export Facility Dataset (CSV)", csv_bytes, f"{comp}_installations.csv", "text/csv", key="corp_dl_csv")
 
     # =========================================================================
-    # TAB 2: Plant MACC Abatement
+    # TAB 2: Plant MACC Abatement (Exact Full-Width Layout + Zeroing Already-Implemented Levers)
     # =========================================================================
     elif active_tab == NAV_TABS[2]:
         render_tab_guide(
             f"🏭 Plant MACC Abatement — {comp}",
-            "Engineering Abatement Cost Curves vs. Exchange Clearing Price • Single Sealed Limit Order",
+            "Internal Decarbonisation vs. Carbon Market Credit Procurement • Single Sealed Order Submission",
             """### 📘 Comprehensive Module Guide: Plant MACC Abatement
 **1. Concept & Economics (Abate vs. Buy):**
-Every plant has sector-specific decarbonisation projects (e.g., WHRS, AFR Co-processing, Clinker Substitution, Solar PPA) ranked from lowest to highest **Marginal Abatement Cost (`₹/tCO₂`)**. Projects cheaper than Expected MCP save money over buying market credits; negative costs indicate **net operational savings** (`OpEx` reduction).
+Each facility has sector engineering levers ranked from lowest to highest **Marginal Abatement Cost (`₹/tCO₂`)**. Projects cheaper than Expected MCP save money versus buying credits; negative costs indicate **net operational savings** (`OpEx` reduction).
 
 **2. Step-by-Step Workflow:**
-- **Step 1 (Select Facility & Levers):** Pick a plant below and check projects under **`Adopt Project?`**, or click **Apply Sub-MCP MACC Across All Company Plants**.
-- **Step 2 (Exclude Implemented Projects):** Already implemented & exhausted projects can be **unchecked** OR have **both** `Plant Abatement Potential (tCO₂) = 0` and `Abatement Cost (₹/tCO₂) = 0` so zero fresh CapEx/OpEx enters cashflow.
-- **Step 3 (Lock & Re-Clear Auction):** Confirm the plant's sealed bid limit (`Step 2`) or let changes stream automatically to **Tab 0**, **Tab 5**, **Tab 8**, and **PDF**.
-
-**3. Formula:**
-- `Portfolio Cashflow Impact = Net CCC Revenue/Outlay − ∑(Adopted Abatement × Marginal Cost)`"""
+- **Step 1 (Choose Internal Levers):** Toggle `Adopt Project?` or click **Apply Sub-MCP MACC Across Portfolio** to enable cost-effective projects across all plants.
+- **Step 2 (Zero Already-Exhausted Technology):** Already implemented & exhausted a lever? Uncheck **`Adopt Project?`** OR set both **`Plant Abatement Potential (tCO₂) = 0`** and **`Abatement Cost (₹/tCO₂) = 0`** so it has zero impact on fresh Cashflow & projections (and remains 0 even if you re-apply portfolio optimization).
+- **Step 3 (Lock & Confirm Sealed Order):** Review the Option A vs Option B comparison & lock your sealed bid price into Market Clearing."""
         )
 
         if "corp_macc_overrides" not in st.session_state:
@@ -3160,194 +3157,250 @@ Every plant has sector-specific decarbonisation projects (e.g., WHRS, AFR Co-pro
         if "corp_auction_overrides" not in st.session_state:
             st.session_state["corp_auction_overrides"] = {}
 
-        if not my_active_plants.empty:
-            p_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:30]} ({r['Reg_Number']})" for _, r in my_active_plants.iterrows()}
-            mcp_display = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
+        macc_tbl_state = st.session_state["corp_macc_table_state"]
+        sel_plant_name = st.selectbox(
+            "Select Installation for Strategy",
+            sorted(my_active_plants["Plant"].unique()),
+            key="corp_macc_plant_sel",
+            help="Select the plant installation whose internal decarbonisation MACC curve you want to configure."
+        )
+        plant_sub = my_active_plants[my_active_plants["Plant"] == sel_plant_name].iloc[0]
+        sel_reg = str(plant_sub["Reg_Number"])
+        sec = plant_sub.get("Sector", "Cement")
 
-            top_m1, top_m2 = st.columns([2.2, 1.3])
-            with top_m1:
-                sel_reg = st.selectbox("Select Plant Installation", options=list(p_map.keys()), format_func=lambda k: p_map[k], key="corp_studio_reg_sel", help="Choose the installation whose engineering MACC levers you want to configure.")
-            with top_m2:
-                st.write("")
-                if st.button("✨ Apply Sub-MCP MACC Across All Company Plants", type="primary", use_container_width=True, key="btn_apply_all_macc_port", help="Enables all projects costing at or below Expected MCP across every portfolio plant (preserving any levers you zeroed to 0)."):
-                    m_ov_all = dict(st.session_state.get("corp_macc_overrides", {}))
-                    c_ov_all = dict(st.session_state.get("corp_macc_cost_overrides", {}))
-                    t_state = st.session_state.get("corp_macc_table_state", {})
-                    for _, rp in my_active_plants.iterrows():
-                        r_id_p = str(rp["Reg_Number"])
-                        sk_p = f"{comp}_{compliance_yr}_{r_id_p}"
-                        if sk_p in t_state:
-                            base_mt = pd.DataFrame(t_state[sk_p])
-                        else:
-                            sec_p = rp.get("Sector", "Cement")
-                            em_p = float((rp["Actual_Production"] or 0) * (rp["Baseline_GEI"] or 0))
-                            base_mt = compute_plant_macc_table(sec_p, em_p, macc_data, sector_emissions)
-                            base_mt["Adopt"] = base_mt["Cost_INR_tCO2"] <= mcp_display
-                        base_mt["Adopt"] = (base_mt["Cost_INR_tCO2"] <= mcp_display) & (base_mt["Plant_Abatement_Capacity_tCO2"] > 0)
-                        t_state[sk_p] = base_mt.to_dict("records")
-                        ad_p = base_mt[base_mt["Adopt"]]
-                        m_ov_all[r_id_p] = float(ad_p["Plant_Abatement_Capacity_tCO2"].sum()) if not ad_p.empty else 0.0
-                        c_ov_all[r_id_p] = float((ad_p["Plant_Abatement_Capacity_tCO2"] * ad_p["Cost_INR_tCO2"]).sum()) if not ad_p.empty else 0.0
-                    st.session_state["corp_macc_table_state"] = t_state
-                    st.session_state["corp_macc_overrides"] = m_ov_all
-                    st.session_state["corp_macc_cost_overrides"] = c_ov_all
-                    st.rerun()
-
-            p_row = my_active_plants[my_active_plants["Reg_Number"] == sel_reg].iloc[0]
-            sec = p_row.get("Sector", "Cement")
-            plant_base_em = (p_row["Actual_Production"] or 0) * (p_row["Baseline_GEI"] or 0)
-
-            plant_res = corp_my_res[corp_my_res["Reg_Number"] == sel_reg].iloc[0] if corp_my_res is not None else None
-            plant_purch = float(plant_res["Expected_Purchases_Demand"]) if plant_res is not None else 0.0
-            plant_cred = float(plant_res["Expected_Credits_Surplus"]) if plant_res is not None else 0.0
-
-            st.subheader(
-                f"📋 Facility Profile ({sec} Sector)",
-                help="Read-only BEE plant metadata, Expected MCP benchmark, and pre-MACC compliance shortfall used to evaluate MACC projects."
-            )
-            c1, c2, c3, c4 = st.columns(4)
-            c1.text_input("Facility Name & Reg Number", f"{p_row['Plant']} ({sel_reg})", disabled=True, key=f"corp_ro_name_{sel_reg}")
-            c2.number_input("Baseline Emissions (tCO₂)", value=float(plant_base_em), disabled=True, format="%.0f", key=f"corp_ro_em_{sel_reg}")
-            c3.number_input("Expected Credit Price (₹/CCC)", value=float(mcp_display), disabled=True, format="%.0f", key=f"corp_ro_mcp_{sel_reg}")
-            c4.number_input("Pre-MACC Deficit (CCCs)", value=float(plant_purch), disabled=True, format="%.0f", key=f"corp_ro_def_{sel_reg}")
-
-            st.divider()
-            state_key = f"{comp}_{compliance_yr}_{sel_reg}"
-            ver_key = f"corp_macc_ver_{state_key}"
-            if ver_key not in st.session_state:
-                st.session_state[ver_key] = 0
-
-            if state_key not in st.session_state["corp_macc_table_state"]:
-                macc_tbl = compute_plant_macc_table(sec, plant_base_em, macc_data, sector_emissions)
-                macc_tbl["Adopt"] = macc_tbl["Cost_INR_tCO2"] <= mcp_display
-                st.session_state["corp_macc_table_state"][state_key] = macc_tbl.to_dict("records")
-
-            current_macc = pd.DataFrame(st.session_state["corp_macc_table_state"][state_key])
-            active_macc_ed_key = f"corp_macc_ed_{state_key}_{st.session_state[ver_key]}"
-
-            if active_macc_ed_key in st.session_state:
-                _ed_m = st.session_state[active_macc_ed_key]
-                if isinstance(_ed_m, dict) and _ed_m.get("edited_rows"):
-                    _rows_now = [dict(r) for r in st.session_state["corp_macc_table_state"][state_key]]
-                    for _ri_s, _chgs_m in _ed_m["edited_rows"].items():
-                        _ri_m = int(_ri_s)
-                        if 0 <= _ri_m < len(_rows_now):
-                            for _mk, _mv in _chgs_m.items():
-                                _rows_now[_ri_m][_mk] = _mv
-                            if float(_rows_now[_ri_m].get("Plant_Abatement_Capacity_tCO2") or 0.0) <= 0.0:
-                                _rows_now[_ri_m]["Plant_Abatement_Capacity_tCO2"] = 0.0
-                                _rows_now[_ri_m]["Adopt"] = False
-                    st.session_state["corp_macc_table_state"][state_key] = _rows_now
-                    _df_now = pd.DataFrame(_rows_now)
-                    _ad_now = _df_now[_df_now["Adopt"] == True]
-                    _ab_now = float(_ad_now["Plant_Abatement_Capacity_tCO2"].sum()) if not _ad_now.empty else 0.0
-                    _cost_now = float((_ad_now["Plant_Abatement_Capacity_tCO2"] * _ad_now["Cost_INR_tCO2"]).sum()) if not _ad_now.empty else 0.0
-                    if _ab_now > 0 or sel_reg in st.session_state["corp_macc_overrides"]:
-                        st.session_state["corp_macc_overrides"][sel_reg] = _ab_now
-                        st.session_state["corp_macc_cost_overrides"][sel_reg] = _cost_now
-                    current_macc = _df_now
-
-            current_macc["Recommendation"] = np.where(
-                current_macc["Plant_Abatement_Capacity_tCO2"] <= 0.0,
-                "Exhausted (0 tCO₂)",
-                np.where(current_macc["Cost_INR_tCO2"] <= mcp_display, "✅ Abate Internally", "🛒 Buy Credits"),
-            )
-
-            col_macc_l, col_macc_r = st.columns([1.4, 1.0])
-            with col_macc_l:
-                st.subheader(
-                    "Step 1: Select or Zero Out MACC Levers",
-                    help="Uncheck 'Adopt Project?' OR set both Plant Abatement Potential = 0 and Abatement Cost = 0 if a lever is already implemented & exhausted so it is excluded from fresh Cashflow."
-                )
-                edited_macc = st.data_editor(
-                    current_macc[["Adopt", "Lever", "Category", "Cost_INR_tCO2", "Plant_Abatement_Capacity_tCO2", "Recommendation"]],
-                    column_config={
-                        "Adopt": st.column_config.CheckboxColumn("Adopt Project?"),
-                        "Lever": st.column_config.TextColumn("Abatement Project", disabled=True),
-                        "Category": st.column_config.TextColumn("Type", disabled=True),
-                        "Cost_INR_tCO2": st.column_config.NumberColumn("Abatement Cost (₹/tCO₂)", format="₹%d", help="Enter 0 if already implemented/expensed; negative values denote OpEx savings."),
-                        "Plant_Abatement_Capacity_tCO2": st.column_config.NumberColumn("Plant Abatement Potential (tCO₂)", format="%,.0f", min_value=0.0, step=100.0, help="Set to 0 if capacity is exhausted."),
-                        "Recommendation": st.column_config.TextColumn("Action Verdict", disabled=True),
-                    },
-                    use_container_width=True, hide_index=True, key=active_macc_ed_key
-                )
-            with col_macc_r:
-                st.subheader(
-                    "Marginal Abatement Cost Curve (MACC)",
-                    help="Projects ordered left-to-right from cheapest to most expensive. Bar width = abatement capacity (tCO2); height = marginal cost (₹/tCO2). Bars below the dashed Expected MCP line are cheaper than buying credits."
-                )
-                plot_macc = edited_macc.sort_values("Cost_INR_tCO2").copy()
-                cum_x = plot_macc["Plant_Abatement_Capacity_tCO2"].cumsum().tolist()
-                widths = plot_macc["Plant_Abatement_Capacity_tCO2"].tolist()
-                centers = [c - w / 2.0 for c, w in zip(cum_x, widths)]
-                colors_m = ["#059669" if (row["Adopt"] and row["Cost_INR_tCO2"] <= mcp_display) else ("#0284c7" if row["Adopt"] else "#cbd5e1") for _, row in plot_macc.iterrows()]
-                fig_macc = go.Figure()
-                fig_macc.add_trace(go.Bar(
-                    x=centers, y=plot_macc["Cost_INR_tCO2"], width=widths,
-                    marker_color=colors_m, text=plot_macc["Lever"],
-                    hovertemplate="<b>%{text}</b><br>Cost: ₹%{y:,.0f}/tCO₂<br>Capacity: %{width:,.0f} tCO₂<extra></extra>",
-                    name="Abatement Levers"
-                ))
-                fig_macc.add_hline(y=mcp_display, line=dict(color="#f59e0b", width=2.5, dash="dash"), annotation_text=f"Expected MCP ₹{mcp_display:,.0f}")
-                fig_macc.update_layout(xaxis_title="Cumulative CO₂ Abatement (tCO₂)", yaxis_title="Marginal Cost (₹/tCO₂)", template=get_plotly_template(), height=370, showlegend=False)
-                st.plotly_chart(fig_macc, use_container_width=True)
-
-            adopted_df = edited_macc[edited_macc["Adopt"] == True]
-            if not adopted_df.empty and (plant_purch > 0 or adopted_df["Plant_Abatement_Capacity_tCO2"].sum() > 0):
-                sel_abated = float(adopted_df["Plant_Abatement_Capacity_tCO2"].sum())
-                abate_cost = float((adopted_df["Plant_Abatement_Capacity_tCO2"] * adopted_df["Cost_INR_tCO2"]).sum())
-                rem = plant_purch - sel_abated
-                if rem >= 0:
-                    net_def, net_sur = rem, plant_cred
-                else:
-                    net_def, net_sur = 0.0, plant_cred + abs(rem)
-                opt_a = plant_purch * mcp_display
-                opt_b = abate_cost + (net_def * mcp_display)
-                savings = max(0.0, opt_a - opt_b)
-                marg_px = float(adopted_df["Cost_INR_tCO2"].max()) if len(adopted_df) > 0 else mcp_display
-
-                st.subheader(
-                    "🏆 Abate vs. Buy Decision Summary",
-                    help="Compares buying 100% shortfall on power exchanges (Option A) against executing selected MACC projects plus residual credit trade (Option B)."
-                )
-                r1, r2, r3 = st.columns(3)
-                r1.metric("Option A (100% Market Buy)", f"₹{opt_a:,.0f}", f"{plant_purch:,.0f} CCCs @ ₹{mcp_display:.0f}", help="Pure market purchase outlay with zero internal decarbonisation projects.")
-                r2.metric("Option B (Hybrid MACC + Buy)", f"₹{opt_b:,.0f}" if opt_b >= 0 else f"Net Gain ₹{abs(opt_b):,.0f}", f"Abate {sel_abated:,.0f}t + Residual Buy {net_def:,.0f}t", help="Total cost (or net OpEx gain) of implementing selected MACC projects plus buying remaining shortfall.")
-                r3.metric("Economic Cost Savings", f"₹{savings:,.0f}", f"{(savings/opt_a)*100:.1f}% Saved" if opt_a > 0 else "Optimal", help="Estimated corporate value preserved compared to 100% market purchasing.")
-
-                if net_def > 0:
-                    st.warning(f"📉 **Deficit Execution:** Abating **{sel_abated:,.0f} tCO₂** internally reduces your buy obligation to **{net_def:,.0f} CCCs**. Remaining shortfall: bid up to ₹{mcp_display:,.0f}/CCC.")
-                else:
-                    st.success(f"📈 **Surplus Creation:** Selected MACC projects eliminate your entire deficit and yield **{net_sur:,.0f} CCCs** for sale (~₹{net_sur*mcp_display:,.0f} revenue).")
+        st.subheader(
+            f"📋 Obligated Entity & Installation Strategic Profile ({sec} Sector)",
+            help="Plant-level statutory metadata, Baseline CO2 emissions, sectoral benchmark, and pre-MACC compliance position."
+        )
+        rp_c1, rp_c2 = st.columns(2)
+        with rp_c1:
+            st.text_input("Obligated Legal Entity", value=str(comp), disabled=True, key=f"macc_comp_view_{sel_reg}")
+            st.text_input("Facility Name & Reg Number", value=f"{sel_plant_name} ({sel_reg})", disabled=True, key=f"macc_plant_view_{sel_reg}")
+        with rp_c2:
+            st.text_input("Designated Plant Technical Head / Energy Auditor", value=f"Head of Operations & Energy Management ({sel_plant_name[:22]})", key=f"macc_resp_input_{sel_reg}")
+            if sec == "Cement":
+                sec_desc = "Dry-Process Rotary Kiln with Preheater/Precalciner • Priority: Alternative Fuels (TSR) & WHRS"
+            elif sec == "Pulp & Paper":
+                sec_desc = "Chemical Recovery Boiler & Multi-Fuel Cogeneration (CHP) • Priority: Biomass & Specific Steam Reduction"
+            elif sec == "Chlor-Alkali":
+                sec_desc = "Bipolar Membrane Cell Electrolysis • Priority: Cell Specific Power, H₂ Utilization & MVR"
+            elif sec == "Aluminium":
+                sec_desc = "Hall-Héroult Reduction Potline Series • Priority: Potline Specific Power (kWh/t) & Anode Yield"
             else:
-                sel_abated, abate_cost, net_def, net_sur, marg_px = 0.0, 0.0, plant_purch, plant_cred, float(mcp_display)
+                sec_desc = "Integrated Industrial Facility • Priority: Process Heat Recovery & Electrification"
+            st.text_input("Sector Technical Focus", value=sec_desc, disabled=True, key=f"macc_sec_desc_{sel_reg}")
 
-            st.divider()
-            st.subheader(
-                "Step 2: Confirm Plant MACC & Sealed Order Price",
-                help="Locks selected MACC abatement and sealed auction bid limit into Simulation 2 & Executive Summary."
+        base_em = float((plant_sub["Actual_Production"] or 0) * (plant_sub["Baseline_GEI"] or 0))
+        sec_mt = float(sector_emissions.get(sec, 315.0) or 315.0)
+
+        plant_purch = plant_cred = 0.0
+        if corp_my_res is not None and sel_reg in corp_my_res["Reg_Number"].values:
+            rm = corp_my_res[corp_my_res["Reg_Number"] == sel_reg].iloc[0]
+            plant_purch, plant_cred = float(rm["Expected_Purchases_Demand"]), float(rm["Expected_Credits_Surplus"])
+        else:
+            db = ((plant_sub["Target_GEI"] or 0) - (plant_sub["Mode_GEI"] or plant_sub["Baseline_GEI"] or 0)) * (plant_sub["Actual_Production"] or 0)
+            if db < 0: plant_purch = abs(db)
+            else: plant_cred = db
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Sector", sec, help="CCTS Schedule I industrial sector classification.")
+        k2.metric("Plant 2024 Baseline Emissions", f"{base_em:,.0f} tCO₂", help="Total plant emissions = Production × Baseline GEI (used to scale plant-share MACC potentials).")
+        k3.metric("National Sector Benchmark", f"{sec_mt:.1f} MtCO₂ (CEEW/MoEFCC)", help="Total national sector emissions reference used for proportional plant MACC scaling.")
+        k4.metric("Pre-MACC Position", f"-{plant_purch:,.0f} CCC Deficit" if plant_purch > 0 else f"+{plant_cred:,.0f} CCC Surplus", help="Expected CCC shortfall or surplus prior to applying internal MACC abatement.")
+
+        st.divider()
+        _locked_ab_disp = float(macc_ov.get(sel_reg, 0.0) or 0.0)
+        _locked_ac_disp = float(macc_cost_ov.get(sel_reg, 0.0) or 0.0)
+        if sel_reg in macc_ov:
+            st.success(
+                f"🔒 **Synced to Live Cashflow & Exposure ({sel_plant_name}):** "
+                f"**{_locked_ab_disp:,.0f} tCO₂** internal abatement locked | "
+                f"MACC CapEx / (OpEx Gain): **₹{_locked_ac_disp:+,.0f}**. "
+                f"Any uncheck or zeroing (`Potential = 0, Cost = 0`) updates Cashflow immediately."
             )
-            auc_side = st.radio("Order Direction", ["Buy Credits (Deficit)", "Sell Credits (Surplus)"], index=0 if net_def > 0 else 1, horizontal=True, key=f"corp_auc_side_{sel_reg}")
-            def_px = float(min(max(round(marg_px / 25) * 25, corp_price_floor), corp_price_cap))
-            sealed_px = st.number_input("Sealed Order Price (₹/CCC)", min_value=float(corp_price_floor), max_value=float(corp_price_cap), value=def_px, step=25.0, key=f"corp_sealed_single_px_{sel_reg}", help="Maximum price willing to pay (if buying) or minimum reserve offer price (if selling) in sealed double-auction clearing.")
+        else:
+            st.info(
+                f"👁️ **Preview Mode ({sel_plant_name}):** Currently **0 tCO₂** is applied in Executive Summary / Cashflow. "
+                f"Uncheck/edit any row below or click **📌 Lock MACC** / **⚡ Apply Sub-MCP MACC Across Portfolio** to push changes into live Cashflow."
+            )
 
-            b1, b2 = st.columns(2)
-            with b1:
-                if st.button("🚀 Lock MACC & Re-Clear Exchange Auctions", type="primary", use_container_width=True, key=f"corp_lock_{sel_reg}"):
-                    st.session_state["corp_macc_table_state"][state_key] = edited_macc.to_dict("records")
-                    st.session_state["corp_macc_overrides"][sel_reg] = float(sel_abated)
-                    st.session_state["corp_macc_cost_overrides"][sel_reg] = float(abate_cost)
-                    st.session_state["corp_auction_overrides"][sel_reg] = {"side": "buy" if "Buy" in auc_side else "sell", "price": float(sealed_px)}
-                    st.session_state["corp_sim2_sig"] = None
-                    st.success(f"✅ Locked MACC & Sealed Order for {sel_reg}. Cashflow & Exchange Auctions updated across all tabs.")
-                    st.rerun()
-            with b2:
-                if st.button("🔄 Reset Plant & Portfolio MACC", use_container_width=True, key=f"corp_reset_{sel_reg}"):
-                    st.session_state["corp_macc_overrides"] = {}
-                    st.session_state["corp_macc_cost_overrides"] = {}
-                    st.session_state["corp_macc_table_state"] = {}
-                    st.session_state["corp_auction_overrides"] = {}
-                    st.rerun()
+        macc_h1, macc_h2 = st.columns([2.2, 1.3])
+        with macc_h1:
+            st.subheader(
+                "Step 1: Choose Internal MACC Abatement Levers",
+                help="Any checkbox, capacity, or price edit auto-saves and feeds live into Executive Summary, Simulation 2, Tab 8, and PDF."
+            )
+            st.caption("Already implemented & exhausted a lever? Uncheck **Adopt Project?** OR set both **Plant Abatement Potential = 0** and **Abatement Cost = 0** so it does not impact projections or fresh Cashflow.")
+        with macc_h2:
+            if st.button("⚡ Apply Sub-MCP MACC Across Portfolio", type="secondary", use_container_width=True, key="corp_apply_all_macc_btn", help="Automatically adopts every project with cost <= Expected MCP across all installations (skipping levers whose potential is set to 0)."):
+                _em_all = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
+                for _, _pr in my_active_plants.iterrows():
+                    _p_reg = str(_pr["Reg_Number"])
+                    _st_k = f"{comp}_{compliance_yr}_{_p_reg}"
+                    if _st_k in macc_tbl_state and macc_tbl_state[_st_k]:
+                        _pm_s = pd.DataFrame(macc_tbl_state[_st_k]).copy()
+                    else:
+                        _p_sec = _pr.get("Sector", "Cement")
+                        _p_bem = float((_pr["Actual_Production"] or 0) * (_pr["Baseline_GEI"] or 0))
+                        _pm = compute_plant_macc_table(_p_sec, _p_bem, macc_data, sector_emissions)
+                        _pm_s = _pm.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy() if not _pm.empty else pd.DataFrame()
+                    if not _pm_s.empty:
+                        _pm_s["Adopt"] = (_pm_s["Cost_INR_tCO2"].fillna(999999) <= _em_all) & (_pm_s["Plant_Abatement_Capacity_tCO2"].fillna(0) > 0)
+                        _ad = _pm_s[_pm_s["Adopt"] == True]
+                        _ab_t = float(_ad["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
+                        _ab_c = float((_ad["Plant_Abatement_Capacity_tCO2"].fillna(0) * _ad["Cost_INR_tCO2"].fillna(0)).sum())
+                        st.session_state["corp_macc_overrides"][_p_reg] = _ab_t
+                        st.session_state["corp_macc_cost_overrides"][_p_reg] = _ab_c
+                        st.session_state["corp_macc_table_state"][_st_k] = _pm_s[["Adopt", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]].to_dict("records")
+                st.rerun()
+
+        macc_table = compute_plant_macc_table(sec, base_em, macc_data, sector_emissions)
+        mcp_display = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
+        macc_state_key = f"{comp}_{compliance_yr}_{sel_reg}"
+        macc_ver_key = f"corp_macc_ver_{macc_state_key}"
+        if macc_ver_key not in st.session_state:
+            st.session_state[macc_ver_key] = 0
+
+        if not macc_table.empty:
+            dcols = ["Adopt", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]
+            if macc_state_key in macc_tbl_state and macc_tbl_state[macc_state_key]:
+                ms = pd.DataFrame(macc_tbl_state[macc_state_key])
+            else:
+                ms = macc_table.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy()
+                ms["Adopt"] = ms["Cost_INR_tCO2"].fillna(999999) <= mcp_display
+            for dc in dcols:
+                if dc not in ms.columns:
+                    ms[dc] = 0.0
+
+            macc_ed_key = f"corp_macc_ed_{macc_state_key}_{st.session_state[macc_ver_key]}"
+            edited_macc = st.data_editor(
+                ms[dcols],
+                column_config={
+                    "Adopt": st.column_config.CheckboxColumn("Adopt Project?", default=False),
+                    "Lever": st.column_config.TextColumn("Abatement Technology / Action", disabled=True),
+                    "Category": st.column_config.TextColumn("Category", disabled=True),
+                    "Plant_Abatement_Capacity_tCO2": st.column_config.NumberColumn("Plant Abatement Potential (tCO₂)", min_value=0.0, format="%,.0f", step=1, help="Set to 0 if this technology is already exhausted so it does not impact projections."),
+                    "Cost_INR_tCO2": st.column_config.NumberColumn("Abatement Cost (₹/tCO₂)", format="₹%,.0f", step=10, help="Set to 0 if already expensed; negative costs indicate OpEx savings."),
+                },
+                use_container_width=True, hide_index=True, key=macc_ed_key
+            )
+
+            # Auto-persist live edits & auto-uncheck zero-potential exhausted rows so projections stay clean
+            m_ed_state = st.session_state.get(macc_ed_key)
+            if isinstance(m_ed_state, dict) and m_ed_state.get("edited_rows"):
+                edited_clean = edited_macc[dcols].copy()
+                zero_cap_mask = edited_clean["Plant_Abatement_Capacity_tCO2"].fillna(0.0) <= 0.0
+                edited_clean.loc[zero_cap_mask, "Plant_Abatement_Capacity_tCO2"] = 0.0
+                edited_clean.loc[zero_cap_mask, "Adopt"] = False
+                _ad_now = edited_clean[edited_clean["Adopt"] == True]
+                _ab_now = float(_ad_now["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
+                _ac_now = float((_ad_now["Plant_Abatement_Capacity_tCO2"].fillna(0) * _ad_now["Cost_INR_tCO2"].fillna(0)).sum())
+                st.session_state["corp_macc_table_state"][macc_state_key] = edited_clean.to_dict("records")
+                st.session_state["corp_macc_overrides"][sel_reg] = _ab_now
+                st.session_state["corp_macc_cost_overrides"][sel_reg] = _ac_now
+                st.session_state["corp_sim2_sig"] = None
+                st.session_state[macc_ver_key] += 1
+                st.rerun()
+
+            st.subheader(
+                f"Marginal Abatement Cost Curve (MACC) — {sel_plant_name}",
+                help="Steps ordered from lowest to highest marginal cost (left to right). Width = annual CO2 abatement capacity (tCO2); height = marginal cost (₹/tCO2). Levers below the dashed orange Expected MCP line are economically cheaper than buying market credits."
+            )
+            cdf = edited_macc.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy()
+            widths = cdf["Plant_Abatement_Capacity_tCO2"].fillna(0).clip(lower=0).to_numpy(dtype=float)
+            costs = cdf["Cost_INR_tCO2"].fillna(0).to_numpy(dtype=float)
+            cum_r = np.cumsum(widths); cum_l = np.concatenate([[0.0], cum_r[:-1]])
+            centers = (cum_l + cum_r) / 2.0
+            colors = ["#059669" if a else ("#0284c7" if c <= mcp_display else "#dc2626") for a, c in zip(cdf["Adopt"], costs)]
+
+            fig_macc = go.Figure()
+            fig_macc.add_trace(go.Bar(
+                x=centers, y=costs, width=widths, marker_color=colors,
+                customdata=np.stack([cdf["Lever"], cdf["Category"], widths, cum_r, np.where(cdf["Adopt"], "Adopted", "Not Adopted")], axis=-1),
+                hovertemplate="<b>%{customdata[0]}</b> (%{customdata[1]})<br>Cost: ₹%{y:,.0f}/tCO₂<br>Capacity: %{customdata[2]:,.0f} tCO₂<br>Status: %{customdata[4]}<extra></extra>",
+                name="MACC Levers"
+            ))
+            fig_macc.add_hline(y=mcp_display, line=dict(color="#f59e0b", width=2, dash="dash"), annotation_text=f"Expected Credit Price: ₹{mcp_display:,.0f}/CCC")
+            fig_macc.update_layout(title=f"Marginal Abatement Cost Curve — {sel_plant_name}", xaxis_title="Cumulative Abatement Potential (tCO₂)", yaxis_title="Cost (₹/tCO₂)", template=get_plotly_template(), height=420, bargap=0)
+            st.plotly_chart(fig_macc, use_container_width=True)
+
+            adopted = edited_macc[edited_macc["Adopt"] == True]
+            sel_abated = float(adopted["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
+            abate_cost = float((adopted["Plant_Abatement_Capacity_tCO2"].fillna(0) * adopted["Cost_INR_tCO2"].fillna(0)).sum())
+            net_def = max(0.0, plant_purch - sel_abated) if plant_purch > 0 else 0.0
+            net_sur = max(0.0, sel_abated - plant_purch) if plant_purch > 0 else (plant_cred + sel_abated)
+            marg_px = get_marginal_abatement_cap(edited_macc, max(net_def, 1.0), float(corp_price_floor), float(corp_price_cap))
+
+            st.subheader(
+                "🏆 Abate vs. Buy Executive Financial Verdict",
+                help="Compares Option A (buying 100% shortfall on exchanges) against Option B (executing adopted internal MACC levers plus trading residual CCCs)."
+            )
+            opt_a_cost = plant_purch * mcp_display
+            opt_b_mkt = net_def * mcp_display
+            opt_b_tot = abate_cost + opt_b_mkt - (max(0.0, net_sur - plant_cred) * mcp_display)
+            verdict_sav = opt_a_cost - opt_b_tot
+            sav_pct = (verdict_sav / opt_a_cost * 100.0) if opt_a_cost > 0 else 0.0
+            opt_b_val_str = f"Net Gain ₹{abs(opt_b_tot)/1e7:,.2f} Cr" if opt_b_tot < 0 else f"₹{opt_b_tot/1e7:,.2f} Cr"
+            opt_b_sub_note = "OpEx Savings Gain" if abate_cost < 0 else "Hybrid Net Outlay"
+
+            vc1, vc2, vc3 = st.columns(3)
+            with vc1:
+                st.markdown(f"""<div style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:10px; padding:14px 16px;">
+<div style="font-size:11px; font-weight:800; color:#b45309; text-transform:uppercase;">Option A • Buy 100% Market Credits</div>
+<div style="font-size:24px; font-weight:900; color:#0f172a; margin:4px 0;">₹{opt_a_cost/1e7:,.2f} Cr</div>
+<div style="font-size:12.5px; color:#475569;">Buy {plant_purch:,.0f} CCC @ ₹{mcp_display:,.0f}/CCC<br>0 tCO₂ abated internally</div>
+</div>""", unsafe_allow_html=True)
+            with vc2:
+                st.markdown(f"""<div style="background:#f0fdf4; border:1.5px solid #34d399; border-radius:10px; padding:14px 16px;">
+<div style="font-size:11px; font-weight:800; color:#047857; text-transform:uppercase;">Option B • Hybrid ({opt_b_sub_note})</div>
+<div style="font-size:24px; font-weight:900; color:#0f172a; margin:4px 0;">{opt_b_val_str}</div>
+<div style="font-size:12.5px; color:#475569;">Abate {sel_abated:,.0f} t (₹{abate_cost/1e7:,.2f} Cr) + {'Buy ' + f'{net_def:,.0f}' if net_def > 0 else 'Sell ' + f'{net_sur:,.0f}'} CCC</div>
+</div>""", unsafe_allow_html=True)
+            with vc3:
+                verdict_lbl = "ABATE INTERNALLY FIRST" if (plant_purch > 0 and sel_abated > 0 and verdict_sav > 0) else ("PROCURE ON EXCHANGE" if plant_purch > 0 else "MONETIZE SURPLUS")
+                st.markdown(f"""<div style="background:#064e3b; border:1.5px solid #10b981; border-radius:10px; padding:14px 16px;">
+<div style="font-size:11px; font-weight:800; color:#a7f3d0; text-transform:uppercase;">Recommended Verdict: {verdict_lbl}</div>
+<div style="font-size:24px; font-weight:900; color:#ffffff; margin:4px 0;">{'Save ₹' + f'{verdict_sav/1e7:,.2f} Cr' if verdict_sav > 0 else '+₹' + f'{(net_sur*mcp_display)/1e7:,.2f} Cr'}</div>
+<div style="font-size:12.5px; color:#d1fae5;">{f'{sav_pct:.1f}% lower total compliance cost' if verdict_sav > 0 and opt_a_cost > 0 else 'Net revenue / optimal market stance'}</div>
+</div>""", unsafe_allow_html=True)
+
+            if plant_purch > 0:
+                fig_avb = go.Figure(data=[
+                    go.Bar(name="Internal Abatement Cost/(Gain)", x=["Option A: 100% Buy Credits", "Option B: Hybrid (Abate + Buy)"], y=[0.0, abate_cost/1e7], marker_color="#047857"),
+                    go.Bar(name="Market Credit Purchase", x=["Option A: 100% Buy Credits", "Option B: Hybrid (Abate + Buy)"], y=[opt_a_cost/1e7, opt_b_mkt/1e7], marker_color="#0284c7"),
+                ])
+                fig_avb.update_layout(barmode="stack", title="Cost Comparison: Buying 100% Credits vs. Abate + Buy Hybrid (₹ Crores)", yaxis_title="Net Cost / (Savings Gain) ₹ Crores", template=get_plotly_template(), height=310, margin=dict(t=40, b=20))
+                st.plotly_chart(fig_avb, use_container_width=True)
+        else:
+            sel_abated, abate_cost, net_def, net_sur, marg_px = 0.0, 0.0, plant_purch, plant_cred, float(mcp_display)
+
+        st.divider()
+        st.subheader(
+            "Step 2: Confirm Plant MACC & Sealed Order Price",
+            help="Locks both your selected MACC abatement and custom auction bid into Simulation 2 & Executive Summary."
+        )
+        auc_side = st.radio("Order Direction", ["Buy Credits (Deficit)", "Sell Credits (Surplus)"], index=0 if net_def > 0 else 1, horizontal=True, key=f"corp_auc_side_{sel_reg}")
+        def_px = float(min(max(round(marg_px / 25) * 25, corp_price_floor), corp_price_cap))
+        sealed_px = st.number_input("Sealed Order Price (₹/CCC)", min_value=float(corp_price_floor), max_value=float(corp_price_cap), value=def_px, step=25.0, key=f"corp_sealed_single_px_{sel_reg}", help="Maximum bid or minimum offer price placed in sealed double-auction clearing.")
+
+        b1, b2 = st.columns(2)
+        with b1:
+            if st.button("📌 Lock MACC Abatement & Sealed Order", type="primary", use_container_width=True, key=f"corp_lock_auc_{sel_reg}"):
+                st.session_state["corp_macc_overrides"][sel_reg] = sel_abated
+                st.session_state["corp_macc_cost_overrides"][sel_reg] = abate_cost
+                if not macc_table.empty:
+                    st.session_state["corp_macc_table_state"][macc_state_key] = edited_macc[dcols].to_dict("records")
+                st.session_state["corp_auction_overrides"][sel_reg] = {"side": "buy" if "Buy" in auc_side else "sell", "price": float(sealed_px), "abated_tco2": sel_abated}
+                st.session_state["corp_sim2_sig"] = None
+                st.rerun()
+        with b2:
+            if st.button("🧹 Clear All MACC & Order Overrides", use_container_width=True, key=f"corp_clear_auc_{sel_reg}"):
+                st.session_state["corp_macc_overrides"] = {}
+                st.session_state["corp_macc_cost_overrides"] = {}
+                st.session_state["corp_macc_table_state"] = {}
+                st.session_state["corp_auction_overrides"] = {}
+                st.session_state["corp_sim2_sig"] = None
+                st.rerun()
 
     # =========================================================================
     # TAB 3: 2030 Decarbonisation Roadmap
