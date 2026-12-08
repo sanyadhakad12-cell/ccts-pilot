@@ -1001,7 +1001,7 @@ where $\\text{Achieved GEI} = \\frac{\\text{Verified Emissions (tCO}_2\\text{)}}
 
         # Category 3: Complete Guide to All Tabs & Features (Tabs 0–10)
         {
-            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–10)",
+            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–11)",
             "q": "Tab 0 (Executive Summary): What decisions does the top dashboard answer?",
             "a": """Designed around the primary CFO/Boardroom questions:
 1. **Calibration Check (GEI & Output):** Reconciles **2024 Baseline GEI**, **BEE Target GEI**, and **CLIC Projected / Actual GEI** alongside total portfolio output (`Mt`).
@@ -1010,12 +1010,12 @@ where $\\text{Achieved GEI} = \\frac{\\text{Verified Emissions (tCO}_2\\text{)}}
 4. **Plant-by-Plant Calibration & Cashflow Table:** Full facility breakdown showing `Baseline GEI`, `Target GEI`, `Proj/Actual GEI`, variance %, `MACC Abated (t)`, CCC range, and `₹ Cr` cashflow & penalty exposure."""
         },
         {
-            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–10)",
+            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–11)",
             "q": "Tab 1 (Plant Profile & Verified Actuals): How does Verified Emissions entry connect to CCTS?",
             "a": """Use **Enter Audited Verified Emissions (tCO₂)** inside Tab 1 to enter audited production (`tonnes`) and total verified GHG emissions (`tCO₂`). CLIC immediately computes `Achieved GEI = Verified Emissions ÷ Audited Output`, sets `Min = Mode = Max GEI` (eliminating operational forecast uncertainty for that plant), and refreshes all Monte Carlo, Price Discovery, Cashflow, and PDF figures. For quick scenario tweaks, use **Sidebar → Quick-Tweak Plant Inputs**. The main portfolio asset table is read-only for audit safety and CSV export."""
         },
         {
-            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–10)",
+            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–11)",
             "q": "Tab 2 (Plant MACC Abatement): How do MACC levers & zeroing already-implemented projects work?",
             "a": """Select any facility to inspect sector engineering levers ranked from lowest to highest marginal cost (`₹/tCO₂`) against `Expected MCP`:
 - **Apply Sub-MCP MACC:** Automatically enables projects cheaper than `Expected MCP` across your portfolio.
@@ -1023,25 +1023,26 @@ where $\\text{Achieved GEI} = \\frac{\\text{Verified Emissions (tCO}_2\\text{)}}
 - **Step 2 Sealed Order Price:** Adjust your facility's sealed buy/sell limit order and re-clear market auctions."""
         },
         {
-            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–10)",
+            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–11)",
             "q": "Tab 3 (2030 Decarbonisation Roadmap): How do GEI tightening sliders, future sync, and ICP work?",
             "a": """- **GEI Tightening & Growth Sliders:** Switch between `Auto (1–5% Facility CAGR)` and `Custom Annual Reduction %`, adjust `Annual Production Growth (%/yr)`, and toggle `Overlay Locked MACC` to project `2027–2030` intensity pathways.
 - **Sync to 2027–2029 Monte Carlo:** Pushes your tightened targets & MACC abatement into temporary session storage so switching Compliance Year (`2027`–`2029`) in the sidebar runs full simulations cleanly.
 - **Internal Carbon Pricing (ICP) Hurdle Simulator & Waterfall:** Evaluates shadow carbon value (`₹ Cr/yr`) at chosen hurdle rates (`₹500–₹3,500/tCO₂`) and visualizes how WHRS, AFR, and RE projects reduce compliance outlay/penalties."""
         },
         {
-            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–10)",
+            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–11)",
             "q": "Tab 4 (CCC Monte Carlo) & Tab 5 (Price Discovery & Exposure): What risk analytics are included?",
             "a": """- **Tab 4 (CCC Monte Carlo):** Shows 10,000-draw facility probability tables (`P10`, `Median`, `P90`, and `Shortfall Probability %`) plus pre-MACC net balance bar charts.
 - **Tab 5 (Price Discovery & Exposure):** Displays `5,000-Session` Clearing KPIs, the **Forbearance Price Breach Stress Test** slider (quantifying exposure if statutory ceilings shift upward), **Facility CCC Inventory & Quarterly Tranches (`35% Q1 / 35% Q2 / 30% Q3`)**, 5 visual charts (Supply-Demand Intersection, Clustering Histogram, Budget CDF, Top 5 Budget Variance Drivers, Tranche Windows), and plant-level Cashflow Exposure (`₹ Cr`)."""
         },
         {
-            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–10)",
-            "q": "Tab 6 (Market Analytics), Tab 7 (CBAM Export), Tab 8 (Advisory Report) & Tab 9 (Historical Intake): What do they do?",
+            "cat": "🧭 3. Complete Tab-by-Tab & Feature Guide (Tabs 0–11)",
+            "q": "Tab 6 (Market Analytics), Tab 7 (CBAM Export), Tab 8 (Advisory Report), Tab 9 (Historical Intake) & Tab 10 (Simple Terms): What do they do?",
             "a": """- **Tab 6 (Market & Sector Analytics):** Aggregates national 248-plant demand/supply, **Liquidity Coverage Ratio (`Supply ÷ Demand`)**, sector breakdowns, and your company's GEI vs Sector Peer Average.
 - **Tab 7 (CBAM Export Exposure):** Opt-in module (`Default: OFF / 0% Exports`). Keep OFF for domestic-only producers; turn ON only if exporting covered goods to the **EU (`Regulation 2023/956`)** or **UK CBAM** to calculate Article 9 origin CCTS deductions.
 - **Tab 8 (Commercial Advisory Report):** Synchronized visual briefing (KPIs, milestone timeline, market/MACC/roadmap charts, conditional CBAM/Forbearance schedule, Executive Sign-Off block) with **1-Click 7-Page Advisory PDF Download**.
-- **Tab 9 (Historical & CapEx Intake):** Log audited **FY23–FY25** historical output/emissions alongside **committed/sanctioned decarbonisation CapEx** (instead of speculative future guesses) for Climactio Admin verification."""
+- **Tab 9 (Historical & CapEx Intake):** Log audited **FY23–FY25** historical output/emissions alongside **committed/sanctioned decarbonisation CapEx** (instead of speculative future guesses) for Climactio Admin verification.
+- **Tab 10 (Simple Terms & Analogies):** Jargon-free glossary translating GEI, CCCs, Forbearance Price, PERT Monte Carlo, Sealed Double Auctions, MACC, ICP, and Article 9 CBAM using everyday real-world analogies."""
         },
 
         # Category 4: Governance & Support
@@ -1086,6 +1087,138 @@ where $\\text{Achieved GEI} = \\frac{\\text{Verified Emissions (tCO}_2\\text{)}}
         for item in cat_items:
             with st.expander(f"📌 {item['q']}", expanded=(len(filtered_faqs) <= 3)):
                 st.markdown(item["a"])
+
+
+def render_simple_terms_glossary(portal_type: str = "corporate"):
+    st.subheader(
+        "📖 CCTS & CLIC Terms Explained Simply (With Everyday Analogies)",
+        help="Designed for plant managers, finance teams, and board executives to grasp every technical CCTS and simulation term through simple real-world analogies."
+    )
+    st.caption("Plain, jargon-free explanations pairing every regulatory and modeling concept with a concrete everyday analogy.")
+
+    g_search = st.text_input(
+        "🔍 Filter terms (e.g. 'GEI', 'Forbearance', 'Monte Carlo', 'MACC', 'P90', 'CBAM'):",
+        key=f"glossary_search_{portal_type}"
+    ).strip().lower()
+
+    terms = [
+        {
+            "group": "1️⃣ Core CCTS Compliance Terms",
+            "term": "GEI — Greenhouse Gas Emission Intensity (tCO₂ / tonne)",
+            "simple": "Your factory's carbon footprint per single tonne of product manufactured — NOT your factory's total yearly CO₂.",
+            "analogy": "Think of a truck's fuel efficiency (litres per km). If your cement business grows and produces 20% more tonnes cleanly, your intensity stays below the BEE limit and you face ZERO growth penalty.",
+        },
+        {
+            "group": "1️⃣ Core CCTS Compliance Terms",
+            "term": "Target GEI vs. Baseline GEI vs. Achieved GEI",
+            "simple": "Baseline GEI is your 2024 audited starting score; Target GEI is BEE's stricter compliance goal; Achieved GEI is what your plant actually hit this year.",
+            "analogy": "Like a golf par score: Baseline is last season's average, Target is this tournament's Par, and Achieved GEI is today's scorecard. Score lower than Target and you earn credits!",
+        },
+        {
+            "group": "1️⃣ Core CCTS Compliance Terms",
+            "term": "CCC — Carbon Credit Certificate (1 CCC = 1 tCO₂e)",
+            "simple": "The official digital certificate awarded by BEE when a plant beats its Target GEI — or purchased by a plant that misses its Target.",
+            "analogy": "Like tradeable exam bonus marks. Beat your target by 10,000 tonnes and BEE puts 10,000 certificates in your registry wallet to sell or bank.",
+        },
+        {
+            "group": "1️⃣ Core CCTS Compliance Terms",
+            "term": "No Inter-Plant Netting (Independent Facility Rule)",
+            "simple": "Each registered factory has its own compliance account; Plant A's surplus cannot quietly cancel Plant B's shortfall inside corporate books.",
+            "analogy": "Two siblings with separate bank accounts: even if one sibling has extra cash, the bank requires the other sibling's overdue loan to be paid on the exchange directly.",
+        },
+        {
+            "group": "2️⃣ Exchange Price, Limits & Penalties",
+            "term": "Floor Price & Forbearance Price (CERC Price Corridor)",
+            "simple": "Floor Price (₹600) is the minimum auction price; Forbearance Price (₹1,600) is the statutory maximum safety ceiling protecting buyers.",
+            "analogy": "Airport taxi fare bands: there is a minimum base fare so drivers still show up (Floor), and an official surge-price cap during monsoons so passengers aren't gouged (Forbearance Price).",
+        },
+        {
+            "group": "2️⃣ Exchange Price, Limits & Penalties",
+            "term": "Sealed Double-Auction Clearing & Expected MCP",
+            "simple": "All buyers submit maximum buy bids and sellers submit minimum sell offers simultaneously; everyone trades at one fair market-clearing price (MCP).",
+            "analogy": "An agricultural commodity mandi using blind envelopes: nobody sees anyone else's bid upfront, and the exchange picks the single price where total buyer demand equals total seller supply.",
+        },
+        {
+            "group": "2️⃣ Exchange Price, Limits & Penalties",
+            "term": "Expected MCP vs. Median (P50) vs. P90 Safe Ceiling",
+            "simple": "Expected MCP is the average outcome across 5,000 auctions; P50 is the 50/50 midpoint; P90 Safe Ceiling covers 90% of simulated scenarios.",
+            "analogy": "Commuting to catch a flight: average drive time is 40 minutes (Expected MCP), 50/50 time is 38 minutes (P50), but a smart traveler leaves 55 minutes early (P90 Safe Ceiling) so they arrive on time 9 out of 10 trips.",
+        },
+        {
+            "group": "2️⃣ Exchange Price, Limits & Penalties",
+            "term": "Section 14A Non-Compliance Penalty (2.0 × MCP)",
+            "simple": "Failing to surrender required credits by the deadline incurs a statutory penalty equal to double the market clearing price (on top of remaining obligations).",
+            "analogy": "Riding a train without buying a ₹1,000 ticket: instead of saving ₹1,000, the inspector charges a ₹2,000 fine on the spot.",
+        },
+        {
+            "group": "3️⃣ Simulation Engines & Treasury Strategy",
+            "term": "10,000-Draw PERT Monte Carlo Simulation",
+            "simple": "Instead of guessing one rigid number for 248 competing plants, CLIC simulates 10,000 realistic combinations using Best, Most-Likely, and Worst cases.",
+            "analogy": "10,000 weather simulations for a monsoon season instead of flipping a single coin. Once you enter audited Verified Emissions, your own plant locks cleanly to 1 exact number while unseen peers stay probabilistically modeled.",
+        },
+        {
+            "group": "3️⃣ Simulation Engines & Treasury Strategy",
+            "term": "MACC — Marginal Abatement Cost Curve (Abate vs. Buy)",
+            "simple": "Ranks every engineering upgrade (WHRS, alternative fuels, solar) from cheapest to costliest per tonne of CO₂ saved, compared directly against market credit price.",
+            "analogy": "Fixing home appliances yourself vs. hiring a contractor: do every repair yourself where DIY costs less than the contractor quote (Abate Internally); pay the contractor only where DIY costs more (Buy Credits).",
+        },
+        {
+            "group": "3️⃣ Simulation Engines & Treasury Strategy",
+            "term": "Zeroing Already-Exhausted Levers (Potential = 0, Cost = 0)",
+            "simple": "Marks projects you already commissioned in past years with 0 remaining capacity and ₹0 cost so they don't distort forward cashflow budgets.",
+            "analogy": "Crossing finished chores off next month's grocery list — you already paid for that renovation, so don't include its bill in next year's budget!",
+        },
+        {
+            "group": "3️⃣ Simulation Engines & Treasury Strategy",
+            "term": "Quarterly Tranches (35% / 35% / 30%) & Banking Carry-Forward %",
+            "simple": "Buys required credits in 3 phased quarterly installments instead of rushing in June–July; Banking % holds surplus credits for tougher future years.",
+            "analogy": "Buying festival flight tickets 3–6 months in advance across batches rather than waiting for the last week before Diwali when prices spike.",
+        },
+        {
+            "group": "4️⃣ Multi-Year Roadmap & Global Exports",
+            "term": "Internal Carbon Pricing (ICP) & 2030 Decarbonisation Roadmap",
+            "simple": "Lets leadership set a shadow price per tonne of CO₂ (e.g. ₹1,500/t) to evaluate multi-year green projects as BEE targets tighten toward 2030.",
+            "analogy": "Stress-testing a new factory boiler against what coal will cost 4 years from now, not just today's spot invoice.",
+        },
+        {
+            "group": "4️⃣ Multi-Year Roadmap & Global Exports",
+            "term": "Opt-In CBAM Export Shield (Article 9 Origin Deduction)",
+            "simple": "EU/UK border carbon tax paid strictly on goods exported to Europe/UK — reduced rupee-for-rupee by explicit Indian CCTS compliance costs already paid.",
+            "analogy": "Avoidance of double taxation when working abroad: customs deducts carbon tax you already paid in India before charging European port tax (automatically OFF / ₹0 if you sell 100% domestically).",
+        },
+    ]
+
+    if g_search:
+        filtered = [t for t in terms if g_search in t["term"].lower() or g_search in t["simple"].lower() or g_search in t["analogy"].lower() or g_search in t["group"].lower()]
+    else:
+        filtered = terms
+
+    if not filtered:
+        st.warning(f"No glossary terms found matching '{g_search}'.")
+        return
+
+    groups = []
+    for t in filtered:
+        if t["group"] not in groups:
+            groups.append(t["group"])
+
+    for grp in groups:
+        st.markdown(f"#### {grp}")
+        g_items = [t for t in filtered if t["group"] == grp]
+        for idx_g in range(0, len(g_items), 2):
+            cols = st.columns(2)
+            for c_i in range(2):
+                if idx_g + c_i < len(g_items):
+                    it = g_items[idx_g + c_i]
+                    with cols[c_i]:
+                        st.markdown(
+                            f"""<div style="background:#ffffff; border:1.5px solid #cbd5e1; border-left:5px solid #059669; border-radius:10px; padding:14px 16px; margin-bottom:12px;">
+<div style="font-size:14.5px; font-weight:800; color:#0f172a; margin-bottom:6px;">{it['term']}</div>
+<div style="font-size:12.8px; color:#1e293b; margin-bottom:8px;"><b>What it means:</b> {it['simple']}</div>
+<div style="font-size:12.5px; background:#f0fdf4; border-radius:6px; padding:8px 10px; color:#065f46;"><b>💡 Everyday Analogy:</b> {it['analogy']}</div>
+</div>""",
+                            unsafe_allow_html=True,
+                        )
 
 
 def _ss(key, default=None):
@@ -2691,7 +2824,7 @@ if _ss("role") == "corp":
 
     decarb_table = _build_decarb_df(my_active_plants)
 
-    # All 11 Dedicated Workspace Tabs (Full Visibility — Every Feature Accessible in 1 Click)
+    # All 12 Dedicated Workspace Tabs (Full Visibility — Including Simple Terms & Analogies + Comprehensive FAQs)
     NAV_TABS = [
         "🏠 0. Executive Summary",
         "📊 1. Plant Profile & Verified Actuals",
@@ -2703,7 +2836,8 @@ if _ss("role") == "corp":
         "🌍 7. CBAM Export Exposure",
         "📄 8. Commercial Advisory Report",
         "📋 9. Historical & CapEx Intake",
-        "❓ 10. Knowledge Base & FAQs",
+        "📖 10. Simple Terms & Analogies",
+        "❓ 11. Knowledge Base & FAQs",
     ]
     if "corp_active_tab" not in st.session_state or st.session_state["corp_active_tab"] not in NAV_TABS:
         st.session_state["corp_active_tab"] = NAV_TABS[0]
@@ -4259,9 +4393,15 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
                 st.rerun()
 
     # =========================================================================
-    # TAB 10: Knowledge Base & FAQs (Strictly Tab Format — Every Feature Answered)
+    # TAB 10: Simple Terms & Real-World Analogies
     # =========================================================================
     elif active_tab == NAV_TABS[10]:
+        render_simple_terms_glossary(portal_type="corporate")
+
+    # =========================================================================
+    # TAB 11: Knowledge Base & FAQs (Strictly Tab Format — Every Feature Answered)
+    # =========================================================================
+    elif active_tab == NAV_TABS[11]:
         render_knowledge_base_faq(portal_type="corporate")
 
     render_climactio_footer()
