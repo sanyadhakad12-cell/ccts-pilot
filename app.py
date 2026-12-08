@@ -941,205 +941,84 @@ Bangalore – 560048
 # ---------------------------------------------------------------------------
 def render_knowledge_base_faq(portal_type: str = "corporate"):
     st.markdown("""
-    ### ❓ CLIC Knowledge Base & Comprehensive FAQs
-    **Climactio Intelligence for CCTS (CLIC)** • Operational, Economic, and Statutory Guidance.
+    ### 📖 CLIC Methodology, Platform Guide & CCTS FAQs
+    **Climactio Intelligence for CCTS (CLIC)** • Statutory Framework, Mathematical Formulas & Dashboard Reference.
     """)
-    st.info("💡 **Interactive Search**: Use the search bar below or browse categorized sections to explore the mathematical models, policy levers, bidding engines, and statutory CCTS rules.")
-    
-    search_q = st.text_input("🔍 Search Knowledge Base / Enter keyword (e.g. 'intensity', 'cap and trade', 'inter-netting', 'shock', 'banking', 'MACC', 'CBAM', 'Monte Carlo', 'penalty'):", key=f"faq_search_{portal_type}").strip().lower()
+    search_q = st.text_input("🔍 Search Knowledge Base / Enter keyword (e.g. 'GEI', 'forbearance', 'inter-netting', 'MACC', 'P90', 'CBAM', 'penalty', 'roadmap'):", key=f"faq_search_{portal_type}").strip().lower()
 
     faqs = [
         # Category 1: Statutory Regime & Architecture
         {
-            "cat": "🏛️ CCTS Statutory Regime & Core Architecture",
-            "q": "What is CLIC and what is its role in CCTS?",
-            "a": """**CLIC** stands for **Climactio Intelligence for CCTS**, developed and operated by **Climactio Services Private Limited**.
-            It is Climactio's proprietary enterprise simulation, pricing, and compliance risk analytics platform designed specifically for the Indian Carbon Credit Trading Scheme (CCTS). It enables corporate treasuries, sustainability directors, plant heads, and compliance officers to model 10,000-draw Monte Carlo compliance risks, execute merit-order double-auction price discovery, evaluate MACC decarbonization levers, and assess EU CBAM Article 9 export deductions."""
+            "cat": "🏛️ CCTS Statutory Framework & Core Equations",
+            "q": "What is CCTS (India's Carbon Credit Trading Scheme) and how does intensity compliance work?",
+            "a": """**CCTS** is India's statutory carbon compliance market under the **Energy Conservation (Amendment) Act 2022**, administered by the **Bureau of Energy Efficiency (BEE)** and regulated by **CERC**.
+- **Baseline-and-Credit (Intensity-Based), NOT Cap-and-Trade:** India regulates **Greenhouse Gas Emission Intensity (GEI)** per tonne of equivalent product ($\\text{tCO}_2\\text{e/t}$), allowing production growth without penalty as long as plant intensity stays below target.
+- **Core Statutory Formula:**
+$$\\text{CCC Balance} = (\\text{Target GEI} - \\text{Achieved GEI}) \\times \\text{Achieved Production}$$
+where $\\text{Achieved GEI} = \\frac{\\text{Verified Emissions (tCO}_2\\text{)}}{\\text{Achieved Production (t)}}$.
+- **Surplus ($+$):** $\\text{Achieved GEI} < \\text{Target GEI}$ generates tradable **Carbon Credit Certificates (CCCs)** ($1\\text{ CCC} = 1\\text{ tCO}_2\\text{e}$).
+- **Deficit ($-$):** $\\text{Achieved GEI} > \\text{Target GEI}$ requires buying & surrendering CCCs on accredited exchanges (PXIL / IEX)."""
         },
         {
-            "cat": "🏛️ CCTS Statutory Regime & Core Architecture",
-            "q": "What is the Carbon Credit Trading Scheme (CCTS) and how does it differ fundamentally from Cap-and-Trade?",
-            "a": """The **Carbon Credit Trading Scheme (CCTS)** is India's national statutory carbon compliance market established under the **Energy Conservation (Amendment) Act 2022**, administered by the **Bureau of Energy Efficiency (BEE)**, and regulated by the **Central Electricity Regulatory Commission (CERC)**.
-
-**Crucially, CCTS is an INTENSITY-BASED (Baseline-and-Credit) scheme, NOT an absolute Cap-and-Trade system:**
-1. **No Absolute Cap on Industrial Output:** Traditional Cap-and-Trade systems (such as the EU ETS) enforce an aggregate national cap on gross emissions (MtCO₂e), meaning overall industrial production can be constrained. In contrast, CCTS regulates **Greenhouse Gas Emission Intensity (GEI)** per unit of equivalent product (measured in $\\text{tCO}_2\\text{e} / \\text{tonne of product}$).
-2. **Growth-Compatible Framework:** Indian industrial plants are free to expand their production capacity without penalty, provided their operational emissions intensity is at or below the prescribed statutory target.
-3. **Ex-Post Credit Issuance:** Carbon Credit Certificates (CCCs) are not distributed upfront as free tradeable allowances. Rather, they are generated and issued *ex-post* into BEE registry accounts after annual energy and production audits are verified by Accredited Carbon Verifiers (ACVs)."""
+            "cat": "🏛️ CCTS Statutory Framework & Core Equations",
+            "q": "What is the 'No Inter-Netting' Rule and Section 14A Non-Compliance Penalty?",
+            "a": """1. **No Inter-Plant Netting (BEE Rule):** Each Designated Consumer (DC) plant has an independent statutory registration ID (`Reg_Number`). A corporate group **cannot** offset Plant B's deficit using Plant A's surplus internally—each deficit plant must procure CCCs on the exchange (or abate internally via MACC).
+2. **Section 14A Penalty Exposure:** Failure to surrender required CCCs triggers statutory financial penalties modelled at **$2.0\\times$ Market Clearing Price (MCP)** plus continuing default fines until compliance is settled."""
         },
         {
-            "cat": "🏛️ CCTS Statutory Regime & Core Architecture",
-            "q": "What is the Core Compliance Equation used to calculate CCC Surplus or Deficit?",
-            "a": """The statutory volume of Carbon Credit Certificates (CCCs) is governed by the official CCTS compliance equation:
-$$\\text{CCC} = (\\text{Target GEI} - \\text{Achieved GEI}) \\times \\text{Actual Production}$$
-- **Positive Balance (Achieved GEI < Target GEI):** The facility beats its efficiency benchmark and is issued **Surplus CCCs** (where $1\\text{ CCC} = 1\\text{ metric tonne of CO}_2\\text{e}$ abated) into its official BEE registry account, which can be monetized on power exchanges.
-- **Negative Balance (Achieved GEI > Target GEI):** The facility fails to meet its intensity benchmark, incurs a **Compliance Deficit**, and is legally mandated to purchase and surrender equivalent CCCs on accredited power exchanges."""
+            "cat": "🏛️ CCTS Statutory Framework & Core Equations",
+            "q": "What are Floor Price and Forbearance Price in CCTS?",
+            "a": """CERC/BEE establish a statutory price corridor to maintain orderly trading:
+- **Floor Price (Default ₹600 / CCC):** Minimum reserve clearing price protecting clean-project investors and surplus generators.
+- **Forbearance Price (Default ₹1,600 / CCC):** Statutory upper ceiling price in CCTS above which bids are capped during normal clearing, shielding obligated entities from extreme market spikes. Tab 4 also lets treasuries stress-test scenarios where market pressure breaches the Forbearance Price."""
         },
         {
-            "cat": "🏛️ CCTS Statutory Regime & Core Architecture",
-            "q": "What is the Strict Statutory 'No Inter-Netting' Mandate under BEE Rules?",
-            "a": """Under Bureau of Energy Efficiency (BEE) statutory rules, **corporate inter-netting across separate designated consumer (DC) facilities is strictly PROHIBITED**.
-- Even within the same corporate conglomerate (e.g. ACC, UltraTech, JSW), each facility is assigned an independent statutory registration ID (`Reg_Number`) and is audited as a standalone legal entity.
-- A corporate group **cannot** use surplus credits generated by Plant A to cancel out the compliance deficit of Plant B internally.
-- Every shortfall installation must independently procure and surrender its required CCCs on the accredited power exchange (PXIL / IEX). CLIC models compliance strictly at the facility level to mirror this statutory requirement."""
-        },
-        {
-            "cat": "🏛️ CCTS Statutory Regime & Core Architecture",
-            "q": "Who are the Obligated Entities (OEs) and which industrial sectors are covered?",
-            "a": """CLIC covers all **248 designated major industrial installations** across 4 hard-to-abate sectors:
-- **Iron & Steel:** 137 facilities (integrated blast furnaces, DRI sponge iron, electric arc furnaces).
-- **Cement:** 82 facilities (integrated clinkerization and grinding units).
-- **Pulp & Paper:** 19 facilities (wood, agro-residue, and recycled fiber mills).
-- **Chlor-Alkali:** 10 facilities (caustic soda and chlorine membrane cell units).
-Together, these installations account for over 1,120 Million Tonnes of CO₂ equivalent ($\\text{MtCO}_2\\text{e}$), representing ~35% of India's aggregate industrial GHG footprint."""
-        },
-        {
-            "cat": "🏛️ CCTS Statutory Regime & Core Architecture",
-            "q": "What are the Statutory Non-Compliance Penalties under Section 14A?",
-            "a": """Under Section 14A of the **Energy Conservation (Amendment) Act 2022**, facilities that fail to surrender required CCCs before the annual statutory verification deadline face severe penalties:
-- **Financial Penalty Multiplier:** Up to **2.0× the average Market Clearing Price (MCP)** of CCCs traded during the compliance year.
-- **Environmental Compensation Ceiling:** Up to **₹2,000 / tCO₂e** for unabated shortfall emissions.
-- **Continuing Default Fine:** Additional ongoing daily financial penalties until full compliance surrender is confirmed by the regulator."""
-        },
-        {
-            "cat": "🏛️ CCTS Statutory Regime & Core Architecture",
-            "q": "Why are Baseline GEI, Base Production, and Registration ID locked / read-only?",
-            "a": """In both Client and Administrative portals, **Baseline GHG Emission Intensity (GEI)**, **Base Output (tonnes)**, and **Registration ID** are permanently fixed and read-only.
-**Statutory Rationale:** Baseline benchmarks represent formal, third-party audited figures gazetted by BEE and the Ministry of Power following formal baseline audits. An entity cannot alter historical baseline benchmarks arbitrarily during annual compliance trading cycles; only annual targets, operational production, and achieved intensities can fluctuate."""
+            "cat": "🏛️ CCTS Statutory Framework & Core Equations",
+            "q": "Why are Baseline GEI, Base Output, and Registration ID read-only?",
+            "a": """Baseline GEI, Base Production, and Registration IDs reflect verified gazetted BEE baseline audits and cannot be altered arbitrarily during annual cycles. You can freely edit **Target GEI**, **Achieved Output**, **Projected/Actual GEI**, or enter audited **Verified Emissions (tCO₂)** inside **Tab 2 (Plant Actuals & Intake)** within your temporary browser session."""
         },
 
-        # Category 2: Operational & Policy Levers
+        # Category 2: How CLIC Models Risk & Price Discovery
         {
-            "cat": "⚙️ Operational & Macro Policy Levers",
-            "q": "What is the Capacity Utilization Factor (CUF) Shock Factor (%) and how is it calculated?",
-            "a": """Industrial operations fluctuate due to grid outages, coal calorific deficits, raw material shortages, or macroeconomic demand slowdowns. The **Sector CUF Shock (%)** slider simulates macro operational stress across the sector.
-**Mathematical Formula:**
-$$\\text{Operational Production} = \\text{Base Production} \\times \\left(1 + \\frac{\\text{CUF Shock \\%}}{100}\\right)$$
-- **Negative CUF Shock (e.g. -10%):** Plant throughput falls by 10%. Lower aggregate throughput lowers total fuel combustion and absolute emissions, reducing gross deficit volume across shortfall plants while simultaneously reducing surplus credits earned by efficient plants.
-- **Positive CUF Shock (e.g. +10%):** Higher industrial utilization increases aggregate emissions and drives up deficit demand for CCCs."""
+            "cat": "⚡ Simulation Engines, P10–P90 Ranges & Market Clearing",
+            "q": "How do the 10,000-Draw Monte Carlo and 5,000-Session Price Discovery Engines work?",
+            "a": """1. **Monte Carlo Compliance Engine (10,000 Draws):** Models operational GEI uncertainty across all **248 regulated Indian plants** using Triangular PERT bounds (`Min GEI`, `Mode GEI`, `Max GEI`). If you enter audited **Verified Emissions** for a plant, its uncertainty locks to zero (`Min = Mode = Max`) while the rest of the national market remains stochastic.
+2. **Merit-Order Marginal Abatement Clearing (5,000 Sessions):** Aggregates national demand and banking-adjusted supply across power exchanges between the **Floor Price** and **Forbearance Price**. Buyer willingness-to-pay is economically anchored to each plant's Marginal Abatement Cost (`MAC`)—rational plants do not bid higher than their internal abatement cost.
+*(Note: Climactio's Administrative Portal additionally retains an unconstrained Stochastic Clearing sensitivity model for internal stress-testing.)*"""
         },
         {
-            "cat": "⚙️ Operational & Macro Policy Levers",
-            "q": "What is Banking and Carry-Forward (%) and how does it impact market clearance?",
-            "a": """Under CCTS regulations, surplus entities are not required to liquidate 100% of their earned credits immediately. Entities can choose to **bank** a statutory percentage (e.g. 10%–50%) for surrender in subsequent compliance cycles ($T+1$ or $T+2$) as a hedge against future tightening.
-**Mathematical Impact in Simulation:**
-$$\\text{Market Available Supply} = \\text{Gross Surplus Credits} \\times \\left(1 - \\frac{\\text{Banking Carry-Forward \\%}}{100}\\right)$$
-**Market Dynamics:** When banking retention rises, circulating sell orders on the spot exchange decrease. This restricted liquidity tightens supply, shifting the merit-order intersection upward and driving up the Market Clearing Price (MCP)."""
-        },
-        {
-            "cat": "⚙️ Operational & Macro Policy Levers",
-            "q": "What are Min GEI, Mode GEI, and Max GEI in the 10,000-Draw Monte Carlo PERT Model?",
-            "a": """Real-world plant emissions fluctuate due to variable coal ash content, limestone quality, and operational stability. Rather than using an unrealistic single deterministic number, CLIC models facility intensity as a **Triangular Stochastic PERT Distribution**:
-- **Min GEI:** Best-case operational scenario (optimal raw materials, 98%+ uptime).
-- **Mode GEI:** Most likely / expected operating emissions intensity (historical CAGR trajectory).
-- **Max GEI:** Worst-case scenario (poor fuel grade, unplanned shutdowns, equipment degradation).
-CLIC draws 10,000 independent samples per plant across these bounds to calculate true compliance probability and financial Value at Risk (VaR)."""
+            "cat": "⚡ Simulation Engines, P10–P90 Ranges & Market Clearing",
+            "q": "How should CFOs read P10, Expected, and P90 Ranges for CCCs and Cashflow?",
+            "a": """CLIC reports compliance exposure as a **risk range** rather than a single brittle number:
+- **CCC Volume Range (`P10 ↔ Expected ↔ P90`):** Captures plant output/intensity uncertainty across 10,000 runs (shifted by locked internal MACC abatement).
+- **Market Clearing Price (`P10 ↔ Expected MCP ↔ P90`):** Across 5,000 auctions, `Expected MCP` is the mean clearing price, `P50` is the 50/50 median, and **`P90 Safe Ceiling`** is the price below which 90% of market sessions clear—recommended for conservative treasury budgeting.
+- **Total Cashflow (Market + MACC):** `Surplus Revenue − Credit Buy Outlay − Internal MACC CapEx/(OpEx Savings)`, shown across the joint P10–P90 volume & price band."""
         },
 
-        # Category 3: Price Discovery & Bidding Models
+        # Category 3: Step-by-Step Guide to CLIC Dashboard Modules
         {
-            "cat": "💰 Price Discovery Engines & Bidding Mechanics",
-            "q": "How does the Sealed Double-Auction Price Discovery Engine work on Power Exchanges?",
-            "a": """CLIC replicates the uniform-price double auction mechanics utilized by accredited power exchanges (PXIL / IEX):
-1. **Order Book Aggregation:** Collects supply bids from surplus facilities (ascending by price) and demand bids from deficit facilities (descending by price).
-2. **Merit-Order Matching:** Discretizes the market across 41 price ticks from ₹600 (Price Floor) to ₹1,600 (Price Cap) with a ₹25 tick step.
-3. **Equilibrium Settlement:** At the exact price tick where the absolute volume mismatch between aggregate demand and aggregate supply is minimized, the market clears at a single uniform **Market Clearing Price (MCP)**."""
+            "cat": "🧭 Step-by-Step Platform Workflow (5 Modules)",
+            "q": "What does each tab in the Obligated Entity Portal do?",
+            "a": """- **Tab 1 — Executive Dashboard:** Boardroom view checking Target vs CLIC Projected GEI & Output, Corporate & Plant CCC Ranges (`P10–P90`), Cashflow & `2× Penalty` Exposure, and **1-Click 7-Page Advisory PDF Download**.
+- **Tab 2 — Plant Actuals & Intake:** Enter audited **Verified Emissions (tCO₂)** or edit cell values live (`Target GEI`, `Output`, `Proj/Actual GEI`) and optionally submit **Audited Historical Data & Committed CapEx** projects.
+- **Tab 3 — Abatement & 2030 Roadmap:** Toggle MACC levers per plant, zero out already-implemented levers (`Potential = 0, Cost = 0`) so they aren't double-counted in fresh Cashflow, compare Option A (100% Buy) vs Option B (Hybrid), and adjust interactive **2027–2030 GEI Tightening & Growth Sliders**.
+- **Tab 4 — Market Risk & Benchmarks:** Inspect Supply-Demand curves, run **Forbearance Price Breach Stress Tests**, review quarterly **35% / 35% / 30%** buying tranches, Facility CCC Inventory Ledger, Monte Carlo plant distributions, and National Sector Benchmarks.
+- **Tab 5 — Export Exposure (CBAM):** Optional opt-in module (`Default: Off / 0% Exports`). Only enable if your company exports covered goods to the EU or UK and wants Article 9 domestic CCTS deduction quantified in the report & PDF."""
         },
         {
-            "cat": "💰 Price Discovery Engines & Bidding Mechanics",
-            "q": "What are the 5 Institutional Price Discovery Models in CLIC?",
-            "a": """CLIC provides 5 distinct micro-economic clearing models:
-1. **Empirical Sealed Double-Auction:** Power exchange equilibrium (PXIL/IEX style). Supply bids are arranged ascendingly and demand bids descendingly to find equilibrium.
-2. **MACC-Anchored Rational Bidding:** Deficit facilities set their bid ceiling at their internal marginal abatement cost. If market CCCs exceed their internal technology abatement cost, rational plants drop their bids and abate internally.
-3. **Random Tick / Stochastic Bidding:** Simulates bidding noise, bid-ask dispersion, and speculative market behavior around baseline price expectations.
-4. **Statutory Penalty Arbitrage Model:** Under Section 14A of the Energy Conservation Act, non-compliant entities face penalties up to 2.0x market price. This engine sets demand bid ceilings at the statutory penalty boundary.
-5. **Liquidity-Discounted / Spread-Adjusted Model:** Adjusts clearance prices for market illiquidity, exchange transaction fees, and bid-ask slippage during thin trading sessions."""
-        },
-        {
-            "cat": "💰 Price Discovery Engines & Bidding Mechanics",
-            "q": "What do Price Floor (₹600) and Price Cap (₹1,600) mean?",
-            "a": """To prevent market collapse or predatory speculative price spikes, the regulatory framework institutes a statutory **Price Band**:
-- **Price Floor (Default ₹600 / CCC):** The reserve price below which sell bids will not execute, guaranteeing clean project investors a minimum revenue benchmark.
-- **Price Cap (Default ₹1,600 / CCC):** The maximum price ceiling above which buy bids will not clear, shielding obligated entities from run-away compliance inflation."""
-        },
-        {
-            "cat": "💰 Price Discovery Engines & Bidding Mechanics",
-            "q": "What is the Tranche Procurement Timing Strategy (Q1–Q4 Dollar-Cost Averaging)?",
-            "a": """Under CCTS, waiting until the final June–July statutory true-up rush causes severe illiquidity and price spikes. CLIC formulates an institutional dollar-cost averaging schedule across 4 quarterly sessions:
-- **Q1 (August):** Procure 30% of projected shortfall (captures early liquidity post-gazette).
-- **Q2 (December):** Procure 35% of projected shortfall (mid-year surplus monetization).
-- **Q3 (April):** Procure 25% of projected shortfall (pre-audit adjustments).
-- **Q4 (June–July):** Procure maximum 10% (strict avoidance of spot-market true-up squeeze)."""
+            "cat": "🧭 Step-by-Step Platform Workflow (5 Modules)",
+            "q": "How do I exclude an already-implemented MACC project so it does not distort fresh Cashflow?",
+            "a": """In **Tab 3 → MACC Abatement Levers**: either **uncheck** `Adopt Project?` OR set **`Plant Abatement Potential (tCO₂) = 0`** and **`Abatement Cost (₹/tCO₂) = 0`**. Both Cashflow and CCC Demand/Supply update live across Tabs 1, 3, 4 and the Advisory PDF, and your zeroed values remain preserved even if you re-click portfolio-wide sub-MCP optimization."""
         },
 
-        # Category 4: MACC Decision Studio
+        # Category 4: Contact & Governance
         {
-            "cat": "🏭 MACC Decision Studio & Abatement Economics",
-            "q": "What is a Marginal Abatement Cost Curve (MACC) and the 'Abate vs. Buy' Golden Rule?",
-            "a": """A MACC ranks internal decarbonization projects by Levelized Cost of Abatement per tonne of CO₂ avoided (₹ / tCO₂e).
-**The Golden Rule of Carbon Economics:**
-- If Project Abatement Cost ($\\text{MAC}$) < Market Clearing Price ($\\text{MCP}$): **ABATE INTERNALLY**. It is cheaper to execute internal capex than purchasing certificates on the exchange.
-- If Project Abatement Cost ($\\text{MAC}$) > Market Clearing Price ($\\text{MCP}$): **COMPLY VIA MARKET**. It is economically superior to purchase CCCs on PXIL/IEX than undertaking expensive, low-return capital projects.
-**Levers Modeled in CLIC:** Waste Heat Recovery (WHR), Alternative Fuel Resources (AFR), Biomass Co-firing, Solar PPAs, Kiln Electrification, and CCUS."""
+            "cat": "📋 Enterprise Governance & Support",
+            "q": "Are master data files modified when I run scenarios or upload Verified Emissions?",
+            "a": """No. Every edit, Verified Emissions override, MACC toggle, or 2027–2029 projection lives **strictly in temporary browser session memory**. Master Excel files and base code remain read-only."""
         },
         {
-            "cat": "🏭 MACC Decision Studio & Abatement Economics",
-            "q": "What does 'Lock MACC Abatement & Sealed Order' do?",
-            "a": """When you select decarbonization projects in the Installation Decision Studio, clicking **Lock MACC Abatement & Sealed Order** commits your chosen abatement volume. It deducts the achieved abatement from your compliance deficit, establishes your maximum willingness-to-pay ceiling, and automatically places your residual demand/supply into the market clearing double auction."""
-        },
-
-        # Category 5: EU CBAM Integration
-        {
-            "cat": "🌍 CBAM (Carbon Border Adjustment Mechanism)",
-            "q": "How does EU CBAM Article 9 interact with Indian CCTS?",
-            "a": """The EU CBAM levies a carbon tariff on steel, aluminum, and cement imported into Europe.
-**EU CBAM Regulation Article 9 (Carbon Price Paid in Origin):**
-Importers into the EU are legally entitled to deduct the explicit carbon price paid in the exporting country.
-- If an Indian steel exporter pays ₹800/tCO₂ under CCTS or retires verified CCCs, this amount (~€8.80/t) is **deducted 1:1** from their EU CBAM liability at European customs.
-- CLIC calculates your plant's export exposure, net CBAM savings, and net landed European cost."""
-        },
-
-        # Category 6: Simulation Controls & Workflow
-        {
-            "cat": "🚀 Simulation Controls & Execution Workflow",
-            "q": "What does '🚀 Execute Full Market Settlement' do?",
-            "a": """It executes the complete end-to-end analytics pipeline in a synchronized multi-stage workflow:
-1. Ingests all 248 plant inputs and compliance year overrides.
-2. Runs 10,000 Monte Carlo draws across all facilities.
-3. Feeds stochastic supply and demand volumes into the 5 double-auction price discovery engines.
-4. Resolves merit-order equilibrium, clearing price (MCP), traded volume, and VaR.
-5. Evaluates MACC abatement decisions and updates balance sheet exposure and corporate reports."""
-        },
-        {
-            "cat": "🚀 Simulation Controls & Execution Workflow",
-            "q": "What is the difference between the Stochastic PERT Engine and Double-Auction Clearance?",
-            "a": """- **Stochastic PERT Engine (10,000 Monte Carlo Draws):** Focuses on engineering and operational uncertainty to compute plant-level and national gross demand (deficits) and gross supply (surplus credits).
-- **Double-Auction Clearance (5,000 Sessions):** Focuses on market clearing, matching supply and demand curves across 5 auction engines to establish the equilibrium Market Clearing Price (MCP).
-- **Full Market Settlement:** Runs both engines synchronously, piping Monte Carlo outcomes directly into auction clearing and MACC financial trade-offs."""
-        },
-        {
-            "cat": "🚀 Simulation Controls & Execution Workflow",
-            "q": "What do P10, P50 (Median), and P90 Net Position mean?",
-            "a": """From the 10,000 Monte Carlo iterations, CLIC computes probabilistic confidence intervals:
-- **P10 (Optimistic):** 10th percentile outcome — lowest deficit or highest surplus.
-- **P50 (Median / Expected):** The 50th percentile most probable central outcome.
-- **P90 (Conservative / Downside Risk):** 90th percentile stress scenario — highest deficit or lowest surplus. Treasuries use P90 for conservative balance-sheet provisioning."""
-        },
-
-        # Category 7: Multi-Year Forecasting
-        {
-            "cat": "🔮 Multi-Year Forecasting (2026–2030)",
-            "q": "How does Multi-Year Forecasting and 'Auto-Project Trajectory' work?",
-            "a": """India's Nationally Determined Contributions (NDCs) require industrial emissions intensity to decrease annually. CLIC incorporates sector-specific Compound Annual Growth Rates (CAGR) (typically 1.5%–3.5% per annum) to project target tightening from 2026 through 2030. Clicking **Auto-Project Trajectory** applies these statutory tightening factors across your facilities automatically."""
-        },
-
-        # Category 8: Data Governance & Support
-        {
-            "cat": "📋 Data Governance & Support",
-            "q": "How do facilities submit verified compliance data in the Intake Form?",
-            "a": """Authorized plant energy managers navigate to the **Multi-Year Data Intake Form (2027–2029)**, select their industrial sector, enter verified production, energy, and emissions audit data, and sign the digital declaration. The submission is securely recorded in the Climactio Administrative database for corporate portfolio compliance analysis."""
-        },
-        {
-            "cat": "📋 Data Governance & Support",
+            "cat": "📋 Enterprise Governance & Support",
             "q": "How can I contact Climactio Services Private Limited for enterprise advisory or technical support?",
             "a": """**Climactio Services Private Limited**
 - **Phone:** +91 8660310017
@@ -1623,8 +1502,12 @@ def _cached_run_price_disc(
     )
 
 @st.cache_data(show_spinner=False, max_entries=8)
-def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum, price_sum, price_tick, curves_data, mcps, decarb_data, macc_table):
+def generate_commercial_advisory_pdf(
+    company_name, active_plants, my_res, my_sum, price_sum, price_tick, curves_data, mcps, decarb_data, macc_table,
+    include_cbam: bool = False, cbam_export_pct: float = 0.0
+):
     buf = io.BytesIO()
+    has_export_cbam = bool(include_cbam) and float(cbam_export_pct or 0.0) > 0.0
     emcp = float(price_sum['expected_mcp']) if price_sum else float(DEFAULT_PRICE_CAP)
     p50_val = float(price_sum['p50']) if price_sum else emcp
     p90_val = float(price_sum['p90']) if price_sum else emcp
@@ -1749,28 +1632,30 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         ax_p1.set_xlim(0, 1); ax_p1.set_ylim(0, 1); ax_p1.axis('off')
 
         ax_p1.text(0.050, 0.842, 'GENERAL PROJECT OVERVIEW', color='#047857', fontsize=9.2, fontweight='bold')
+        _cbam_phrase = "and export CBAM liability audit " if has_export_cbam else ""
         raw_overview = (
             f"This institutional CLIC dossier delivers the statutory greenhouse gas compliance standing, "
-            f"5,000-session auction price discovery findings, Abate-vs-Buy capital ROI, 2030 roadmap, and "
-            f"CBAM liability audit for {company_name} across {len(active_plants)} regulated facilities under "
+            f"5,000-session auction price discovery findings, Abate-vs-Buy capital ROI, 2030 roadmap, "
+            f"{_cbam_phrase}for {company_name} across {len(active_plants)} regulated facilities under "
             f"India's Carbon Credit Trading Scheme (CCTS). Inter-plant credit netting is strictly excluded per BEE mandate."
         )
         ax_p1.text(0.050, 0.824, textwrap.fill(raw_overview, width=48), color='#334155', fontsize=7.4, va='top')
 
         ax_p1.text(0.050, 0.690, 'KEY DELIVERABLES IN THIS DOSSIER', color='#047857', fontsize=9.2, fontweight='bold')
         ax_p1.text(0.050, 0.666, textwrap.fill(f"1. Facility-by-facility compliance audit across all {len(active_plants)} installations (Target GEI, Proj GEI & MACC Abated).", width=48), color='#334155', fontsize=7.3, va='top')
-        ax_p1.text(0.050, 0.620, textwrap.fill("2. 10,000-draw PERT Monte Carlo risk + 5,000-session exchange price discovery (MCP & P90 ceiling).", width=48), color='#334155', fontsize=7.3, va='top')
-        ax_p1.text(0.050, 0.576, textwrap.fill("3. Hybrid Abate-vs-Buy MACC roadmap, 2024–2030 tightening trajectory, and EU CBAM Article 9 shield.", width=48), color='#334155', fontsize=7.3, va='top')
+        ax_p1.text(0.050, 0.620, textwrap.fill("2. 10,000-draw PERT Monte Carlo risk + 5,000-session exchange price discovery (MCP, P90 & Forbearance Price).", width=48), color='#334155', fontsize=7.3, va='top')
+        _deliv_3 = "3. Hybrid Abate-vs-Buy MACC roadmap, 2024–2030 trajectory, and EU CBAM Article 9 shield." if has_export_cbam else "3. Hybrid Abate-vs-Buy MACC roadmap, 2024–2030 tightening trajectory, and quarterly execution playbook."
+        ax_p1.text(0.050, 0.576, textwrap.fill(_deliv_3, width=48), color='#334155', fontsize=7.3, va='top')
 
         ax_p1.text(0.050, 0.518, 'BOARD OF DIRECTORS ACTION MEMORANDUM', color='#047857', fontsize=9.2, fontweight='bold')
         ax_p1.add_patch(patches.Rectangle((0.050, 0.075), 0.435, 0.425, facecolor='#f0fdf4', edgecolor='#047857', linewidth=1.2))
         ax_p1.text(0.065, 0.476, 'BOARD STATUTORY RESOLUTION MANDATE', color='#064e3b', fontsize=7.8, fontweight='bold')
-        ax_p1.text(0.065, 0.456, 'Synchronized with Live CLIC Executive Summary', color='#047857', fontsize=6.8, fontweight='bold')
+        ax_p1.text(0.065, 0.456, 'Synchronized with Live CLIC Executive Dashboard', color='#047857', fontsize=6.8, fontweight='bold')
         m_items = [
             ('• Statutory Compliance Directive:', 'Authorize CFO & Head of Sustainability to settle plant-level deficits independently (no inter-plant netting).'),
             ('• Abate-vs-Buy CapEx Mandate:', f"Locked MACC: {applied_macc_t:,.0f} tCO2 abated | Optimal Sub-MCP Savings Potential: ₹{abate_verdict['savings']/1e7:,.2f} Cr."),
             ('• Treasury Trading Ceiling:', f"Approve phased quarterly buying (35/35/30%) capped at ₹{p90_val:,.0f}/CCC (P90 safe ceiling)."),
-            ('• Export CBAM Shield:', 'Document domestic CCC compliance outlays for 1:1 deduction under EU CBAM Article 9.')
+            ('• Export CBAM Shield:', f'Document domestic CCC compliance outlays for 1:1 deduction under EU CBAM Article 9 ({cbam_export_pct:.0f}% EU export share).') if has_export_cbam else ('• Forbearance & Penalty Guard:', f"Maintain liquidity cover up to Forbearance Price ₹{price_cap_ref:,.0f}/CCC to eliminate 2.0x Section 14A penalties.")
         ]
         ym = 0.422
         for lbl, txt in m_items:
@@ -1801,8 +1686,8 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
 
         kpis = [
             ('EFFECTIVE NET POSITION', f'{net_bal:+,.0f} CCCs', f'Buy: {tot_dem:,.0f} | Surplus: {tot_sup:,.0f}', '#059669' if net_bal >= 0 else '#dc2626'),
-            ('EXPECTED CREDIT PRICE (MCP)', f'₹{emcp:,.0f} / CCC', f'P50: ₹{p50_val:,.0f} | P90 Safe Cap: ₹{p90_val:,.0f}', '#0284c7'),
-            ('PURCHASE OUTLAY @ MCP', f'₹{tot_cost/1e7:,.2f} Cr', f'At P90 Cap: ₹{(tot_dem*p90_val)/1e7:,.2f} Cr | Cap: ₹{(tot_dem*price_cap_ref)/1e7:,.2f} Cr', '#047857'),
+            ('EXPECTED CREDIT PRICE (MCP)', f'₹{emcp:,.0f} / CCC', f'P50: ₹{p50_val:,.0f} | P90 Safe Ceiling: ₹{p90_val:,.0f}', '#0284c7'),
+            ('PURCHASE OUTLAY @ MCP', f'₹{tot_cost/1e7:,.2f} Cr', f'P90 Ceiling: ₹{(tot_dem*p90_val)/1e7:,.2f} Cr | Forbearance: ₹{(tot_dem*price_cap_ref)/1e7:,.2f} Cr', '#047857'),
             ('2.0x PENALTY EXPOSURE', f'₹{penalty_exposure/1e7:,.2f} Cr', 'If residual shortfall missed past Jul 31', '#dc2626' if penalty_exposure > 0 else '#059669'),
             (macc_kpi_lbl, macc_kpi_val, macc_kpi_sub, '#059669'),
         ]
@@ -1835,7 +1720,7 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
             ("TRANCHE 1\n(35% BUY)", "15/06/2026", "Active", "T1", 0.30),
             ("MACC\nRETROFIT", "30/09/2026", "Target Q3", "M3", 0.50),
             ("BEE TRUE-UP\nFILING", "31/07/2027", "Mandatory", "TU", 0.70),
-            ("EU CBAM\nOFFSET", "31/12/2027", "Deduction", "CB", 0.88),
+            ("EU CBAM\nOFFSET", "31/12/2027", "Deduction", "CB", 0.88) if has_export_cbam else ("CYCLE-2\nBANKING", "31/12/2027", "Carry-Fwd", "BK", 0.88),
         ]
         for name, dt, status, icn, xp in ms_nodes:
             ax_p2.scatter([xp], [0.788], s=440, facecolor='#ffffff', edgecolor='#047857', linewidth=2.0, zorder=4)
@@ -1935,8 +1820,8 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         ax_p3_note.axis('off')
         ax_p3_note.add_patch(patches.Rectangle((0, 0), 1, 1, facecolor='#f0fdf4', edgecolor='#a7f3d0', linewidth=1.0))
         readout_txt = (
-            f"Plain-English Market Readout: Across 5,000 simulated double-auctions, fair credit price averages "
-            f"₹{emcp:,.0f}/CCC (50/50 midpoint: ₹{p50_val:,.0f}). CFOs should budget at the 90% Safe Ceiling (₹{p90_val:,.0f}/CCC)."
+            f"Executive Market Readout: Across 5,000 simulated double-auctions, fair credit price averages "
+            f"₹{emcp:,.0f}/CCC (50/50 midpoint: ₹{p50_val:,.0f}). Treasuries should provision at the 90% Safe Ceiling (₹{p90_val:,.0f}/CCC)."
         )
         ax_p3_note.text(0.018, 0.50, textwrap.fill(readout_txt, width=96), color='#064e3b', fontsize=7.2, fontweight='bold', va='center')
 
@@ -1961,7 +1846,7 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         if price_tick is not None and not price_tick.empty:
             ax_pr.bar(price_tick["Price_Tick_INR"], price_tick["Assigned_Probability"] * 100, color='#047857', alpha=0.85, width=18, label='Clearing Probability (%)')
             ax_pr.axvline(emcp, color='#0284c7', linestyle='--', linewidth=1.5, label=f'Expected MCP ₹{emcp:.0f}')
-            ax_pr.axvline(p90_val, color='#dc2626', linestyle=':', linewidth=1.5, label=f'90% Safe Cap ₹{p90_val:.0f}')
+            ax_pr.axvline(p90_val, color='#dc2626', linestyle=':', linewidth=1.5, label=f'90% Safe Ceiling ₹{p90_val:.0f}')
             ax_pr.set_title("2. Where Market Prices Cluster Most Often (5,000 Sessions)", color='#064e3b', fontsize=8.8, fontweight='bold', pad=6)
             ax_pr.set_xlabel("Price Tick (INR/CCC)", fontsize=7.5); ax_pr.set_ylabel("Likelihood (%)", fontsize=7.5)
             ax_pr.tick_params(labelsize=7.2)
@@ -1975,7 +1860,7 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
             s_m = np.sort(mcps); cdf_vals = np.arange(1, len(s_m) + 1) / len(s_m) * 100.0
             ax_cdf.plot(s_m, cdf_vals, color='#7c3aed', linewidth=1.8, label='Cumulative Probability CDF')
             ax_cdf.axvline(p50_val, color='#059669', linestyle='--', label=f'Midpoint (50%) ₹{p50_val:.0f}')
-            ax_cdf.axvline(p90_val, color='#dc2626', linestyle=':', label=f'Safe Budget Cap (90%) ₹{p90_val:.0f}')
+            ax_cdf.axvline(p90_val, color='#dc2626', linestyle=':', label=f'Safe Treasury Ceiling (90%) ₹{p90_val:.0f}')
             ax_cdf.set_title("3. Confidence Curve for CFO Budget Provisioning (CDF)", color='#064e3b', fontsize=8.8, fontweight='bold', pad=6)
             ax_cdf.set_xlabel("Credit Price (INR/CCC)", fontsize=7.5); ax_cdf.set_ylabel("Confidence (%)", fontsize=7.5)
             ax_cdf.tick_params(labelsize=7.2)
@@ -2044,7 +1929,7 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         ax_tr1.set_xticks(x_pts_q); ax_tr1.set_xticklabels(q_months, fontsize=6.7, color='#1e293b')
 
         ax_tr2.plot(x_pts_q, sim_mcp_curve, color='#e11d48', linewidth=2.0, marker='o', markersize=3.5, label='Exchange Price Trajectory (₹/CCC)')
-        ax_tr2.axhline(p90_val, color='#dc2626', linestyle='--', linewidth=1.2, label=f'90% Safe Cap (₹{p90_val:.0f})')
+        ax_tr2.axhline(p90_val, color='#dc2626', linestyle='--', linewidth=1.2, label=f'90% Safe Ceiling (₹{p90_val:.0f})')
         ax_tr2.set_ylabel("Price (INR/CCC)", color='#e11d48', fontsize=7.2)
         ax_tr2.set_ylim(min(sim_mcp_curve) * 0.90, max(max(sim_mcp_curve), p90_val) * 1.15)
         ax_tr2.tick_params(axis='y', labelcolor='#e11d48', labelsize=6.9)
@@ -2056,10 +1941,10 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         ax_gcard = fig4.add_axes([0.045, 0.068, 0.910, 0.176])
         ax_gcard.axis('off')
         ax_gcard.add_patch(patches.Rectangle((0, 0), 1, 1, facecolor='#f0fdf4', edgecolor='#047857', linewidth=1.2))
-        ax_gcard.text(0.022, 0.85, "QUARTERLY TRANCHE EXECUTION & CEILING EXPOSURE SUMMARY", color='#064e3b', fontsize=8.1, fontweight='bold')
+        ax_gcard.text(0.022, 0.85, "QUARTERLY TRANCHE EXECUTION & FORBEARANCE EXPOSURE SUMMARY", color='#064e3b', fontsize=8.1, fontweight='bold')
         ax_gcard.text(0.022, 0.66, f"• Tranche 1 (35% in Q1 Aug–Oct): Buy {tot_dem*0.35:,.0f} CCC (~₹{(tot_dem*0.35*p50_val)/1e7:,.2f} Cr at ~₹{p50_val:,.0f}/CCC).", color='#334155', fontsize=7.0)
         ax_gcard.text(0.022, 0.48, f"• Tranche 2 (35% in Q2 Dec) + Tranche 3 (30% in Q3 Apr): Buy {tot_dem*0.65:,.0f} CCC (~₹{(tot_dem*0.65*emcp)/1e7:,.2f} Cr).", color='#334155', fontsize=7.0)
-        ax_gcard.text(0.022, 0.30, f"• Statutory Ceiling Stress: At Cap Price (₹{price_cap_ref:,.0f}/CCC), total outlay is ₹{(tot_dem*price_cap_ref)/1e7:,.2f} Cr vs. 2x Penalty of ₹{penalty_exposure/1e7:,.2f} Cr.", color='#334155', fontsize=7.0)
+        ax_gcard.text(0.022, 0.30, f"• Forbearance Price Stress: At Forbearance Price (₹{price_cap_ref:,.0f}/CCC), total outlay is ₹{(tot_dem*price_cap_ref)/1e7:,.2f} Cr vs. 2x Penalty of ₹{penalty_exposure/1e7:,.2f} Cr.", color='#334155', fontsize=7.0)
         ax_gcard.text(0.022, 0.12, f"• Net Financial Advantage: Phased buying saves ~14–18% (₹{(tot_cost*0.16)/1e7:,.2f} Cr) vs. unhedged June/July spot buying.", color='#059669', fontsize=7.0, fontweight='bold')
 
         pdf.savefig(fig4, facecolor='#ffffff')
@@ -2181,10 +2066,10 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         plt.close(fig6_dc)
 
         # =====================================================================
-        # PAGE 7: Treasury Strategy, Cross-Border CBAM & Board Sign-Off
+        # PAGE 7: Treasury Strategy, Governance & Board Sign-Off
         # =====================================================================
         fig6 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=150, facecolor='#ffffff')
-        _draw_branding(fig6, 'TREASURY, CBAM & SIGN-OFF', month_year_str, 7)
+        _draw_branding(fig6, 'TREASURY, CBAM & SIGN-OFF' if has_export_cbam else 'TREASURY STRATEGY & SIGN-OFF', month_year_str, 7)
 
         ax_strat = fig6.add_axes([0.045, 0.530, 0.910, 0.305])
         ax_strat.axis('off')
@@ -2196,25 +2081,33 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         ax_strat.text(0.025, 0.67, textwrap.fill(t_bank, width=86), color='#334155', fontsize=7.2, va='top')
 
         ax_strat.text(0.025, 0.49, "2. Sealed Double-Auction Execution Guidance:", color='#0f172a', fontsize=7.8, fontweight='bold')
-        t_auc = f"Submit limit buy orders around ₹{p50_val:,.0f}–₹{emcp:,.0f} in early quarterly windows to avoid June/July squeeze spikes toward ₹{p90_val:,.0f}."
+        t_auc = f"Submit limit buy orders around ₹{p50_val:,.0f}–₹{emcp:,.0f} in early quarterly windows to avoid June/July squeeze spikes toward ₹{p90_val:,.0f} (Forbearance Price: ₹{price_cap_ref:,.0f})."
         ax_strat.text(0.025, 0.38, textwrap.fill(t_auc, width=86), color='#334155', fontsize=7.2, va='top')
 
         ax_strat.text(0.025, 0.20, "3. Combined Capital & Treasury Savings:", color='#047857', fontsize=7.8, fontweight='bold')
         t_risk = f"Combining internal sub-MCP MACC projects (potential: ₹{abate_verdict['savings']/1e7:,.2f} Cr; executed: {applied_macc_t:,.0f} tCO2) with phased quarterly buying saves ~14–18% on spot exposure."
         ax_strat.text(0.025, 0.10, textwrap.fill(t_risk, width=86), color='#334155', fontsize=7.2, va='top')
 
-        fig6.text(0.045, 0.482, "EU CBAM ARTICLE 9 DOMESTIC CARBON PRICE DEDUCTION SCHEDULE", color='#064e3b', fontsize=8.8, fontweight='bold')
         ax_cbam_tbl = fig6.add_axes([0.045, 0.215, 0.910, 0.255])
         ax_cbam_tbl.axis('off')
-
-        eur_mcp = emcp / 90.0
-        cbam_sched_rows = [
-            ["Regulatory Mechanism", "EU ETS Benchmark", "Indian CCTS Credit", "Eligible Article 9 Deduction"],
-            ["Scope 1 Direct Process", "€85.00 / t (~₹7,650)", f"₹{emcp:,.0f}/CCC (€{eur_mcp:.1f})", f"100% Paid Deducted (-€{eur_mcp:.1f})"],
-            ["Scope 2 Grid Power", "Excluded EU Phase-1", "Covered in Indian CCTS", "Full Domestic Credit Shield"],
-            ["Surrender Certificate", "EU Registry Deficit", "BEE CCC Surrender", f"Net Offset (€85 - €{eur_mcp:.1f}/t)"]
-        ]
-        col_w_p7 = [0.22, 0.23, 0.24, 0.31]
+        if has_export_cbam:
+            fig6.text(0.045, 0.482, f"EU CBAM ARTICLE 9 DOMESTIC CARBON PRICE DEDUCTION SCHEDULE ({cbam_export_pct:.0f}% EXPORT SHARE)", color='#064e3b', fontsize=8.8, fontweight='bold')
+            eur_mcp = emcp / 90.0
+            cbam_sched_rows = [
+                ["Regulatory Mechanism", "EU ETS Benchmark", "Indian CCTS Credit", "Eligible Article 9 Deduction"],
+                ["Scope 1 Direct Process", "€85.00 / t (~₹7,650)", f"₹{emcp:,.0f}/CCC (€{eur_mcp:.1f})", f"100% Paid Deducted (-€{eur_mcp:.1f})"],
+                ["Scope 2 Grid Power", "Excluded EU Phase-1", "Covered in Indian CCTS", "Full Domestic Credit Shield"],
+                ["Surrender Certificate", "EU Registry Deficit", "BEE CCC Surrender", f"Net Offset (€85 - €{eur_mcp:.1f}/t)"]
+            ]
+        else:
+            fig6.text(0.045, 0.482, "DOMESTIC CCTS COMPLIANCE, FORBEARANCE & PENALTY SCHEDULE (NO EXPORT CBAM APPLIED)", color='#064e3b', fontsize=8.8, fontweight='bold')
+            cbam_sched_rows = [
+                ["Compliance Scenario", "Clearing Price (₹/CCC)", "Deficit Buy Outlay (₹ Cr)", "Statutory Implication"],
+                ["Expected Exchange Clearing (MCP)", f"₹{emcp:,.0f} / CCC", f"₹{(tot_dem*emcp)/1e7:,.2f} Cr", "Base Compliance Outlay (Net of MACC)"],
+                ["90% Treasury Safety Ceiling (P90)", f"₹{p90_val:,.0f} / CCC", f"₹{(tot_dem*p90_val)/1e7:,.2f} Cr", "Recommended CFO Limit-Order Cap"],
+                ["Statutory Forbearance Price / 2x Fine", f"₹{price_cap_ref:,.0f} / ₹{emcp*2:,.0f}", f"₹{(tot_dem*price_cap_ref)/1e7:,.2f} / ₹{penalty_exposure/1e7:,.2f} Cr", "CERC Forbearance Ceiling vs Sec 14A Penalty"]
+            ]
+        col_w_p7 = [0.24, 0.22, 0.24, 0.30]
         t_cbam = ax_cbam_tbl.table(cellText=cbam_sched_rows, colLabels=None, colWidths=col_w_p7, cellLoc='center', loc='upper center')
         t_cbam.auto_set_font_size(False); t_cbam.set_fontsize(7.1); t_cbam.scale(1.0, 1.48)
         for (r_i, c_i), cell in t_cbam.get_celld().items():
@@ -2230,7 +2123,7 @@ def generate_commercial_advisory_pdf(company_name, active_plants, my_res, my_sum
         ax_seal.text(0.025, 0.80, "EXECUTIVE BOARD SIGN-OFF & AUDIT CLEARANCE (CLIMACTIO SERVICES PRIVATE LIMITED)", color='#064e3b', fontsize=7.6, fontweight='bold')
 
         ax_seal.text(0.025, 0.54, "CHIEF FINANCIAL OFFICER (CFO)", color='#0f172a', fontsize=7.0, fontweight='bold')
-        ax_seal.text(0.025, 0.36, f"Sanctioned Cap: ₹{p90_val:,.0f}/CCC", color='#64748b', fontsize=6.4)
+        ax_seal.text(0.025, 0.36, f"Sanctioned Ceiling: ₹{p90_val:,.0f}/CCC", color='#64748b', fontsize=6.4)
         ax_seal.text(0.025, 0.16, "Sign: __________________", color='#334155', fontsize=6.8)
 
         ax_seal.text(0.360, 0.54, "HEAD OF ESG & OPERATIONS", color='#0f172a', fontsize=7.0, fontweight='bold')
@@ -2326,24 +2219,24 @@ Central administration portal for Climactio team to oversee national registry fa
                 st.session_state["portal_selection_view"] = "admin"
                 st.rerun()
 
-        # Client Specific Login on RIGHT (col_opt2)
+        # Obligated Entity Login on RIGHT (col_opt2)
         with col_opt2:
             corp_box_html = f"""<div style="background-color: {card_bg}; border-radius: 12px; padding: 24px; border: 1.5px solid {card_border}; min-height: 190px; display: flex; flex-direction: column; justify-content: space-between;">
 <div>
 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
 <span style="font-size: 26px;">🏢</span>
 <div>
-<div style="font-size: 19px; font-weight: 800; color: {txt_main};">Client Specific Login</div>
-<div style="font-size: 12.5px; color: {txt_sub};">Obligated Entity Compliance Suite (Designated Consumers)</div>
+<div style="font-size: 19px; font-weight: 800; color: {txt_main};">Obligated Entity Login</div>
+<div style="font-size: 12.5px; color: {txt_sub};">Corporate Compliance Suite (Designated Consumers)</div>
 </div>
 </div>
 <div style="font-size: 13.5px; color: {txt_sub}; line-height: 1.5;">
-Access plant-specific baseline data, evaluate internal MACC decarbonisation investments, and submit sealed single-price double auction orders.
+Access facility-level CCTS compliance standings, evaluate internal MACC decarbonisation investments, and model exchange clearing exposure.
 </div>
 </div>
 </div>"""
             st.markdown(corp_box_html, unsafe_allow_html=True)
-            if st.button("Proceed to Client Specific Login →", type="primary", use_container_width=True, key="btn_choose_client"):
+            if st.button("Proceed to Obligated Entity Login →", type="primary", use_container_width=True, key="btn_choose_client"):
                 st.session_state["portal_selection_view"] = "client"
                 st.rerun()
 
@@ -2355,8 +2248,8 @@ Access plant-specific baseline data, evaluate internal MACC decarbonisation inve
         _, c_form, _ = st.columns([1, 2, 1])
         with c_form:
             st.markdown(f"""<div style="background-color: {card_bg}; border-radius: 12px; padding: 20px 24px; border: 1.5px solid {card_border}; margin-bottom: 16px;">
-<div style="font-size: 20px; font-weight: 800; color: {txt_main};">🏢 Client Specific Login</div>
-<div style="font-size: 13px; color: {txt_sub}; margin-top: 2px;">Obligated Entity Designated Consumer Portal</div>
+<div style="font-size: 20px; font-weight: 800; color: {txt_main};">🏢 Obligated Entity Login</div>
+<div style="font-size: 13px; color: {txt_sub}; margin-top: 2px;">Designated Consumer Compliance Portal</div>
 </div>""", unsafe_allow_html=True)
 
             with st.form("form_client_login_specific"):
@@ -2365,7 +2258,7 @@ Access plant-specific baseline data, evaluate internal MACC decarbonisation inve
                 comp_pwd = st.text_input("Access Password", type="password", key="corp_password_box", help="Enterprise password (optional in pilot mode).")
                 st.caption("ℹ️ Pilot Access: Password optional for testing.")
 
-                if st.form_submit_button("Log In to Client Portal →", type="primary", use_container_width=True):
+                if st.form_submit_button("Log In to Corporate Portal →", type="primary", use_container_width=True):
                     st.session_state["role"] = "corp"
                     st.session_state["company"] = format_company_name(sel_comp)
                     st.session_state["login_mode"] = "corp"
@@ -2514,16 +2407,12 @@ if _ss("role") == "corp":
     cuf_shock_val = st.sidebar.slider("Sector CUF Shock (%)", -20, 20, 0, step=1, key="corp_cuf_shock_slider", help="Capacity Utilisation Factor shock applied to plant production volumes to stress-test capacity swings and fuel shortages.")
 
     st.sidebar.divider()
-    st.sidebar.subheader("Price Discovery Grid")
-    corp_price_floor = st.sidebar.number_input("Floor Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_FLOOR, step=25, key="corp_pfloor", help="Statutory minimum reserve price below which no CCC trade can clear in the power exchange auction.")
-    corp_price_cap = st.sidebar.number_input("Cap Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_CAP, step=25, key="corp_pcap", help="Statutory maximum safety ceiling price above which bids are rejected or capped to prevent market squeeze.")
-    corp_engine = st.sidebar.selectbox(
-        "Price Clearing Engine",
-        [ENGINE_RANDOM, ENGINE_MACC],
-        index=0,
-        key="corp_engine_sel",
-        help="Select algorithmic auction matching mechanism:\n\n• Random Tick Clearing: Empirical double-auction order matching randomized across discrete ticks between floor and cap.\n\n• MACC-Anchored Rational Bidding: Bidders cap their willingness-to-pay at their internal marginal abatement cost (MAC)."
-    )
+    st.sidebar.subheader("CCTS Statutory Price Corridor")
+    corp_price_floor = st.sidebar.number_input("Floor Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_FLOOR, step=25, key="corp_pfloor", help="Minimum reserve clearing price below which surplus sell offers do not execute on power exchanges.")
+    corp_price_cap = st.sidebar.number_input("Forbearance Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_CAP, step=25, key="corp_pcap", help="Statutory CCTS upper ceiling price (Forbearance Price) established under CERC/BEE rules to shield obligated entities from extreme market spikes.")
+    # Client portal uses unified Merit-Order Marginal Abatement Clearing (Option A)
+    corp_engine = ENGINE_MACC
+    st.sidebar.caption("⚖️ Clearing Model: **Merit-Order Marginal Abatement (MACC-Anchored)**")
 
     st.sidebar.divider()
     is_future_yr = (compliance_yr > 2026)
@@ -2816,76 +2705,30 @@ if _ss("role") == "corp":
 
     decarb_table = _build_decarb_df(my_active_plants)
 
-    # Guided 5-Step Workflow Stepper
-    has_macc_lock = len(macc_ov) > 0
-    has_intake = len(glob.glob(os.path.join(CONFIG_DIR, "intake_submissions", f"intake_{''.join(ch if ch.isalnum() else '_' for ch in str(comp))}*.json"))) > 0
-    stepper_html = f"""<div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 12px 0;">
-<div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:7px 10px;">
-<div style="font-size:10px; font-weight:800; color:#047857;">STEP 1 • VERIFY</div>
-<div style="font-size:12px; font-weight:700; color:#0f172a;">✓ Plant & Verified Inputs</div>
-</div>
-<div style="background:{'#ecfdf5' if has_macc_lock else '#f8fafc'}; border:1px solid {'#a7f3d0' if has_macc_lock else '#e2e8f0'}; border-radius:8px; padding:7px 10px;">
-<div style="font-size:10px; font-weight:800; color:{'#047857' if has_macc_lock else '#475569'};">STEP 2 • ENGINEER</div>
-<div style="font-size:12px; font-weight:700; color:#0f172a;">{'✓' if has_macc_lock else '→'} MACC & 2030 Roadmap</div>
-</div>
-<div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:7px 10px;">
-<div style="font-size:10px; font-weight:800; color:#047857;">STEP 3 • SIMULATE</div>
-<div style="font-size:12px; font-weight:700; color:#0f172a;">✓ 10k MC & Price Discovery</div>
-</div>
-<div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:7px 10px;">
-<div style="font-size:10px; font-weight:800; color:#047857;">STEP 4 • TRADE & EXPORT</div>
-<div style="font-size:12px; font-weight:700; color:#0f172a;">✓ Market & CBAM Shield</div>
-</div>
-<div style="background:{'#ecfdf5' if has_intake else '#f8fafc'}; border:1px solid {'#a7f3d0' if has_intake else '#e2e8f0'}; border-radius:8px; padding:7px 10px;">
-<div style="font-size:10px; font-weight:800; color:{'#047857' if has_intake else '#475569'};">STEP 5 • BOARD DOSSIER</div>
-<div style="font-size:12px; font-weight:700; color:#0f172a;">→ Advisory PDF & Intake</div>
-</div>
-</div>"""
-    st.markdown(stepper_html, unsafe_allow_html=True)
-
-    # Persistent View Mode + Pill Navigation (Client Focus View simplifies to 6 core tabs; Full Suite keeps all 11)
+    # Clean Single-Row 5-Tab Workspace Navigation + Methodology Drawer Toggle
     NAV_TABS = [
-        "🏠 0. Executive Summary",
-        "📊 1. Plant Profile & Inputs",
-        "🏭 2. MACC Abatement Studio",
-        "🌱 3. 2030 Decarb Roadmap",
-        "⚡ 4. CCC Monte Carlo",
-        "💰 5. Price Discovery & Exposure",
-        "📈 6. Market & Sector Analytics",
-        "🌍 7. CBAM Shield",
-        "📄 8. Commercial Advisory Report",
-        "📋 9. Multi-Year Data Intake",
-        "❓ 10. Knowledge Base & FAQs"
+        "🏠 1. Executive Dashboard",
+        "📊 2. Plant Actuals & Intake",
+        "🏭 3. Abatement & 2030 Roadmap",
+        "📈 4. Market Risk & Benchmarks",
+        "🌍 5. Export Exposure (CBAM)",
     ]
-    CLIENT_FOCUS_TABS = [
-        NAV_TABS[0],
-        NAV_TABS[1],
-        NAV_TABS[2],
-        NAV_TABS[3],
-        NAV_TABS[5],
-        NAV_TABS[8],
-    ]
-    if "corp_view_mode" not in st.session_state:
-        st.session_state["corp_view_mode"] = "🎯 Client Focus View (6 Core Tabs)"
-    view_mode = st.radio(
-        "Workspace View",
-        ["🎯 Client Focus View (6 Core Tabs)", "🔬 Full Analytics Suite (All 11 Tabs)"],
-        horizontal=True,
-        label_visibility="collapsed",
-        key="corp_view_mode"
-    )
-    VISIBLE_TABS = CLIENT_FOCUS_TABS if str(view_mode).startswith("🎯") else NAV_TABS
-    if "corp_active_tab" not in st.session_state or st.session_state["corp_active_tab"] not in VISIBLE_TABS:
-        st.session_state["corp_active_tab"] = VISIBLE_TABS[0]
-    active_tab = st.radio(
-        "Workspace Navigation",
-        VISIBLE_TABS,
-        horizontal=True,
-        label_visibility="collapsed",
-        key="corp_active_tab"
-    )
+    if "corp_active_tab" not in st.session_state or st.session_state["corp_active_tab"] not in NAV_TABS:
+        st.session_state["corp_active_tab"] = NAV_TABS[0]
 
-    # Shared Executive Summary / Advisory Audit Snapshot (100% synced across Tab 0, Tab 5, Tab 8, and PDF!)
+    nav_c1, nav_c2 = st.columns([5.2, 1.1])
+    with nav_c1:
+        active_tab = st.radio(
+            "Workspace Navigation",
+            NAV_TABS,
+            horizontal=True,
+            label_visibility="collapsed",
+            key="corp_active_tab"
+        )
+    with nav_c2:
+        show_faq_view = st.toggle("📖 Methodology & FAQs", value=bool(st.session_state.get("corp_show_faq", False)), key="corp_show_faq", help="Open the CCTS Statutory Rules, Formulas & CLIC Platform Guide.")
+
+    # Shared Portfolio Financial Snapshot (100% synced across Dashboard, MACC, Market Risk & PDF!)
     def _build_exec_audit_df():
         _emcp_s = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
         _p10_mcp_s = float(corp_price_summary.get("p10", _emcp_s)) if corp_price_summary else _emcp_s
@@ -2907,7 +2750,6 @@ if _ss("role") == "corp":
         _df_ex["Surplus_Rev_INR"] = _df_ex["Expected_Credits_Surplus"] * _emcp_s
         _df_ex["Net_Cashflow_INR"] = _df_ex["Surplus_Rev_INR"] - _df_ex["Market_Cost_INR"]
         _df_ex["Total_Cashflow_Expected_INR"] = _df_ex["Net_Cashflow_INR"] - _df_ex["MACC_Cost_INR"].fillna(0.0)
-        # Combined volume (P10..P90 Net CCC) x price (P10..P90 MCP) minus MACC CapEx/OpEx
         _c_p10_p10 = _df_ex["P10_Net_Position"] * _p10_mcp_s - _df_ex["MACC_Cost_INR"].fillna(0.0)
         _c_p10_p90 = _df_ex["P10_Net_Position"] * _p90_mcp_s - _df_ex["MACC_Cost_INR"].fillna(0.0)
         _c_p90_p10 = _df_ex["P90_Net_Position"] * _p10_mcp_s - _df_ex["MACC_Cost_INR"].fillna(0.0)
@@ -2921,12 +2763,40 @@ if _ss("role") == "corp":
         _df_ex["Statutory_Penalty_INR"] = _df_ex["Expected_Purchases_Demand"] * _emcp_s * 2.0
         return _df_ex
 
+    # Resolve active CBAM opt-in status for synchronized PDF reporting (Default: False / 0%)
+    _cbam_opt_in = bool(st.session_state.get("corp_cbam_enabled", False))
+    _cbam_eu_val = float(st.session_state.get("corp_cbam_eu_exp", 0.0) or 0.0) if _cbam_opt_in else 0.0
+    _cbam_uk_val = float(st.session_state.get("corp_cbam_uk_exp", 0.0) or 0.0) if _cbam_opt_in else 0.0
+    _cbam_active_pct = max(_cbam_eu_val, _cbam_uk_val)
+
     # =========================================================================
-    # TAB 0: Executive Summary Dashboard (Client-First: Intensity Check + CCC & Cashflow Ranges)
+    # METHODOLOGY & FAQs OVERLAY VIEW (When toggled)
     # =========================================================================
-    if active_tab == NAV_TABS[0]:
-        st.markdown(f"### 🏠 Client Executive Command Summary — {comp} (Cycle {compliance_yr})")
-        st.caption("Focused on the three boardroom essentials: (1) Are our GEI & Production numbers aligned with yours? (2) Corporate & Plant CCC Demand/Supply Ranges, and (3) Corporate & Plant Financial Exposure & Cashflow Ranges.")
+    if show_faq_view:
+        render_knowledge_base_faq(portal_type="corporate")
+
+    # =========================================================================
+    # TAB 1: Executive Dashboard (Consolidated Summary + Advisory PDF Export)
+    # =========================================================================
+    elif active_tab == NAV_TABS[0]:
+        render_tab_guide(
+            f"🏠 Executive Dashboard — {comp} (Cycle {compliance_yr})",
+            "Target vs. Projected GEI Alignment • CCC Volume Range • Total Cashflow & Board Report",
+            """### 📘 Comprehensive Module Guide: Executive Dashboard
+**1. Concept & Statutory Context:**
+India's CCTS regulates **GHG Emission Intensity (GEI = tCO₂e / tonne product)** per Designated Consumer plant. Under BEE rules, **inter-plant netting is prohibited**—surplus credits earned by one facility cannot internally cancel another facility's compliance deficit.
+
+**2. Step-by-Step Decision Workflow:**
+- **Step 1 (Calibration Check):** Verify whether CLIC's weighted **Projected GEI** and **Output Volume** match your internal plant records (adjust audited emissions anytime in **Tab 2**).
+- **Step 2 (Evaluate Ranges):** Review **CCC Demand/Supply (`P10 ↔ Expected ↔ P90`)** and **Total Cashflow (`Market + MACC`)** rather than relying on a single point estimate.
+- **Step 3 (Optimize Abatement vs Market):** Lower exchange buy outlay in **Tab 3** by enabling cost-effective MACC levers (`MAC < MCP`), or test extreme market conditions above the **Forbearance Price** in **Tab 4**.
+- **Step 4 (Export Board Dossier):** Click **Download 7-Page Advisory PDF** on this page for a synchronized executive pack.
+
+**3. Core Formulas & Interpretation:**
+- `Net CCC Balance = (Target GEI − Achieved GEI) × Output + MACC Abated (tCO₂)`
+- `Total Cashflow = Surplus Revenue − Buy Outlay − MACC CapEx/(OpEx Savings)`
+- `Section 14A Penalty = 2.0 × Expected MCP × Residual Buy Deficit`"""
+        )
 
         _emcp = float(corp_price_summary["expected_mcp"])
         _p10_px = float(corp_price_summary.get("p10", _emcp))
@@ -2956,7 +2826,30 @@ if _ss("role") == "corp":
         _cf_px_lo = min(_cf_p10px_tot, _cf_p90px_tot)
         _cf_px_hi = max(_cf_p10px_tot, _cf_p90px_tot)
 
-        # A. Calibration Check: Projected vs Target GEI & Production
+        # Direct PDF Download right on Executive Dashboard (eliminates separate duplicate Report Tab!)
+        _comp_sec_sum = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
+        _tot_em_sum = float((my_active_plants["Actual_Production"].fillna(0) * my_active_plants["Baseline_GEI"].fillna(0)).sum())
+        _port_macc = compute_plant_macc_table(_comp_sec_sum, _tot_em_sum, macc_data, sector_emissions)
+        pdf_report_bytes = generate_commercial_advisory_pdf(
+            comp, my_active_plants, corp_effective_res, corp_effective_summary,
+            corp_price_summary, corp_price_tick_df, corp_curves_df,
+            corp_sim_mcps, decarb_table, _port_macc,
+            include_cbam=_cbam_opt_in, cbam_export_pct=_cbam_active_pct
+        )
+        dl_c1, dl_c2 = st.columns([2.6, 1.4])
+        with dl_c1:
+            st.markdown(f"#### 1️⃣ Calibration Check: Projected Intensity (GEI) & Production {qmark('Compares BEE statutory Target GEI against CLIC Projected/Actual GEI weighted across all company plants. Enter audited actuals anytime in Tab 2.')}", unsafe_allow_html=True)
+        with dl_c2:
+            st.download_button(
+                "📥 Download 7-Page Board Advisory Report (PDF)",
+                pdf_report_bytes,
+                f"{comp}_CCTS_Executive_Advisory_Report.pdf",
+                "application/pdf",
+                type="primary",
+                use_container_width=True,
+                key="corp_pdf_download_top"
+            )
+
         _tot_prod = float(corp_effective_res["Actual_Production"].fillna(0).sum()) if corp_effective_res is not None else 0.0
         _w_tgt_gei = float((corp_effective_res["Target_GEI"].fillna(0) * corp_effective_res["Actual_Production"].fillna(0)).sum() / _tot_prod) if _tot_prod > 0 else 0.0
         _w_mod_gei = float((corp_effective_res["Mode_GEI"].fillna(0) * corp_effective_res["Actual_Production"].fillna(0)).sum() / _tot_prod) if _tot_prod > 0 else 0.0
@@ -2964,84 +2857,79 @@ if _ss("role") == "corp":
         _n_surplus = int((corp_effective_res["Mean_Net_Position_CCC"] >= 0).sum()) if corp_effective_res is not None else 0
         _n_deficit = int((corp_effective_res["Mean_Net_Position_CCC"] < 0).sum()) if corp_effective_res is not None else 0
 
-        st.markdown("#### 1️⃣ Calibration Check: Projected Intensity (GEI) & Production Alignment")
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Weighted Target GEI (BEE)", f"{_w_tgt_gei:.4f} tCO₂/t", f"{len(corp_effective_res)} installations")
         c2.metric("CLIC Projected / Actual GEI", f"{_w_mod_gei:.4f} tCO₂/t", f"{_w_var_pct:+.2f}% vs Target", delta_color="inverse" if _w_var_pct > 0 else "normal")
         c3.metric("Portfolio Output Volume", f"{_tot_prod/1e6:,.2f} Mt", f"{_tot_prod:,.0f} tonnes/yr")
-        c4.metric("Facility Split (Post-MACC)", f"{_n_surplus} Surplus / {_n_deficit} Deficit", "Edit plant actuals in Tab 1 anytime")
+        c4.metric("Facility Compliance Split", f"{_n_surplus} Surplus / {_n_deficit} Deficit", "No inter-plant netting (BEE)")
 
-        st.markdown("#### 2️⃣ Corporate CCC Range (Demand & Supply) & Financial Exposure Range")
+        st.markdown(f"#### 2️⃣ Corporate Compliance Standing, Cashflow Range & Statutory Exposure {qmark('Bucket 1: CCC Volume Position (P10–P90); Bucket 2: Total Cashflow (Market + MACC) across Clearing & Forbearance Price levels; Bucket 3: Section 14A 2x Penalty Exposure.')}", unsafe_allow_html=True)
         e1, e2, e3, e4, e5 = st.columns(5)
         e1.metric(
-            "Corporate Net CCC Range (P10 ↔ P90)",
+            "Net CCC Range (P10 ↔ P90)",
             f"{_net:+,.0f} CCC",
-            f"Range: {_p10_net_tot:+,.0f} to {_p90_net_tot:+,.0f} CCC"
+            f"{_p10_net_tot:+,.0f} to {_p90_net_tot:+,.0f} CCC"
         )
         e2.metric(
-            "Demand & Supply Breakdown",
+            "CCC Demand vs Supply",
             f"Buy {_dem:,.0f} | Sell {_sup:,.0f}",
-            f"MACC Abated: {_macc_ab_tot:,.0f} tCO₂ (Pre-MACC Buy: {_raw_dem:,.0f})"
+            f"MACC Abated: {_macc_ab_tot:,.0f} tCO₂ (Pre-MACC: {_raw_dem:,.0f})"
         )
         e3.metric(
-            "MCP Clearing Range (P10 ↔ P90)",
+            "Expected MCP (5k Auctions)",
             f"₹{_emcp:,.0f}/CCC",
-            f"Band: ₹{_p10_px:,.0f} to ₹{_p90:,.0f} (50/50: ₹{_p50:,.0f})"
+            f"P10: ₹{_p10_px:,.0f} | P50: ₹{_p50:,.0f} | P90: ₹{_p90:,.0f}"
         )
         e4.metric(
             "Total Cashflow (Market + MACC)",
             f"₹{_tot_cf_exp/1e7:+,.2f} Cr",
-            f"Price Band: ₹{_cf_px_lo/1e7:+,.2f} to ₹{_cf_px_hi/1e7:+,.2f} Cr | Full P10–P90: ₹{_cf_low_tot/1e7:+,.2f} to ₹{_cf_high_tot/1e7:+,.2f} Cr"
+            f"Price Band: ₹{_cf_px_lo/1e7:+,.2f} to ₹{_cf_px_hi/1e7:+,.2f} Cr | P10–P90: ₹{_cf_low_tot/1e7:+,.2f} to ₹{_cf_high_tot/1e7:+,.2f} Cr"
         )
         e5.metric(
-            "Gross Buy Outlay & 2x Penalty",
+            "Buy Outlay & Sec 14A 2x Fine",
             f"₹{_outlay/1e7:,.2f} Cr",
-            f"P90 Budget: ₹{_p90_outlay/1e7:,.2f} Cr | Cap: ₹{_cap_outlay/1e7:,.2f} Cr | 2x Pen: ₹{_penalty/1e7:,.2f} Cr",
+            f"Forbearance ₹{corp_price_cap:,.0f}: ₹{_cap_outlay/1e7:,.2f} Cr | 2x Fine: ₹{_penalty/1e7:,.2f} Cr",
             delta_color="inverse"
         )
 
         st.markdown("---")
         ex_c1, ex_c2 = st.columns(2)
         with ex_c1:
-            st.markdown("#### 🎯 Executed MACC & Abate-vs-Buy Strategy")
+            st.markdown(f"#### 🎯 Abate vs. Buy Capital Decision {qmark('Compares buying 100% shortfall on power exchanges against executing internal sub-MCP MACC abatement first. Configure levers in Tab 3.')}", unsafe_allow_html=True)
             if _macc_ab_tot > 0:
                 _opt_a_cr = (_raw_dem * _emcp) / 1e7
                 _opt_b_cr = (_macc_cost_tot + _outlay) / 1e7
                 _sav_cr = max(0.0, _opt_a_cr - _opt_b_cr)
                 _opt_b_str = f"Net Gain ₹{abs(_opt_b_cr):,.2f} Cr (OpEx Savings)" if _opt_b_cr < 0 else f"₹{_opt_b_cr:,.2f} Cr"
                 st.success(
-                    f"**EXECUTED HYBRID STRATEGY:** You applied **{_macc_ab_tot:,.0f} tCO₂** of internal MACC abatement across your plants, cutting exchange purchases from **{_raw_dem:,.0f}** to **{_dem:,.0f} CCCs**.\n\n"
-                    f"**Option A (100% Market Buy):** ₹{_opt_a_cr:,.2f} Cr vs. **Option B (Your Hybrid):** {_opt_b_str} → **Savings vs 100% Buy: ₹{_sav_cr:,.2f} Cr**"
+                    f"**EXECUTED HYBRID:** **{_macc_ab_tot:,.0f} tCO₂** internal MACC applied → residual buy reduced from **{_raw_dem:,.0f}** to **{_dem:,.0f} CCCs**.\n\n"
+                    f"**100% Buy:** ₹{_opt_a_cr:,.2f} Cr vs. **Your Hybrid:** {_opt_b_str} → **Savings: ₹{_sav_cr:,.2f} Cr**"
                 )
             elif _dem > 0:
-                _comp_sec_sum = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
-                _tot_em_sum = float((my_active_plants["Actual_Production"].fillna(0) * my_active_plants["Baseline_GEI"].fillna(0)).sum())
-                _port_macc = compute_plant_macc_table(_comp_sec_sum, _tot_em_sum, macc_data, sector_emissions)
                 _opt_abate = abate_vs_buy_decision(_port_macc[_port_macc["Cost_INR_tCO2"] <= _emcp] if not _port_macc.empty else _port_macc, _raw_dem, _emcp)
                 if _opt_abate["abated_tco2"] > 0:
                     ab_pct = (_opt_abate["abated_tco2"] / _raw_dem) * 100.0
                     _hyb_tot_cr = (_opt_abate['abatement_cost_inr'] + _opt_abate['purchase_cost_inr']) / 1e7
                     _hyb_disp = f"Net Gain ₹{abs(_hyb_tot_cr):,.2f} Cr" if _hyb_tot_cr < 0 else f"₹{_hyb_tot_cr:,.2f} Cr"
                     st.info(
-                        f"**RECOMMENDED HYBRID BENCHMARK (0 tCO₂ Applied Yet):** Go to **Tab 2 (MACC Abatement Studio)** to apply sub-MCP projects (~**{ab_pct:.1f}%**, **{_opt_abate['abated_tco2']:,.0f} tCO₂**) and reduce exchange buying to **{_opt_abate['bought_tco2']:,.0f} CCCs**.\n\n"
-                        f"**Option A (100% Buy):** ₹{(_raw_dem*_emcp)/1e7:,.2f} Cr vs. **Option B (Optimal Hybrid):** {_hyb_disp} → **Potential Savings: ₹{_opt_abate['net_savings_inr']/1e7:,.2f} Cr**"
+                        f"**OPTIMAL BENCHMARK (0 tCO₂ Locked Yet):** Applying sub-MCP projects in **Tab 3** (~**{ab_pct:.1f}%**, **{_opt_abate['abated_tco2']:,.0f} tCO₂**) trims purchases to **{_opt_abate['bought_tco2']:,.0f} CCCs**.\n\n"
+                        f"**100% Buy:** ₹{(_raw_dem*_emcp)/1e7:,.2f} Cr vs. **Optimal Hybrid:** {_hyb_disp} → **Potential Savings: ₹{_opt_abate['net_savings_inr']/1e7:,.2f} Cr**"
                     )
                 else:
-                    st.info(f"**RECOMMENDED MARKET BUY:** All internal projects cost above ₹{_emcp:,.0f}/tCO₂; buy **{_dem:,.0f} CCCs** in 35% / 35% / 30% quarterly tranches.")
+                    st.info(f"**EXCHANGE BUY OPTIMAL:** All modeled internal projects exceed ₹{_emcp:,.0f}/tCO₂; execute **{_dem:,.0f} CCCs** via phased quarterly tranches.")
             else:
-                st.success(f"**NET SURPLUS (+{_sup:,.0f} CCCs):** Monetize surplus on PXIL/IEX at ~₹{_emcp:,.0f}/CCC (₹{_rev/1e7:,.2f} Cr revenue) or bank against 2027–30 tightening.")
+                st.success(f"**NET SURPLUS (+{_sup:,.0f} CCCs):** Monetize surplus on PXIL/IEX (~₹{_rev/1e7:,.2f} Cr at ₹{_emcp:,.0f}/CCC) or bank for 2027–2030.")
 
         with ex_c2:
-            st.markdown("#### 🏦 CCC Inventory & Registry Readiness")
+            st.markdown(f"#### 🏦 Active Cycle CCC Registry Summary {qmark('Tracks generated Surplus CCCs held in reserve via Banking Carry-Forward vs available spot liquidity, alongside Deficit Surrender Obligations. Phase-2 BEE Registry API activates upon exchange launch.')}", unsafe_allow_html=True)
             bank_held = _sup * (float(banking_carry_pct) / 100.0)
             mkt_sell = _sup - bank_held
             st.info(
-                f"**Active Cycle Ledger ({compliance_yr}):** Earned Surplus: **{_sup:,.0f} CCC** | Banked ({banking_carry_pct}%): **{bank_held:,.0f} CCC** | "
-                f"Available to Sell: **{mkt_sell:,.0f} CCC** | Surrender Obligation: **{_dem:,.0f} CCC**.\n\n"
-                f"*Phase-2 BEE / Grid-India Registry API sync activates upon statutory exchange launch.*"
+                f"**Compliance Ledger ({compliance_yr}):** Earned Surplus: **{_sup:,.0f} CCC** | Banked ({banking_carry_pct}%): **{bank_held:,.0f} CCC** | "
+                f"Sellable Spot: **{mkt_sell:,.0f} CCC** | Surrender Obligation: **{_dem:,.0f} CCC**."
             )
 
-        st.markdown("#### 3️⃣ Plant-by-Plant Intensity Calibration, CCC Range & Cashflow Exposure")
+        st.markdown(f"#### 3️⃣ Plant-by-Plant Calibration, CCC Range & Cashflow Exposure {qmark('Full facility breakdown reconciling BEE Target GEI, Projected/Actual GEI, P10–P90 CCC Range, Total Cashflow (incl. MACC), Cashflow Risk Range, and Section 14A 2x Penalty.')}", unsafe_allow_html=True)
         if not _ex_tbl.empty:
             st.dataframe(
                 _ex_tbl[[
@@ -3071,19 +2959,33 @@ if _ss("role") == "corp":
             )
 
     # =========================================================================
-    # TAB 1: Plant Profile, Verified Emissions Entry & Live Grid
+    # TAB 2: Plant Actuals, Verified Emissions & Historical/CapEx Intake
     # =========================================================================
     elif active_tab == NAV_TABS[1]:
-        st.markdown(f"### 📊 Portfolio Asset Registry — {comp} (Compliance Year: {compliance_yr}) {qmark('Official register of all company installations. Target GEI and Projected/Actual GEI sit side-by-side. Enter Verified Emissions (tCO2) directly above or in the table to lock audited FY26 compliance.')}", unsafe_allow_html=True)
-        st.caption("🔒 **Session-Only Sandbox:** Any edits, verified emissions, or 2027–2030 projections live strictly in your current browser session. Master Excel files and base code remain untouched and read-only.")
+        render_tab_guide(
+            f"📊 Plant Actuals, Verified Emissions & Historical Intake — {comp} (Cycle {compliance_yr})",
+            "Side-by-Side Target vs. Projected GEI • Audited Emissions Lock • Historical Performance & Committed CapEx",
+            """### 📘 Comprehensive Module Guide: Plant Actuals & Inputs
+**1. Concept & Statutory Basis:**
+Each installation's annual compliance position is determined by comparing **Statutory Target GEI** against **Achieved GEI**.
+- **Baseline GEI & Base Output:** Read-only BEE gazetted baseline benchmarks.
+- **Session Sandbox:** Edits made here stay strictly inside your temporary browser session and never overwrite master files.
 
-        # Dedicated Verified Emissions Entry Box + Formula Connection
-        with st.expander("📥 Enter Audited Verified Emissions (tCO₂) & See How CCTS Connects Everything", expanded=True):
+**2. Step-by-Step Workflow:**
+- **Step 1 (Verify Outputs/Emissions):** Either double-click cells directly in the portfolio grid OR use the **Audited Verified Emissions Calculator** above to enter total `tCO₂` and `tonnes` output.
+- **Step 2 (Lock Certainty):** Applying Verified Emissions automatically computes `Achieved GEI = Verified Emissions ÷ Achieved Output` and locks `Min = Mode = Max GEI` (eliminating variance for your plants while keeping 240+ peer facilities stochastic).
+- **Step 3 (Optional Calibration Intake):** Open the bottom **Historical Performance & Committed CapEx** drawer to log past 3-year audited actuals and sanctioned decarbonisation investments.
+
+**3. Formula & Interpretation:**
+- `Variance vs Target % = ((Proj/Actual GEI − Target GEI) ÷ Target GEI) × 100`
+- **Negative variance (`-`)**: Cleaner than target → **Surplus CCCs**. **Positive variance (`+`)**: Emitting above target → **Deficit / Buy obligation**."""
+        )
+
+        # Audited Verified Emissions Entry Box (Formulas placed cleanly inside ? tooltip)
+        with st.expander("📥 Enter Audited Verified Emissions (tCO₂)", expanded=False):
             st.markdown(
-                "**How Verified Emissions Connects to CCTS:**  "
-                "`Achieved GEI = Verified Emissions (tCO₂) ÷ Achieved Output (t)`  →  "
-                "`Net CCC Balance = (Target GEI − Achieved GEI) × Achieved Output (t)`  "
-                "*(Entering verified emissions sets Min = Mode = Max GEI with zero uncertainty for your plant, while keeping 240+ competitors modeled via Monte Carlo.)*"
+                f"Compute `Achieved GEI` from audited fuel/process emissions and lock zero variance for the plant {qmark('Formula: Achieved GEI = Verified Emissions (tCO2) ÷ Achieved Output (t). Applying Verified Emissions sets Min = Mode = Max GEI for this facility while keeping 240+ peer installations modeled via Monte Carlo.')}",
+                unsafe_allow_html=True
             )
             vc1, vc2, vc3, vc4 = st.columns([1.8, 1.2, 1.2, 1.0])
             ver_plant_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:28]} ({r['Reg_Number']})" for _, r in my_base_plants.iterrows()}
@@ -3097,7 +2999,7 @@ if _ss("role") == "corp":
             tgt_gei_v = float(ver_row["Target_GEI"] or 0.0)
             est_ccc_v = (tgt_gei_v - calc_gei_v) * in_prod_v
             vc4.metric("Calculated GEI", f"{calc_gei_v:.4f}", f"{est_ccc_v:+,.0f} CCC vs Target")
-            if st.button("✅ Apply Verified Emissions to Plant & Re-Run Simulations", type="primary", key=f"btn_apply_ver_{comp}_{compliance_yr}"):
+            if st.button("✅ Apply Verified Emissions & Recalculate", type="primary", key=f"btn_apply_ver_{comp}_{compliance_yr}"):
                 if ver_reg not in user_ov:
                     user_ov[ver_reg] = {}
                 user_ov[ver_reg]["Actual_Production"] = float(in_prod_v)
@@ -3108,13 +3010,11 @@ if _ss("role") == "corp":
                 st.session_state[grid_ver_key] += 1
                 st.rerun()
 
-        with st.expander("💡 Live Grid Guidance & Multi-Year Auto-Projection", expanded=False):
-            st.markdown("✏️ **Live Grid Editing:** Double-click any editable cell in the table below (`Target GEI`, `Projected / Actual GEI`, `Achieved Output`, or `Verified Emissions`) and press Enter. Your edits persist immediately and update Simulation 1 & 2 automatically.")
-            if compliance_yr > 2026:
-                st.write(f"📅 **Future Compliance Year {compliance_yr} Active**: Auto-project targets using BEE tightening CAGR or enter custom values.")
+        if compliance_yr > 2026:
+            with st.expander(f"📅 Multi-Year {compliance_yr} Quick Auto-Projection Controls", expanded=False):
                 btn_col1, btn_col2 = st.columns([1.5, 3])
                 with btn_col1:
-                    if st.button(f"✨ Auto-Project {compliance_yr} Trajectory (from 2026)", key=f"btn_proj_tab1_{compliance_yr}", type="secondary"):
+                    if st.button(f"✨ Auto-Project {compliance_yr} (from 2026)", key=f"btn_proj_tab1_{compliance_yr}", type="secondary"):
                         dt = compliance_yr - 2026
                         for idx in my_indices:
                             p_row = all_plants.loc[idx]
@@ -3155,7 +3055,8 @@ if _ss("role") == "corp":
         k4.metric("Weighted Projected/Actual GEI", f"{w_agei:.4f}" if w_agei > 0 else "0.0000",
                   delta=f"{((w_agei - w_tgei) / w_tgei) * 100:+.2f}% vs Target" if (w_agei > 0 and w_tgei > 0) else None, delta_color="inverse")
 
-        # Keep stable snapshot per grid_ver so inline edits in st.data_editor NEVER revert!
+        st.markdown(f"#### Editable Portfolio Asset Grid {qmark('Double-click Target GEI, Projected/Actual GEI, Achieved Output, or Verified Emissions cells and press Enter. Edits sync immediately with Executive Dashboard, Monte Carlo & Price Discovery (session-only; master Excel stays read-only).')}", unsafe_allow_html=True)
+
         if grid_snap_key not in st.session_state:
             snap = my_base_plants[[
                 "S_No", "Plant", "Reg_Number", "Target_GEI", "Mode_GEI",
@@ -3182,7 +3083,7 @@ if _ss("role") == "corp":
                 "Reg_Number": st.column_config.TextColumn("Registration ID", disabled=True),
                 "Target_GEI": st.column_config.NumberColumn(f"Target GEI ({compliance_yr})", format="%.4f", help="Statutory annual compliance target GHG intensity."),
                 "Mode_GEI": st.column_config.NumberColumn("Projected / Actual GEI", format="%.4f", help="Side-by-side with Target GEI: expected or verified operational GHG intensity (tCO2/t)."),
-                "Variance_vs_Target_Pct": st.column_config.NumberColumn("GEI Gap vs Target", format="%+.2f%%", disabled=True, help="Positive (+) = emitting above target (deficit risk); Negative (-) = cleaner than target (surplus)."),
+                "Variance_vs_Target_Pct": st.column_config.NumberColumn("GEI Gap vs Target", format="%+.2f%%", disabled=True, help="Positive (+) = emitting above target (deficit); Negative (-) = cleaner than target (surplus)."),
                 "Actual_Production": st.column_config.NumberColumn(f"Achieved Output ({compliance_yr}) (t)", format="%,.0f", step=1, help="Plant annual operational production output in tonnes."),
                 "Verified_Emissions_tCO2": st.column_config.NumberColumn("Verified Emissions (tCO₂)", format="%,.0f", step=1, help="Edit to auto-compute Achieved GEI and lock Min=Mode=Max."),
                 "Baseline_GEI": st.column_config.NumberColumn("Baseline GEI (Fixed)", format="%.4f", disabled=True),
@@ -3195,510 +3096,509 @@ if _ss("role") == "corp":
         )
 
         csv_bytes = edited_data.to_csv(index=False).encode("utf-8")
-        st.download_button("⬇️ Export My Plant Data (CSV)", csv_bytes, f"{comp}_installations.csv", "text/csv", key="corp_dl_csv")
+        st.download_button("⬇️ Export Facility Dataset (CSV)", csv_bytes, f"{comp}_installations.csv", "text/csv", key="corp_dl_csv")
+
+        # Historical Performance & Committed CapEx Intake (Item 5 — replaces speculative 2029 projections!)
+        st.markdown("---")
+        with st.expander(f"📋 Historical Performance & Committed CapEx Intake (Optional Calibration Filing)", expanded=False):
+            comp_sec_in = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
+            st.markdown(
+                f"Log **audited past 3-year performance** and **committed/sanctioned decarbonisation CapEx projects** so CLIC models your true BAU baseline and ongoing capital pipeline without speculative 2029 guesses {qmark('Optional advisory intake stored securely in Climactio Admin Hub. Helps calibrate realistic historical BAU trends and avoids double-counting already-committed retrofits.')}",
+                unsafe_allow_html=True
+            )
+            intake_dir = os.path.join(CONFIG_DIR, "intake_submissions")
+            os.makedirs(intake_dir, exist_ok=True)
+            safe_c_check = "".join(ch if ch.isalnum() else "_" for ch in str(comp))
+            comp_subs = [f for f in glob.glob(os.path.join(intake_dir, "*.json")) if f"intake_{safe_c_check}" in f]
+            if comp_subs:
+                st.success(f"🟢 Active Filing on Record ({len(comp_subs)} submission(s) logged for {comp}).")
+
+            with st.form("form_company_intake_template"):
+                p_c1, p_c2 = st.columns(2)
+                designated_resp = p_c1.text_input("Respondent Name & Role", placeholder="e.g. Head of Sustainability & Energy")
+                resp_email = p_c2.text_input("Corporate Email", placeholder="e.g. sustainability@company.in")
+
+                st.markdown("**1. Historical Audited Output & Verified Emissions (Past 3 Financial Years)**")
+                h1, h2, h3 = st.columns(3)
+                with h1:
+                    out_fy23 = st.number_input("FY23 Audited Output (t)", min_value=0.0, value=float(tot_bprod * 0.94 if tot_bprod > 0 else 0.0), step=1000.0, format="%.0f")
+                    em_fy23 = st.number_input("FY23 Verified Emissions (tCO₂)", min_value=0.0, value=float((tot_bprod * 0.94 * w_bgei) if tot_bprod > 0 else 0.0), step=1000.0, format="%.0f")
+                with h2:
+                    out_fy24 = st.number_input("FY24 Audited Output (t)", min_value=0.0, value=float(tot_bprod), step=1000.0, format="%.0f")
+                    em_fy24 = st.number_input("FY24 Verified Emissions (tCO₂)", min_value=0.0, value=float(tot_bprod * w_bgei), step=1000.0, format="%.0f")
+                with h3:
+                    out_fy25 = st.number_input("FY25 Provisional/Audited Output (t)", min_value=0.0, value=float(tot_aprod if tot_aprod > 0 else tot_bprod), step=1000.0, format="%.0f")
+                    em_fy25 = st.number_input("FY25 Emissions (tCO₂)", min_value=0.0, value=float((tot_aprod * w_agei) if tot_aprod > 0 else 0.0), step=1000.0, format="%.0f")
+
+                st.markdown("**2. Committed / Ongoing Decarbonisation CapEx Investments**")
+                cap_r1, cap_r2, cap_r3, cap_r4 = st.columns([1.8, 1.2, 1.0, 1.0])
+                cap_proj_1 = cap_r1.text_input("Primary Committed Initiative", placeholder="e.g. 20 MW WHRS / AFR Feeding System / Solar Open Access")
+                cap_stage_1 = cap_r2.selectbox("Execution Status", ["Under Execution", "Board Approved", "Recently Commissioned", "Under Evaluation"])
+                cap_amt_cr = cap_r3.number_input("Committed CapEx (₹ Cr)", min_value=0.0, max_value=20000.0, value=0.0, step=10.0)
+                cap_abate_t = cap_r4.number_input("Expected Abatement (tCO₂/yr)", min_value=0.0, value=0.0, step=1000.0, format="%.0f")
+                cap_notes = st.text_area("Additional Ongoing Projects or Audit Notes (Optional)", placeholder="List commissioning timeline (e.g. Q3 FY27), fuel mix shifts, or brownfield capacity expansions.")
+
+                sign_c1, sign_c2 = st.columns(2)
+                sign_official = sign_c1.text_input("Authorized Signatory", placeholder="e.g. Chief Financial Officer / Plant Head")
+                sign_date = sign_c2.text_input("Filing Date", value=datetime.date.today().strftime("%Y-%m-%d"))
+
+                btn_submit_intake = st.form_submit_button("💾 Submit Historical & CapEx Intake Filing", type="primary", use_container_width=True)
+                if btn_submit_intake:
+                    _gei_23 = (em_fy23 / out_fy23) if out_fy23 > 0 else 0.0
+                    _gei_24 = (em_fy24 / out_fy24) if out_fy24 > 0 else 0.0
+                    _gei_25 = (em_fy25 / out_fy25) if out_fy25 > 0 else 0.0
+                    _hist_cagr = (((out_fy25 / out_fy23) ** 0.5) - 1.0) * 100.0 if (out_fy23 > 0 and out_fy25 > 0) else 0.0
+                    safe_c = "".join(ch if ch.isalnum() else "_" for ch in str(comp))
+                    sub_id = f"intake_{safe_c}_{int(datetime.datetime.now().timestamp())}"
+                    sub_record = {
+                        "id": sub_id,
+                        "schema_version": "v2_historical_capex",
+                        "company": str(comp),
+                        "sector": str(comp_sec_in),
+                        "date": str(sign_date) if sign_date else datetime.date.today().strftime("%Y-%m-%d"),
+                        "timestamp": datetime.datetime.now().isoformat(),
+                        "respondent": str(designated_resp).strip() or "Designated Sustainability Officer",
+                        "email": str(resp_email).strip() or f"compliance@{str(comp).lower().replace(' ', '')}.in",
+                        "installations_covered": [str(p) for p in my_active_plants["Plant"].tolist()] if not my_active_plants.empty else [],
+                        "historical_audited": {
+                            "FY23": {"output_t": float(out_fy23), "emissions_tco2": float(em_fy23), "gei": round(_gei_23, 4)},
+                            "FY24": {"output_t": float(out_fy24), "emissions_tco2": float(em_fy24), "gei": round(_gei_24, 4)},
+                            "FY25": {"output_t": float(out_fy25), "emissions_tco2": float(em_fy25), "gei": round(_gei_25, 4)},
+                        },
+                        "production_cagr": round(_hist_cagr, 2),
+                        "committed_investments": [{
+                            "initiative": str(cap_proj_1).strip() or "No separate CapEx listed",
+                            "status": str(cap_stage_1),
+                            "capex_inr_cr": float(cap_amt_cr),
+                            "expected_abatement_tco2_yr": float(cap_abate_t),
+                        }],
+                        "capex_inr_cr": float(cap_amt_cr),
+                        "expansion_details": str(cap_notes).strip() or (str(cap_proj_1).strip() or "Standard operations"),
+                        "signature": str(sign_official).strip() or "Authorized Corporate Signatory",
+                    }
+                    filepath = os.path.join(intake_dir, f"{sub_id}.json")
+                    with open(filepath, "w", encoding="utf-8") as f_sub_out:
+                        json.dump(sub_record, f_sub_out, indent=2)
+                    st.session_state["submitted_intake_" + str(comp)] = sub_record
+                    st.success(f"✅ Logged Historical & Committed CapEx filing for {comp} (`{sub_id}`).")
+                    st.rerun()
 
     # =========================================================================
-    # TAB 2: MACC Abatement Studio (Step 2 - Engineer)
+    # TAB 3: Internal Abatement (MACC) & 2030 Decarbonisation Roadmap
     # =========================================================================
     elif active_tab == NAV_TABS[2]:
         render_tab_guide(
-            "Marginal Abatement Cost Curve (MACC) Studio — Abate vs Buy Strategy",
-            "Internal Decarbonization vs Carbon Market Credit Procurement • Single Sealed Order Submission",
-            """### 🏭 Operational Guide: MACC Abatement Studio
-1. **Step 1: Adopt Internal Decarbonisation Levers**: Check technologies costing below Expected Credit Price to generate net savings vs. buying market credits.
-2. **Step 2: Review Executive Abate vs. Buy Conclusion**: Compare Option A (100% Market Buy) vs. Option B (Hybrid Abate + Residual Buy).
-3. **Step 3: Lock MACC & Sealed Order**: Feeds your engineering reductions straight into Simulation 2 & Tab 3 (2030 Roadmap)."""
+            f"🏭 MACC Abatement Planner & 2030 Roadmap — {comp}",
+            "Internal Abatement Economics (MAC vs MCP) • Exhausted Lever Zeroing • 2024–2030 Intensity Trajectory",
+            """### 📘 Comprehensive Module Guide: Abatement & 2030 Roadmap
+**1. Concept & Carbon Economics (Golden Rule):**
+A **Marginal Abatement Cost Curve (MACC)** ranks internal plant decarbonization projects from lowest cost (often OpEx-saving negative cost like WHRS) to highest cost (`₹/tCO₂`).
+- If `Project Cost (MAC) < Expected Credit Price (MCP)`: **Abate Internally** first—each abated tonne reduces your deficit `1:1` (or generates sellable surplus CCCs).
+- If `Project Cost (MAC) > Expected Credit Price (MCP)`: **Procure on Exchange**—buying CCCs is cheaper than high-cost capital retrofits.
+
+**2. Step-by-Step Workflow:**
+- **Step 1 (MACC Sub-Tab):** Select a facility. Already implemented a project at full capacity? **Uncheck `Adopt Project?`** or set **`Potential = 0` and `Cost = 0`** so it is excluded from fresh Cashflow.
+- **Step 2 (Portfolio Optimization):** Click **`⚡ Apply Sub-MCP MACC Across Portfolio`** (your zeroed `0` rows stay preserved) or lock individual bids via **`📌 Lock MACC & Sealed Order`**. Every change immediately updates Dashboard Cashflow and Market Price Discovery.
+- **Step 3 (2030 Roadmap Sub-Tab):** Adjust annual GEI tightening %, production growth %, and MACC overlay sliders, then sync `2027–2029` targets into temporary Monte Carlo scenarios.
+
+**3. Key Formulas:**
+- `Option A (100% Buy) = Pre-MACC Deficit × MCP`
+- `Option B (Hybrid) = Net MACC CapEx/(OpEx Gain) + Residual Deficit × MCP − Incremental Surplus × MCP`"""
         )
 
-        sel_plant_name = st.selectbox("Select Installation for Strategy", sorted(my_active_plants["Plant"].unique()), key="corp_macc_plant_sel")
-        plant_sub = my_active_plants[my_active_plants["Plant"] == sel_plant_name].iloc[0]
-        sel_reg = str(plant_sub["Reg_Number"])
-        sec = plant_sub.get("Sector", "Cement")
+        abate_subtab = st.radio(
+            "Abatement Workspace",
+            ["🔧 MACC Abatement Levers", "🌱 2024–2030 Decarb Roadmap"],
+            horizontal=True,
+            label_visibility="collapsed",
+            key="corp_abate_subtab"
+        )
+        if abate_subtab == "🔧 MACC Abatement Levers":
+            sel_plant_name = st.selectbox("Select Installation for Abatement Planning", sorted(my_active_plants["Plant"].unique()), key="corp_macc_plant_sel")
+            plant_sub = my_active_plants[my_active_plants["Plant"] == sel_plant_name].iloc[0]
+            sel_reg = str(plant_sub["Reg_Number"])
+            sec = plant_sub.get("Sector", "Cement")
 
-        st.markdown(f"#### 📋 Obligated Entity & Installation Strategic Profile ({sec} Sector)")
-        rp_c1, rp_c2 = st.columns(2)
-        with rp_c1:
-            st.text_input("Obligated Legal Entity", value=str(comp), disabled=True, key=f"macc_comp_view_{sel_reg}")
-            st.text_input("Facility Name & Reg Number", value=f"{sel_plant_name} ({sel_reg})", disabled=True, key=f"macc_plant_view_{sel_reg}")
-        with rp_c2:
-            st.text_input("Designated Plant Technical Head / Energy Auditor", value=f"Head of Operations & Energy Management ({sel_plant_name[:22]})", key=f"macc_resp_input_{sel_reg}")
-            if sec == "Cement":
-                sec_desc = "Dry-Process Rotary Kiln with Preheater/Precalciner • Priority: Alternative Fuels (TSR) & WHRS"
-            elif sec == "Pulp & Paper":
-                sec_desc = "Chemical Recovery Boiler & Multi-Fuel Cogeneration (CHP) • Priority: Biomass & Specific Steam Reduction"
-            elif sec == "Chlor-Alkali":
-                sec_desc = "Bipolar Membrane Cell Electrolysis • Priority: Cell Specific Power, H₂ Utilization & MVR"
-            elif sec == "Aluminium":
-                sec_desc = "Hall-Héroult Reduction Potline Series • Priority: Potline Specific Power (kWh/t) & Anode Yield"
+            st.markdown(f"#### 📋 Facility Profile ({sec} Sector) {qmark('Read-only BEE plant metadata and baseline emissions used to size available sector MACC abatement projects.')}", unsafe_allow_html=True)
+            rp_c1, rp_c2 = st.columns(2)
+            with rp_c1:
+                st.text_input("Obligated Legal Entity", value=str(comp), disabled=True, key=f"macc_comp_view_{sel_reg}")
+                st.text_input("Facility Name & Reg Number", value=f"{sel_plant_name} ({sel_reg})", disabled=True, key=f"macc_plant_view_{sel_reg}")
+            with rp_c2:
+                st.text_input("Designated Plant Technical Head / Energy Auditor", value=f"Head of Operations & Energy Management ({sel_plant_name[:22]})", key=f"macc_resp_input_{sel_reg}")
+                if sec == "Cement":
+                    sec_desc = "Dry-Process Rotary Kiln with Preheater/Precalciner • Priority: Alternative Fuels (TSR) & WHRS"
+                elif sec == "Pulp & Paper":
+                    sec_desc = "Chemical Recovery Boiler & Multi-Fuel Cogeneration (CHP) • Priority: Biomass & Specific Steam Reduction"
+                elif sec == "Chlor-Alkali":
+                    sec_desc = "Bipolar Membrane Cell Electrolysis • Priority: Cell Specific Power, H₂ Utilization & MVR"
+                elif sec == "Aluminium":
+                    sec_desc = "Hall-Héroult Reduction Potline Series • Priority: Potline Specific Power (kWh/t) & Anode Yield"
+                else:
+                    sec_desc = "Integrated Industrial Facility • Priority: Process Heat Recovery & Electrification"
+                st.text_input("Sector Technical Focus", value=sec_desc, disabled=True, key=f"macc_sec_desc_{sel_reg}")
+
+            base_em = float((plant_sub["Actual_Production"] or 0) * (plant_sub["Baseline_GEI"] or 0))
+            sec_mt = float(sector_emissions.get(sec, 315.0) or 315.0)
+
+            plant_purch = plant_cred = 0.0
+            if corp_my_res is not None and sel_reg in corp_my_res["Reg_Number"].values:
+                rm = corp_my_res[corp_my_res["Reg_Number"] == sel_reg].iloc[0]
+                plant_purch, plant_cred = float(rm["Expected_Purchases_Demand"]), float(rm["Expected_Credits_Surplus"])
             else:
-                sec_desc = "Integrated Industrial Facility • Priority: Process Heat Recovery & Electrification"
-            st.text_input("Sector Technical Focus", value=sec_desc, disabled=True, key=f"macc_sec_desc_{sel_reg}")
+                db = ((plant_sub["Target_GEI"] or 0) - (plant_sub["Mode_GEI"] or plant_sub["Baseline_GEI"] or 0)) * (plant_sub["Actual_Production"] or 0)
+                if db < 0: plant_purch = abs(db)
+                else: plant_cred = db
 
-        base_em = float((plant_sub["Actual_Production"] or 0) * (plant_sub["Baseline_GEI"] or 0))
-        sec_mt = float(sector_emissions.get(sec, 315.0) or 315.0)
+            k1, k2, k3, k4 = st.columns(4)
+            k1.metric("Sector", sec)
+            k2.metric("Baseline Emissions (2024)", f"{base_em:,.0f} tCO₂")
+            k3.metric("National Sector Footprint", f"{sec_mt:.1f} MtCO₂ (CEEW/MoEFCC)")
+            k4.metric("Pre-MACC Position", f"-{plant_purch:,.0f} CCC Deficit" if plant_purch > 0 else f"+{plant_cred:,.0f} CCC Surplus")
 
-        plant_purch = plant_cred = 0.0
-        if corp_my_res is not None and sel_reg in corp_my_res["Reg_Number"].values:
-            rm = corp_my_res[corp_my_res["Reg_Number"] == sel_reg].iloc[0]
-            plant_purch, plant_cred = float(rm["Expected_Purchases_Demand"]), float(rm["Expected_Credits_Surplus"])
-        else:
-            db = ((plant_sub["Target_GEI"] or 0) - (plant_sub["Mode_GEI"] or plant_sub["Baseline_GEI"] or 0)) * (plant_sub["Actual_Production"] or 0)
-            if db < 0: plant_purch = abs(db)
-            else: plant_cred = db
+            st.divider()
+            _locked_ab_disp = float(macc_ov.get(sel_reg, 0.0) or 0.0)
+            _locked_ac_disp = float(macc_cost_ov.get(sel_reg, 0.0) or 0.0)
+            macc_h1, macc_h2 = st.columns([2.2, 1.3])
+            with macc_h1:
+                _sync_badge = f"Synced: {_locked_ab_disp:,.0f} tCO₂ (CapEx/Gain ₹{_locked_ac_disp:+,.0f})" if sel_reg in macc_ov else "Preview Only (0 tCO₂ applied to Cashflow yet)"
+                st.markdown(f"#### Step 1: Select or Zero Out MACC Levers {qmark('Uncheck Adopt Project? OR set both Plant Abatement Potential = 0 and Abatement Cost = 0 if a lever is already implemented & exhausted so it is excluded from fresh Cashflow. All edits auto-sync across Executive Dashboard, Market Risk & PDF.')}", unsafe_allow_html=True)
+                st.caption(f"Status ({sel_plant_name[:28]}): **{_sync_badge}**")
+            with macc_h2:
+                if st.button("⚡ Apply Sub-MCP MACC Across Portfolio", type="secondary", use_container_width=True, key="corp_apply_all_macc_btn"):
+                    _em_all = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
+                    for _, _pr in my_active_plants.iterrows():
+                        _p_reg = str(_pr["Reg_Number"])
+                        _st_k = f"{comp}_{compliance_yr}_{_p_reg}"
+                        if _st_k in macc_tbl_state and macc_tbl_state[_st_k]:
+                            _pm_s = pd.DataFrame(macc_tbl_state[_st_k]).copy()
+                        else:
+                            _p_sec = _pr.get("Sector", "Cement")
+                            _p_bem = float((_pr["Actual_Production"] or 0) * (_pr["Baseline_GEI"] or 0))
+                            _pm = compute_plant_macc_table(_p_sec, _p_bem, macc_data, sector_emissions)
+                            _pm_s = _pm.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy() if not _pm.empty else pd.DataFrame()
+                        if not _pm_s.empty:
+                            _pm_s["Adopt"] = (_pm_s["Cost_INR_tCO2"].fillna(999999) <= _em_all) & (_pm_s["Plant_Abatement_Capacity_tCO2"].fillna(0) > 0)
+                            _ad = _pm_s[_pm_s["Adopt"] == True]
+                            _ab_t = float(_ad["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
+                            _ab_c = float((_ad["Plant_Abatement_Capacity_tCO2"].fillna(0) * _ad["Cost_INR_tCO2"].fillna(0)).sum())
+                            st.session_state["corp_macc_overrides"][_p_reg] = _ab_t
+                            st.session_state["corp_macc_cost_overrides"][_p_reg] = _ab_c
+                            st.session_state["corp_macc_table_state"][_st_k] = _pm_s[["Adopt", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]].to_dict("records")
+                    st.rerun()
 
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Sector", sec)
-        k2.metric("Plant 2024 Baseline Emissions", f"{base_em:,.0f} tCO₂")
-        k3.metric("National Sector Benchmark", f"{sec_mt:.1f} MtCO₂ (CEEW/MoEFCC)")
-        k4.metric("Pre-MACC Position", f"-{plant_purch:,.0f} CCC Deficit" if plant_purch > 0 else f"+{plant_cred:,.0f} CCC Surplus")
+            macc_table = compute_plant_macc_table(sec, base_em, macc_data, sector_emissions)
+            mcp_display = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
+            macc_state_key = f"{comp}_{compliance_yr}_{sel_reg}"
+            macc_ver_key = f"corp_macc_ver_{macc_state_key}"
+            if macc_ver_key not in st.session_state:
+                st.session_state[macc_ver_key] = 0
 
-        st.divider()
-        _locked_ab_disp = float(macc_ov.get(sel_reg, 0.0) or 0.0)
-        _locked_ac_disp = float(macc_cost_ov.get(sel_reg, 0.0) or 0.0)
-        if sel_reg in macc_ov:
-            st.success(
-                f"🔒 **Synced to Live Cashflow & Exposure ({sel_plant_name}):** "
-                f"**{_locked_ab_disp:,.0f} tCO₂** internal abatement locked | "
-                f"MACC CapEx / (OpEx Gain): **₹{_locked_ac_disp:+,.0f}**. "
-                f"Any uncheck or zeroing (`Potential = 0, Cost = 0`) updates Cashflow immediately."
-            )
-        else:
-            st.info(
-                f"👁️ **Preview Mode ({sel_plant_name}):** Currently **0 tCO₂** is applied in Executive Summary / Cashflow. "
-                f"Uncheck/edit any row below or click **📌 Lock MACC** / **⚡ Apply Sub-MCP MACC** to push changes into live Cashflow."
-            )
+            if not macc_table.empty:
+                dcols = ["Adopt", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]
+                if macc_state_key in macc_tbl_state and macc_tbl_state[macc_state_key]:
+                    ms = pd.DataFrame(macc_tbl_state[macc_state_key])
+                else:
+                    ms = macc_table.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy()
+                    ms["Adopt"] = ms["Cost_INR_tCO2"].fillna(999999) <= mcp_display
+                for dc in dcols:
+                    if dc not in ms.columns: ms[dc] = 0.0
 
-        macc_h1, macc_h2 = st.columns([2.2, 1.3])
-        with macc_h1:
-            st.markdown(f"#### Step 1: Choose Internal MACC Abatement Levers {qmark('Any checkbox or capacity edits auto-save and feed live into Executive Summary, Simulation 2, Tab 8, and PDF.')}", unsafe_allow_html=True)
-            st.caption("Already implemented & exhausted a lever? Uncheck **Adopt Project?** OR set both **Plant Abatement Potential = 0** and **Abatement Cost = 0** so it is excluded from fresh Cashflow.")
-        with macc_h2:
-            if st.button("⚡ Apply Sub-MCP MACC Across Portfolio", type="secondary", use_container_width=True, key="corp_apply_all_macc_btn"):
-                _em_all = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
-                for _, _pr in my_active_plants.iterrows():
-                    _p_reg = str(_pr["Reg_Number"])
-                    _st_k = f"{comp}_{compliance_yr}_{_p_reg}"
-                    if _st_k in macc_tbl_state and macc_tbl_state[_st_k]:
-                        _pm_s = pd.DataFrame(macc_tbl_state[_st_k]).copy()
-                    else:
-                        _p_sec = _pr.get("Sector", "Cement")
-                        _p_bem = float((_pr["Actual_Production"] or 0) * (_pr["Baseline_GEI"] or 0))
-                        _pm = compute_plant_macc_table(_p_sec, _p_bem, macc_data, sector_emissions)
-                        _pm_s = _pm.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy() if not _pm.empty else pd.DataFrame()
-                    if not _pm_s.empty:
-                        _pm_s["Adopt"] = (_pm_s["Cost_INR_tCO2"].fillna(999999) <= _em_all) & (_pm_s["Plant_Abatement_Capacity_tCO2"].fillna(0) > 0)
-                        _ad = _pm_s[_pm_s["Adopt"] == True]
-                        _ab_t = float(_ad["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
-                        _ab_c = float((_ad["Plant_Abatement_Capacity_tCO2"].fillna(0) * _ad["Cost_INR_tCO2"].fillna(0)).sum())
-                        st.session_state["corp_macc_overrides"][_p_reg] = _ab_t
-                        st.session_state["corp_macc_cost_overrides"][_p_reg] = _ab_c
-                        st.session_state["corp_macc_table_state"][_st_k] = _pm_s[["Adopt", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]].to_dict("records")
-                st.rerun()
+                macc_ed_key = f"corp_macc_ed_{macc_state_key}_{st.session_state[macc_ver_key]}"
+                edited_macc = st.data_editor(
+                    ms[dcols],
+                    column_config={
+                        "Adopt": st.column_config.CheckboxColumn("Adopt Project?", default=False),
+                        "Lever": st.column_config.TextColumn("Abatement Technology / Action", disabled=True),
+                        "Category": st.column_config.TextColumn("Category", disabled=True),
+                        "Plant_Abatement_Capacity_tCO2": st.column_config.NumberColumn("Plant Abatement Potential (tCO₂)", min_value=0.0, format="%,.0f", step=1),
+                        "Cost_INR_tCO2": st.column_config.NumberColumn("Abatement Cost (₹/tCO₂)", format="₹%,.0f", step=10),
+                    },
+                    use_container_width=True, hide_index=True, key=macc_ed_key
+                )
 
-        macc_table = compute_plant_macc_table(sec, base_em, macc_data, sector_emissions)
-        mcp_display = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
-        macc_state_key = f"{comp}_{compliance_yr}_{sel_reg}"
-        macc_ver_key = f"corp_macc_ver_{macc_state_key}"
-        if macc_ver_key not in st.session_state:
-            st.session_state[macc_ver_key] = 0
+                m_ed_state = st.session_state.get(macc_ed_key)
+                if isinstance(m_ed_state, dict) and m_ed_state.get("edited_rows"):
+                    _ad_now = edited_macc[edited_macc["Adopt"] == True]
+                    _ab_now = float(_ad_now["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
+                    _ac_now = float((_ad_now["Plant_Abatement_Capacity_tCO2"].fillna(0) * _ad_now["Cost_INR_tCO2"].fillna(0)).sum())
+                    st.session_state["corp_macc_table_state"][macc_state_key] = edited_macc[dcols].to_dict("records")
+                    st.session_state["corp_macc_overrides"][sel_reg] = _ab_now
+                    st.session_state["corp_macc_cost_overrides"][sel_reg] = _ac_now
+                    st.session_state[macc_ver_key] += 1
+                    st.rerun()
 
-        if not macc_table.empty:
-            dcols = ["Adopt", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]
-            if macc_state_key in macc_tbl_state and macc_tbl_state[macc_state_key]:
-                ms = pd.DataFrame(macc_tbl_state[macc_state_key])
-            else:
-                ms = macc_table.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy()
-                ms["Adopt"] = ms["Cost_INR_tCO2"].fillna(999999) <= mcp_display
-            for dc in dcols:
-                if dc not in ms.columns: ms[dc] = 0.0
+                cdf = edited_macc.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy()
+                widths = cdf["Plant_Abatement_Capacity_tCO2"].fillna(0).clip(lower=0).to_numpy(dtype=float)
+                costs = cdf["Cost_INR_tCO2"].fillna(0).to_numpy(dtype=float)
+                cum_r = np.cumsum(widths); cum_l = np.concatenate([[0.0], cum_r[:-1]])
+                centers = (cum_l + cum_r) / 2.0
+                colors = ["#059669" if a else ("#0284c7" if c <= mcp_display else "#dc2626") for a, c in zip(cdf["Adopt"], costs)]
 
-            macc_ed_key = f"corp_macc_ed_{macc_state_key}_{st.session_state[macc_ver_key]}"
-            edited_macc = st.data_editor(
-                ms[dcols],
-                column_config={
-                    "Adopt": st.column_config.CheckboxColumn("Adopt Project?", default=False),
-                    "Lever": st.column_config.TextColumn("Abatement Technology / Action", disabled=True),
-                    "Category": st.column_config.TextColumn("Category", disabled=True),
-                    "Plant_Abatement_Capacity_tCO2": st.column_config.NumberColumn("Plant Abatement Potential (tCO₂)", min_value=0.0, format="%,.0f", step=1),
-                    "Cost_INR_tCO2": st.column_config.NumberColumn("Abatement Cost (₹/tCO₂)", format="₹%,.0f", step=10),
-                },
-                use_container_width=True, hide_index=True, key=macc_ed_key
-            )
+                fig_macc = go.Figure()
+                fig_macc.add_trace(go.Bar(
+                    x=centers, y=costs, width=widths, marker_color=colors,
+                    customdata=np.stack([cdf["Lever"], cdf["Category"], widths, cum_r, np.where(cdf["Adopt"], "Adopted", "Not Adopted")], axis=-1),
+                    hovertemplate="<b>%{customdata[0]}</b> (%{customdata[1]})<br>Cost: ₹%{y:,.0f}/tCO₂<br>Capacity: %{customdata[2]:,.0f} tCO₂<br>Status: %{customdata[4]}<extra></extra>",
+                    name="MACC Levers"
+                ))
+                fig_macc.add_hline(y=mcp_display, line=dict(color="#f59e0b", width=2, dash="dash"), annotation_text=f"Expected Credit Price: ₹{mcp_display:,.0f}/CCC")
+                fig_macc.update_layout(title=f"Marginal Abatement Cost Curve — {sel_plant_name}", xaxis_title="Cumulative Abatement Potential (tCO₂)", yaxis_title="Cost (₹/tCO₂)", template=get_plotly_template(), height=380, bargap=0)
+                st.plotly_chart(fig_macc, use_container_width=True)
 
-            # Auto-persist any live edits in the MACC grid so Executive Summary, Simulation 2, Tab 8, and PDF stay 100% synced!
-            m_ed_state = st.session_state.get(macc_ed_key)
-            if isinstance(m_ed_state, dict) and m_ed_state.get("edited_rows"):
-                _ad_now = edited_macc[edited_macc["Adopt"] == True]
-                _ab_now = float(_ad_now["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
-                _ac_now = float((_ad_now["Plant_Abatement_Capacity_tCO2"].fillna(0) * _ad_now["Cost_INR_tCO2"].fillna(0)).sum())
-                st.session_state["corp_macc_table_state"][macc_state_key] = edited_macc[dcols].to_dict("records")
-                st.session_state["corp_macc_overrides"][sel_reg] = _ab_now
-                st.session_state["corp_macc_cost_overrides"][sel_reg] = _ac_now
-                st.session_state[macc_ver_key] += 1
-                st.rerun()
+                adopted = edited_macc[edited_macc["Adopt"] == True]
+                sel_abated = float(adopted["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
+                abate_cost = float((adopted["Plant_Abatement_Capacity_tCO2"].fillna(0) * adopted["Cost_INR_tCO2"].fillna(0)).sum())
+                net_def = max(0.0, plant_purch - sel_abated) if plant_purch > 0 else 0.0
+                net_sur = max(0.0, sel_abated - plant_purch) if plant_purch > 0 else (plant_cred + sel_abated)
+                marg_px = get_marginal_abatement_cap(edited_macc, max(net_def, 1.0), float(corp_price_floor), float(corp_price_cap))
 
-            cdf = edited_macc.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy()
-            widths = cdf["Plant_Abatement_Capacity_tCO2"].fillna(0).clip(lower=0).to_numpy(dtype=float)
-            costs = cdf["Cost_INR_tCO2"].fillna(0).to_numpy(dtype=float)
-            cum_r = np.cumsum(widths); cum_l = np.concatenate([[0.0], cum_r[:-1]])
-            centers = (cum_l + cum_r) / 2.0
-            colors = ["#059669" if a else ("#0284c7" if c <= mcp_display else "#dc2626") for a, c in zip(cdf["Adopt"], costs)]
+                st.markdown(f"#### 🏆 Abate vs. Buy Decision Summary {qmark('Compares buying 100% shortfall on power exchanges (Option A) against executing selected MACC projects plus residual credit trade (Option B).')}", unsafe_allow_html=True)
+                opt_a_cost = plant_purch * mcp_display
+                opt_b_mkt = net_def * mcp_display
+                opt_b_tot = abate_cost + opt_b_mkt - (max(0.0, net_sur - plant_cred) * mcp_display)
+                verdict_sav = opt_a_cost - opt_b_tot
+                sav_pct = (verdict_sav / opt_a_cost * 100.0) if opt_a_cost > 0 else 0.0
+                opt_b_val_str = f"Net Gain ₹{abs(opt_b_tot)/1e7:,.2f} Cr" if opt_b_tot < 0 else f"₹{opt_b_tot/1e7:,.2f} Cr"
+                opt_b_sub_note = "OpEx Savings Gain" if abate_cost < 0 else "Hybrid Net Outlay"
 
-            fig_macc = go.Figure()
-            fig_macc.add_trace(go.Bar(
-                x=centers, y=costs, width=widths, marker_color=colors,
-                customdata=np.stack([cdf["Lever"], cdf["Category"], widths, cum_r, np.where(cdf["Adopt"], "Adopted", "Not Adopted")], axis=-1),
-                hovertemplate="<b>%{customdata[0]}</b> (%{customdata[1]})<br>Cost: ₹%{y:,.0f}/tCO₂<br>Capacity: %{customdata[2]:,.0f} tCO₂<br>Status: %{customdata[4]}<extra></extra>",
-                name="MACC Levers"
-            ))
-            fig_macc.add_hline(y=mcp_display, line=dict(color="#f59e0b", width=2, dash="dash"), annotation_text=f"Expected Credit Price: ₹{mcp_display:,.0f}/CCC")
-            fig_macc.update_layout(title=f"Marginal Abatement Cost Curve — {sel_plant_name}", xaxis_title="Cumulative Abatement Potential (tCO₂)", yaxis_title="Cost (₹/tCO₂)", template=get_plotly_template(), height=380, bargap=0)
-            st.plotly_chart(fig_macc, use_container_width=True)
-
-            adopted = edited_macc[edited_macc["Adopt"] == True]
-            sel_abated = float(adopted["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
-            abate_cost = float((adopted["Plant_Abatement_Capacity_tCO2"].fillna(0) * adopted["Cost_INR_tCO2"].fillna(0)).sum())
-            net_def = max(0.0, plant_purch - sel_abated) if plant_purch > 0 else 0.0
-            net_sur = max(0.0, sel_abated - plant_purch) if plant_purch > 0 else (plant_cred + sel_abated)
-            marg_px = get_marginal_abatement_cap(edited_macc, max(net_def, 1.0), float(corp_price_floor), float(corp_price_cap))
-
-            st.markdown("#### 🏆 Abate vs. Buy Executive Financial Verdict")
-            opt_a_cost = plant_purch * mcp_display
-            opt_b_mkt = net_def * mcp_display
-            opt_b_tot = abate_cost + opt_b_mkt - (max(0.0, net_sur - plant_cred) * mcp_display)
-            verdict_sav = opt_a_cost - opt_b_tot
-            sav_pct = (verdict_sav / opt_a_cost * 100.0) if opt_a_cost > 0 else 0.0
-            opt_b_val_str = f"Net Gain ₹{abs(opt_b_tot)/1e7:,.2f} Cr" if opt_b_tot < 0 else f"₹{opt_b_tot/1e7:,.2f} Cr"
-            opt_b_sub_note = "OpEx Savings Gain" if abate_cost < 0 else "Hybrid Net Outlay"
-
-            vc1, vc2, vc3 = st.columns(3)
-            with vc1:
-                st.markdown(f"""<div style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:10px; padding:14px 16px;">
+                vc1, vc2, vc3 = st.columns(3)
+                with vc1:
+                    st.markdown(f"""<div style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:10px; padding:14px 16px;">
 <div style="font-size:11px; font-weight:800; color:#b45309; text-transform:uppercase;">Option A • Buy 100% Market Credits</div>
 <div style="font-size:24px; font-weight:900; color:#0f172a; margin:4px 0;">₹{opt_a_cost/1e7:,.2f} Cr</div>
 <div style="font-size:12.5px; color:#475569;">Buy {plant_purch:,.0f} CCC @ ₹{mcp_display:,.0f}/CCC<br>0 tCO₂ abated internally</div>
 </div>""", unsafe_allow_html=True)
-            with vc2:
-                st.markdown(f"""<div style="background:#f0fdf4; border:1.5px solid #34d399; border-radius:10px; padding:14px 16px;">
+                with vc2:
+                    st.markdown(f"""<div style="background:#f0fdf4; border:1.5px solid #34d399; border-radius:10px; padding:14px 16px;">
 <div style="font-size:11px; font-weight:800; color:#047857; text-transform:uppercase;">Option B • Hybrid ({opt_b_sub_note})</div>
 <div style="font-size:24px; font-weight:900; color:#0f172a; margin:4px 0;">{opt_b_val_str}</div>
 <div style="font-size:12.5px; color:#475569;">Abate {sel_abated:,.0f} t (₹{abate_cost/1e7:,.2f} Cr) + {'Buy ' + f'{net_def:,.0f}' if net_def > 0 else 'Sell ' + f'{net_sur:,.0f}'} CCC</div>
 </div>""", unsafe_allow_html=True)
-            with vc3:
-                verdict_lbl = "ABATE INTERNALLY FIRST" if (plant_purch > 0 and sel_abated > 0 and verdict_sav > 0) else ("PROCURE ON EXCHANGE" if plant_purch > 0 else "MONETIZE SURPLUS")
-                st.markdown(f"""<div style="background:#064e3b; border:1.5px solid #10b981; border-radius:10px; padding:14px 16px;">
+                with vc3:
+                    verdict_lbl = "ABATE INTERNALLY FIRST" if (plant_purch > 0 and sel_abated > 0 and verdict_sav > 0) else ("PROCURE ON EXCHANGE" if plant_purch > 0 else "MONETIZE SURPLUS")
+                    st.markdown(f"""<div style="background:#064e3b; border:1.5px solid #10b981; border-radius:10px; padding:14px 16px;">
 <div style="font-size:11px; font-weight:800; color:#a7f3d0; text-transform:uppercase;">Recommended Verdict: {verdict_lbl}</div>
 <div style="font-size:24px; font-weight:900; color:#ffffff; margin:4px 0;">{'Save ₹' + f'{verdict_sav/1e7:,.2f} Cr' if verdict_sav > 0 else '+₹' + f'{(net_sur*mcp_display)/1e7:,.2f} Cr'}</div>
 <div style="font-size:12.5px; color:#d1fae5;">{f'{sav_pct:.1f}% lower total compliance cost' if verdict_sav > 0 and opt_a_cost > 0 else 'Net revenue / optimal market stance'}</div>
 </div>""", unsafe_allow_html=True)
 
-            if plant_purch > 0:
-                fig_avb = go.Figure(data=[
-                    go.Bar(name="Internal Abatement Cost/(Gain)", x=["Option A: 100% Buy Credits", "Option B: Hybrid (Abate + Buy)"], y=[0.0, abate_cost/1e7], marker_color="#047857"),
-                    go.Bar(name="Market Credit Purchase", x=["Option A: 100% Buy Credits", "Option B: Hybrid (Abate + Buy)"], y=[opt_a_cost/1e7, opt_b_mkt/1e7], marker_color="#0284c7"),
-                ])
-                fig_avb.update_layout(barmode="stack", title="Cost Comparison: Buying 100% Credits vs. Abate + Buy Hybrid (₹ Crores)", yaxis_title="Net Cost / (Savings Gain) ₹ Crores", template=get_plotly_template(), height=290, margin=dict(t=40, b=20))
-                st.plotly_chart(fig_avb, use_container_width=True)
-        else:
-            sel_abated, abate_cost, net_def, net_sur, marg_px = 0.0, 0.0, plant_purch, plant_cred, float(mcp_display)
+                if plant_purch > 0:
+                    fig_avb = go.Figure(data=[
+                        go.Bar(name="Internal Abatement Cost/(Gain)", x=["Option A: 100% Buy Credits", "Option B: Hybrid (Abate + Buy)"], y=[0.0, abate_cost/1e7], marker_color="#047857"),
+                        go.Bar(name="Market Credit Purchase", x=["Option A: 100% Buy Credits", "Option B: Hybrid (Abate + Buy)"], y=[opt_a_cost/1e7, opt_b_mkt/1e7], marker_color="#0284c7"),
+                    ])
+                    fig_avb.update_layout(barmode="stack", title="Cost Comparison: Buying 100% Credits vs. Abate + Buy Hybrid (₹ Crores)", yaxis_title="Net Cost / (Savings Gain) ₹ Crores", template=get_plotly_template(), height=290, margin=dict(t=40, b=20))
+                    st.plotly_chart(fig_avb, use_container_width=True)
+            else:
+                sel_abated, abate_cost, net_def, net_sur, marg_px = 0.0, 0.0, plant_purch, plant_cred, float(mcp_display)
 
-        st.divider()
-        st.markdown(f"#### Step 2: Confirm Plant MACC & Sealed Order Price {qmark('Locks both your selected MACC abatement and custom auction bid into Simulation 2 & Executive Summary.')}", unsafe_allow_html=True)
-        auc_side = st.radio("Order Direction", ["Buy Credits (Deficit)", "Sell Credits (Surplus)"], index=0 if net_def > 0 else 1, horizontal=True, key=f"corp_auc_side_{sel_reg}")
-        def_px = float(min(max(round(marg_px / 25) * 25, corp_price_floor), corp_price_cap))
-        sealed_px = st.number_input("Sealed Order Price (₹/CCC)", min_value=float(corp_price_floor), max_value=float(corp_price_cap), value=def_px, step=25.0, key=f"corp_sealed_single_px_{sel_reg}")
+            st.divider()
+            st.markdown(f"#### Step 2: Confirm Plant MACC & Sealed Order Price {qmark('Locks selected MACC abatement and sealed auction bid limit into Simulation 2 & Executive Dashboard.')}", unsafe_allow_html=True)
+            auc_side = st.radio("Order Direction", ["Buy Credits (Deficit)", "Sell Credits (Surplus)"], index=0 if net_def > 0 else 1, horizontal=True, key=f"corp_auc_side_{sel_reg}")
+            def_px = float(min(max(round(marg_px / 25) * 25, corp_price_floor), corp_price_cap))
+            sealed_px = st.number_input("Sealed Order Price (₹/CCC)", min_value=float(corp_price_floor), max_value=float(corp_price_cap), value=def_px, step=25.0, key=f"corp_sealed_single_px_{sel_reg}")
 
-        b1, b2 = st.columns(2)
-        with b1:
-            if st.button("📌 Lock MACC Abatement & Sealed Order", type="primary", use_container_width=True, key=f"corp_lock_auc_{sel_reg}"):
-                st.session_state["corp_macc_overrides"][sel_reg] = sel_abated
-                st.session_state["corp_macc_cost_overrides"][sel_reg] = abate_cost
-                if not macc_table.empty:
-                    st.session_state["corp_macc_table_state"][macc_state_key] = edited_macc[dcols].to_dict("records")
-                st.session_state["corp_auction_overrides"][sel_reg] = {"side": "buy" if "Buy" in auc_side else "sell", "price": float(sealed_px), "abated_tco2": sel_abated}
-                st.rerun()
-        with b2:
-            if st.button("🧹 Clear All MACC & Order Overrides", use_container_width=True, key=f"corp_clear_auc_{sel_reg}"):
-                st.session_state["corp_macc_overrides"] = {}
-                st.session_state["corp_macc_cost_overrides"] = {}
-                st.session_state["corp_macc_table_state"] = {}
-                st.session_state["corp_auction_overrides"] = {}
-                st.rerun()
+            b1, b2 = st.columns(2)
+            with b1:
+                if st.button("📌 Lock MACC Abatement & Sealed Order", type="primary", use_container_width=True, key=f"corp_lock_auc_{sel_reg}"):
+                    st.session_state["corp_macc_overrides"][sel_reg] = sel_abated
+                    st.session_state["corp_macc_cost_overrides"][sel_reg] = abate_cost
+                    if not macc_table.empty:
+                        st.session_state["corp_macc_table_state"][macc_state_key] = edited_macc[dcols].to_dict("records")
+                    st.session_state["corp_auction_overrides"][sel_reg] = {"side": "buy" if "Buy" in auc_side else "sell", "price": float(sealed_px), "abated_tco2": sel_abated}
+                    st.rerun()
+            with b2:
+                if st.button("🧹 Clear All MACC & Order Overrides", use_container_width=True, key=f"corp_clear_auc_{sel_reg}"):
+                    st.session_state["corp_macc_overrides"] = {}
+                    st.session_state["corp_macc_cost_overrides"] = {}
+                    st.session_state["corp_macc_table_state"] = {}
+                    st.session_state["corp_auction_overrides"] = {}
+                    st.rerun()
 
-    # =========================================================================
-    # TAB 3: 2030 Decarbonisation Roadmap (Now placed right beside MACC!)
-    # =========================================================================
-    elif active_tab == NAV_TABS[3]:
-        render_tab_guide(
-            f"Decarbonisation Investment Roadmap (2024–2030) — {comp}",
-            "Multi-Year Trajectory • Interactive Intensity & Growth Controls • Sync to 2027–2029 Monte Carlo",
-            """### 🌱 Operational Guide: Decarbonisation Roadmap
-- **Interactive Trajectory Controls**: Adjust annual GEI tightening rates, production growth %, and MACC overlay dynamically to stress-test 2027–2030 pathways.
-- **Side-by-Side Comparison**: View 2026 Statutory Target GEI directly next to Current Projected/Actual GEI and Variance %.
-- **Sync to Future Monte Carlo**: Click the button below to push tightened 2027–2029 targets AND your locked MACC abatement straight into future-year Monte Carlo simulations."""
-        )
+        elif abate_subtab == "🌱 2024–2030 Decarb Roadmap":
+            st.markdown(f"#### 🎛️ 2027–2030 Trajectory & Growth Controls {qmark('Session-only controls: adjusting GEI tightening rate, output growth %, and MACC overlay updates 2027–2030 projections live and feeds into Sync to 2027–2029 Monte Carlo without modifying master Excel files.')}", unsafe_allow_html=True)
+            rm_c1, rm_c2, rm_c3, rm_c4 = st.columns([1.5, 1.3, 1.3, 1.1])
+            with rm_c1:
+                rm_rate_mode = st.radio(
+                    "GEI Tightening Rate Mode",
+                    ["Auto (1–5% Facility CAGR)", "Custom Annual Reduction %"],
+                    index=0 if not str(st.session_state.get("rm_rate_mode", "Auto (1–5% Facility CAGR)")).startswith("Custom") else 1,
+                    key="rm_rate_mode",
+                )
+            with rm_c2:
+                rm_custom_rate_pct = st.slider(
+                    "Custom GEI Tightening (%/yr)",
+                    min_value=0.5, max_value=8.0,
+                    value=float(st.session_state.get("rm_custom_rate_pct", 2.5)),
+                    step=0.25, key="rm_custom_rate_pct",
+                    disabled=not str(rm_rate_mode).startswith("Custom"),
+                )
+            with rm_c3:
+                rm_prod_growth_pct = st.slider(
+                    "Annual Production Growth (%/yr)",
+                    min_value=-5.0, max_value=12.0,
+                    value=float(st.session_state.get("rm_prod_growth_pct", 4.0)),
+                    step=0.5, key="rm_prod_growth_pct",
+                )
+            with rm_c4:
+                rm_include_macc = st.toggle(
+                    "Overlay Locked MACC",
+                    value=bool(st.session_state.get("rm_include_macc", True)),
+                    key="rm_include_macc",
+                    help="Subtract locked MACC abatement from projected future GEI.",
+                )
 
-        st.markdown("#### 🎛️ Interactive 2027–2030 Trajectory & Growth Controls")
-        st.caption("Adjusting these controls updates the 2027–2030 intensity table & trajectory chart live, and feeds directly into Sync to 2027–2029 Monte Carlo.")
-        rm_c1, rm_c2, rm_c3, rm_c4 = st.columns([1.5, 1.3, 1.3, 1.1])
-        with rm_c1:
-            rm_rate_mode = st.radio(
-                "GEI Tightening Rate Mode",
-                ["Auto (1–5% Facility CAGR)", "Custom Annual Reduction %"],
-                index=0 if not str(st.session_state.get("rm_rate_mode", "Auto (1–5% Facility CAGR)")).startswith("Custom") else 1,
-                key="rm_rate_mode",
-            )
-        with rm_c2:
-            rm_custom_rate_pct = st.slider(
-                "Custom GEI Tightening (%/yr)",
-                min_value=0.5, max_value=8.0,
-                value=float(st.session_state.get("rm_custom_rate_pct", 2.5)),
-                step=0.25, key="rm_custom_rate_pct",
-                disabled=not str(rm_rate_mode).startswith("Custom"),
-            )
-        with rm_c3:
-            rm_prod_growth_pct = st.slider(
-                "Annual Production Growth (%/yr)",
-                min_value=-5.0, max_value=12.0,
-                value=float(st.session_state.get("rm_prod_growth_pct", 4.0)),
-                step=0.5, key="rm_prod_growth_pct",
-            )
-        with rm_c4:
-            rm_include_macc = st.toggle(
-                "Overlay Locked MACC",
-                value=bool(st.session_state.get("rm_include_macc", True)),
-                key="rm_include_macc",
-                help="Subtract locked Tab 2 MACC abatement from projected future GEI.",
-            )
+            d1, d2, d3 = st.columns(3)
+            d1.metric("Total 2030 Annual CO2 Abatement Target", f"{decarb_table['Cumulative_CO2_Abatement_t'].sum():,.0f} tCO₂")
+            d2.metric("Average Portfolio 2030 Reduction", f"{decarb_table['Reduction_to_2030_Pct'].mean():.2f}%")
+            d3.metric("Installations in Roadmap", f"{len(decarb_table)}")
 
-        d1, d2, d3 = st.columns(3)
-        d1.metric("Total 2030 Annual CO2 Abatement Target", f"{decarb_table['Cumulative_CO2_Abatement_t'].sum():,.0f} tCO₂")
-        d2.metric("Average Portfolio 2030 Reduction", f"{decarb_table['Reduction_to_2030_Pct'].mean():.2f}%")
-        d3.metric("Installations in Roadmap", f"{len(decarb_table)}")
-
-        st.info("🔒 **Session-Only Simulation:** Syncing 2027–2029 projections updates only temporary in-memory session state (`st.session_state`). Your base code and master Excel spreadsheets are read-only and never overwritten.")
-        sy1, sy2 = st.columns([2.2, 1.2])
-        with sy1:
-            if st.button("✨ Sync Roadmap & MACC Abatement into 2027–2029 Monte Carlo Projections", type="primary", use_container_width=True, key="btn_sync_roadmap_mc"):
-                _sync_custom_r = str(rm_rate_mode).startswith("Custom")
-                _sync_r_val = float(rm_custom_rate_pct) / 100.0
-                _sync_pg_val = float(rm_prod_growth_pct) / 100.0
-                _sync_incl_m = bool(rm_include_macc)
-                for yr_fut in [2027, 2028, 2029]:
-                    dt_y = yr_fut - 2026
-                    fut_key = f"corp_overrides_{yr_fut}"
-                    fut_ov = st.session_state.get(fut_key, {})
-                    for _, r_m in my_base_plants.iterrows():
-                        r_id_m = str(r_m["Reg_Number"])
-                        b_val = float(r_m["Baseline_GEI"] or 0.0)
-                        t_val = float(r_m["Target_GEI"] or 0.0)
-                        prod_val = float(r_m["Actual_Production"] or r_m["Base_Production"] or 0.0)
-                        ann_r = _sync_r_val if _sync_custom_r else min(max(1.0 - (t_val / b_val)**0.5 if b_val > 0 and t_val > 0 and b_val > t_val else 0.02, 0.01), 0.05)
-                        tgt_y = round(t_val * ((1.0 - ann_r) ** dt_y), 4)
-                        prod_y = round(prod_val * ((1.0 + _sync_pg_val) ** dt_y), 0)
-                        ab_t = float(macc_ov.get(r_id_m, 0.0) or 0.0) if _sync_incl_m else 0.0
-                        gei_imp = (ab_t / prod_y) if prod_y > 0 else 0.0
-                        exp_gei = max(0.01, round(tgt_y - gei_imp, 4))
-                        fut_ov[r_id_m] = {
-                            "Baseline_GEI": b_val, "Target_GEI": tgt_y, "Base_Production": float(r_m["Base_Production"] or 0.0),
-                            "Actual_Production": prod_y, "Mode_GEI": exp_gei, "Min_GEI": round(exp_gei * 0.98, 4), "Max_GEI": round(exp_gei * 1.02, 4),
-                        }
-                    st.session_state[fut_key] = fut_ov
-                st.success("✅ Synced 2027–2029 targets & MACC abatement temporarily in this session! Switch Compliance Year in sidebar to test 2027–2029.")
-        with sy2:
-            if st.button("🧹 Clear 2027–2029 Synced Data", type="secondary", use_container_width=True, key="btn_clear_roadmap_mc"):
-                for yr_fut in [2027, 2028, 2029]:
-                    st.session_state[f"corp_overrides_{yr_fut}"] = {}
-                st.info("Cleared temporary 2027–2029 projections back to blank.")
-
-        st.dataframe(
-            decarb_table.style.format({
-                "2024_Base": "{:.4f}", "2025_Mid": "{:.4f}", "2026_Target": "{:.4f}",
-                "Current_Actual_Proj_GEI": "{:.4f}", "Variance_vs_Target_Pct": "{:+.2f}%",
-                "2027_Proj": "{:.4f}", "2028_Proj": "{:.4f}", "2029_Proj": "{:.4f}", "2030_Target": "{:.4f}",
-                "Reduction_to_2030_Pct": "{:.2f}%", "Cumulative_CO2_Abatement_t": "{:,.0f}",
-            }),
-            use_container_width=True, hide_index=True
-        )
-
-        years_full = [2024, 2025, 2026, 2027, 2028, 2029, 2030]
-        fig_dc = go.Figure()
-        for _, r in decarb_table.iterrows():
-            p_reg = str(r["Reg_Number"])
-            vals = [r["2024_Base"], r["2025_Mid"], r["2026_Target"], r["2027_Proj"], r["2028_Proj"], r["2029_Proj"], r["2030_Target"]]
-            fig_dc.add_trace(go.Scatter(x=[str(y) for y in years_full], y=vals, mode="lines+markers", name=p_reg))
-        fig_dc.update_layout(title=f"{comp} — Multi-Year Decarbonisation Roadmap (2024–2030)", xaxis=dict(type="category", title="Year"), yaxis_title="GHG Intensity (tCO₂/t)", template=get_plotly_template(), height=420)
-        st.plotly_chart(fig_dc, use_container_width=True)
-
-        st.markdown("---")
-        st.subheader("🏷️ Corporate Internal Carbon Pricing (ICP) Hurdle-Rate Simulator")
-        icp_c1, icp_c2 = st.columns([2, 2])
-        with icp_c1:
-            corp_icp = st.slider("Select Corporate Shadow Carbon Hurdle Rate (₹/tCO₂)", 500, 3500, 1500, step=100, key="corp_icp_slider")
-        tot_abate_t = float(decarb_table["Cumulative_CO2_Abatement_t"].sum())
-        shadow_val_cr = (tot_abate_t * corp_icp) / 1e7
-        with icp_c2:
-            st.metric(f"Annual Shadow Carbon Value Created ({comp})", f"₹{shadow_val_cr:,.2f} Cr / year", f"At ₹{corp_icp:,.0f}/tCO₂ ICP")
-
-        mcp_base = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
-        comp_def_vols = float(corp_effective_summary["total_gross_demand"]) if corp_effective_summary else 0.0
-        if comp_def_vols > 0:
-            gross_pen_base = (comp_def_vols * mcp_base * 2.0) / 1e7
-            whrs_sav, afr_sav, re_sav = gross_pen_base * 0.35, gross_pen_base * 0.28, gross_pen_base * 0.20
-            res_outlay = max(0.0, gross_pen_base - (whrs_sav + afr_sav + re_sav))
-            w_x = ["Initial Legal Penalty Risk", "WHRS Waste Heat Capex", "AFR / Biomass Fuel Switching", "Renewable Energy PPA", "Residual Market Outlay"]
-            w_text = [f"₹{gross_pen_base:,.2f} Cr", f"-₹{whrs_sav:,.2f} Cr", f"-₹{afr_sav:,.2f} Cr", f"-₹{re_sav:,.2f} Cr", f"₹{res_outlay:,.2f} Cr"]
-            w_y = [gross_pen_base, -whrs_sav, -afr_sav, -re_sav, res_outlay]
-        else:
-            comp_surp_vols = float(corp_effective_summary["total_gross_supply"]) if corp_effective_summary else 0.0
-            base_surp_cr = (comp_surp_vols * mcp_base) / 1e7
-            whrs_up, afr_up, re_up = base_surp_cr * 0.35, base_surp_cr * 0.25, base_surp_cr * 0.20
-            tot_surp_cr = base_surp_cr + whrs_up + afr_up + re_up
-            w_x = ["Baseline Surplus CCC Value", "WHRS Additional Credits", "AFR Expansion Surplus", "RE Substitution Surplus", "Total Monetizable Portfolio"]
-            w_text = [f"₹{base_surp_cr:,.2f} Cr", f"+₹{whrs_up:,.2f} Cr", f"+₹{afr_up:,.2f} Cr", f"+₹{re_up:,.2f} Cr", f"₹{tot_surp_cr:,.2f} Cr"]
-            w_y = [base_surp_cr, whrs_up, afr_up, re_up, tot_surp_cr]
-
-        fig_waterfall = go.Figure(go.Waterfall(
-            name="Compliance Waterfall", orientation="v", measure=["relative", "relative", "relative", "relative", "total"],
-            x=w_x, textposition="outside", text=w_text, y=w_y,
-            connector={"line": {"color": "#94a3b8"}}, decreasing={"marker": {"color": "#059669"}},
-            increasing={"marker": {"color": "#dc2626" if comp_def_vols > 0 else "#059669"}}, totals={"marker": {"color": "#0284c7"}}
-        ))
-        fig_waterfall.update_layout(title="Avoided Penalty & Outlay Waterfall via Internal Decarbonization (₹ Crores)", template=get_plotly_template(), height=400)
-        st.plotly_chart(fig_waterfall, use_container_width=True)
-
-    # =========================================================================
-    # TAB 4: CCC Monte Carlo (Step 3)
-    # =========================================================================
-    elif active_tab == NAV_TABS[4]:
-        render_tab_guide(
-            f"CCC Monte Carlo Compliance Position (Demand & Supply) — {comp}",
-            "10,000 PERT Stochastic Iterations • Compliance Deficits & Surplus Probability Distributions",
-            """### ⚡ Operational Guide: Monte Carlo Risk Simulation
-Simulates 10,000 operational scenarios across all 248 Indian facilities. If you entered audited Verified Emissions in Tab 1, your plant's variance is zero while competitor uncertainty continues to be modeled."""
-        )
-        if corp_my_res is not None and corp_my_summary is not None:
-            st.caption(f"10,000 iterations across {corp_full_summary['n_plants']} facilities (Year {compliance_yr}, Banking {banking_carry_pct}%, Shock {cuf_shock_val}%).")
-            c1, c2, c3, c4 = st.columns(4)
-            c1.metric("Obligated Installations", f"{corp_my_summary['n_plants']}")
-            c2.metric("Credits Needed (Deficit)", f"{corp_my_summary['total_gross_demand']:,.0f} CCC")
-            c3.metric("Credits Earned (Surplus)", f"{corp_my_summary['total_gross_supply']:,.0f} CCC")
-            net_pos = corp_my_summary['total_mean_net']
-            c4.metric("Net Portfolio Balance", f"{net_pos:+,.0f} CCC", delta="Net Seller" if net_pos >= 0 else "Net Buyer")
+            sy1, sy2 = st.columns([2.2, 1.2])
+            with sy1:
+                if st.button("✨ Sync Roadmap & MACC Abatement into 2027–2029 Monte Carlo Projections", type="primary", use_container_width=True, key="btn_sync_roadmap_mc"):
+                    _sync_custom_r = str(rm_rate_mode).startswith("Custom")
+                    _sync_r_val = float(rm_custom_rate_pct) / 100.0
+                    _sync_pg_val = float(rm_prod_growth_pct) / 100.0
+                    _sync_incl_m = bool(rm_include_macc)
+                    for yr_fut in [2027, 2028, 2029]:
+                        dt_y = yr_fut - 2026
+                        fut_key = f"corp_overrides_{yr_fut}"
+                        fut_ov = st.session_state.get(fut_key, {})
+                        for _, r_m in my_base_plants.iterrows():
+                            r_id_m = str(r_m["Reg_Number"])
+                            b_val = float(r_m["Baseline_GEI"] or 0.0)
+                            t_val = float(r_m["Target_GEI"] or 0.0)
+                            prod_val = float(r_m["Actual_Production"] or r_m["Base_Production"] or 0.0)
+                            ann_r = _sync_r_val if _sync_custom_r else min(max(1.0 - (t_val / b_val)**0.5 if b_val > 0 and t_val > 0 and b_val > t_val else 0.02, 0.01), 0.05)
+                            tgt_y = round(t_val * ((1.0 - ann_r) ** dt_y), 4)
+                            prod_y = round(prod_val * ((1.0 + _sync_pg_val) ** dt_y), 0)
+                            ab_t = float(macc_ov.get(r_id_m, 0.0) or 0.0) if _sync_incl_m else 0.0
+                            gei_imp = (ab_t / prod_y) if prod_y > 0 else 0.0
+                            exp_gei = max(0.01, round(tgt_y - gei_imp, 4))
+                            fut_ov[r_id_m] = {
+                                "Baseline_GEI": b_val, "Target_GEI": tgt_y, "Base_Production": float(r_m["Base_Production"] or 0.0),
+                                "Actual_Production": prod_y, "Mode_GEI": exp_gei, "Min_GEI": round(exp_gei * 0.98, 4), "Max_GEI": round(exp_gei * 1.02, 4),
+                            }
+                        st.session_state[fut_key] = fut_ov
+                    st.success("✅ Synced 2027–2029 targets & MACC abatement temporarily in this session! Switch Compliance Year in sidebar to test 2027–2029.")
+            with sy2:
+                if st.button("🧹 Clear 2027–2029 Synced Data", type="secondary", use_container_width=True, key="btn_clear_roadmap_mc"):
+                    for yr_fut in [2027, 2028, 2029]:
+                        st.session_state[f"corp_overrides_{yr_fut}"] = {}
+                    st.info("Cleared temporary 2027–2029 projections back to blank.")
 
             st.dataframe(
-                corp_my_res[["Plant", "Reg_Number", "Target_GEI", "Mode_GEI", "Mean_Net_Position_CCC",
-                             "P10_Net_Position", "Median_Net_Position", "P90_Net_Position",
-                             "Chance_of_Shortfall", "Expected_Purchases_Demand",
-                             "Expected_Credits_Surplus"]].style.format({
-                    "Target_GEI": "{:.4f}", "Mode_GEI": "{:.4f}",
-                    "Mean_Net_Position_CCC": "{:+,.0f}",
-                    "P10_Net_Position": "{:+,.0f}", "Median_Net_Position": "{:+,.0f}", "P90_Net_Position": "{:+,.0f}",
-                    "Chance_of_Shortfall": "{:.1%}", "Expected_Purchases_Demand": "{:,.0f}", "Expected_Credits_Surplus": "{:,.0f}",
+                decarb_table.style.format({
+                    "2024_Base": "{:.4f}", "2025_Mid": "{:.4f}", "2026_Target": "{:.4f}",
+                    "Current_Actual_Proj_GEI": "{:.4f}", "Variance_vs_Target_Pct": "{:+.2f}%",
+                    "2027_Proj": "{:.4f}", "2028_Proj": "{:.4f}", "2029_Proj": "{:.4f}", "2030_Target": "{:.4f}",
+                    "Reduction_to_2030_Pct": "{:.2f}%", "Cumulative_CO2_Abatement_t": "{:,.0f}",
                 }),
                 use_container_width=True, hide_index=True
             )
 
-            fig_bar = go.Figure()
-            colors = ["#059669" if v >= 0 else "#dc2626" for v in corp_my_res["Mean_Net_Position_CCC"]]
-            fig_bar.add_trace(go.Bar(x=corp_my_res["Reg_Number"], y=corp_my_res["Mean_Net_Position_CCC"], marker_color=colors, hovertemplate="Plant: %{x}<br>Net CCC: %{y:+,.0f}<extra></extra>"))
-            fig_bar.update_layout(title=f"{comp} — Net CCC Surplus/Deficit Position by Facility", xaxis_title="Registration Number", yaxis_title="Net Position (CCC)", template=get_plotly_template(), height=380)
-            st.plotly_chart(fig_bar, use_container_width=True)
+            years_full = [2024, 2025, 2026, 2027, 2028, 2029, 2030]
+            fig_dc = go.Figure()
+            for _, r in decarb_table.iterrows():
+                p_reg = str(r["Reg_Number"])
+                vals = [r["2024_Base"], r["2025_Mid"], r["2026_Target"], r["2027_Proj"], r["2028_Proj"], r["2029_Proj"], r["2030_Target"]]
+                fig_dc.add_trace(go.Scatter(x=[str(y) for y in years_full], y=vals, mode="lines+markers", name=p_reg))
+            fig_dc.update_layout(title=f"{comp} — Multi-Year Decarbonisation Roadmap (2024–2030)", xaxis=dict(type="category", title="Year"), yaxis_title="GHG Intensity (tCO₂/t)", template=get_plotly_template(), height=420)
+            st.plotly_chart(fig_dc, use_container_width=True)
+
+            st.markdown("---")
+            st.subheader("🏷️ Corporate Internal Carbon Pricing (ICP) Hurdle-Rate Simulator")
+            icp_c1, icp_c2 = st.columns([2, 2])
+            with icp_c1:
+                corp_icp = st.slider("Select Corporate Shadow Carbon Hurdle Rate (₹/tCO₂)", 500, 3500, 1500, step=100, key="corp_icp_slider")
+            tot_abate_t = float(decarb_table["Cumulative_CO2_Abatement_t"].sum())
+            shadow_val_cr = (tot_abate_t * corp_icp) / 1e7
+            with icp_c2:
+                st.metric(f"Annual Shadow Carbon Value Created ({comp})", f"₹{shadow_val_cr:,.2f} Cr / year", f"At ₹{corp_icp:,.0f}/tCO₂ ICP")
+
+            mcp_base = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
+            comp_def_vols = float(corp_effective_summary["total_gross_demand"]) if corp_effective_summary else 0.0
+            if comp_def_vols > 0:
+                gross_pen_base = (comp_def_vols * mcp_base * 2.0) / 1e7
+                whrs_sav, afr_sav, re_sav = gross_pen_base * 0.35, gross_pen_base * 0.28, gross_pen_base * 0.20
+                res_outlay = max(0.0, gross_pen_base - (whrs_sav + afr_sav + re_sav))
+                w_x = ["Initial Legal Penalty Risk", "WHRS Waste Heat Capex", "AFR / Biomass Fuel Switching", "Renewable Energy PPA", "Residual Market Outlay"]
+                w_text = [f"₹{gross_pen_base:,.2f} Cr", f"-₹{whrs_sav:,.2f} Cr", f"-₹{afr_sav:,.2f} Cr", f"-₹{re_sav:,.2f} Cr", f"₹{res_outlay:,.2f} Cr"]
+                w_y = [gross_pen_base, -whrs_sav, -afr_sav, -re_sav, res_outlay]
+            else:
+                comp_surp_vols = float(corp_effective_summary["total_gross_supply"]) if corp_effective_summary else 0.0
+                base_surp_cr = (comp_surp_vols * mcp_base) / 1e7
+                whrs_up, afr_up, re_up = base_surp_cr * 0.35, base_surp_cr * 0.25, base_surp_cr * 0.20
+                tot_surp_cr = base_surp_cr + whrs_up + afr_up + re_up
+                w_x = ["Baseline Surplus CCC Value", "WHRS Additional Credits", "AFR Expansion Surplus", "RE Substitution Surplus", "Total Monetizable Portfolio"]
+                w_text = [f"₹{base_surp_cr:,.2f} Cr", f"+₹{whrs_up:,.2f} Cr", f"+₹{afr_up:,.2f} Cr", f"+₹{re_up:,.2f} Cr", f"₹{tot_surp_cr:,.2f} Cr"]
+                w_y = [base_surp_cr, whrs_up, afr_up, re_up, tot_surp_cr]
+
+            fig_waterfall = go.Figure(go.Waterfall(
+                name="Compliance Waterfall", orientation="v", measure=["relative", "relative", "relative", "relative", "total"],
+                x=w_x, textposition="outside", text=w_text, y=w_y,
+                connector={"line": {"color": "#94a3b8"}}, decreasing={"marker": {"color": "#059669"}},
+                increasing={"marker": {"color": "#dc2626" if comp_def_vols > 0 else "#059669"}}, totals={"marker": {"color": "#0284c7"}}
+            ))
+            fig_waterfall.update_layout(title="Avoided Penalty & Outlay Waterfall via Internal Decarbonization (₹ Crores)", template=get_plotly_template(), height=400)
+            st.plotly_chart(fig_waterfall, use_container_width=True)
 
     # =========================================================================
-    # TAB 5: Price Discovery & Plain-English Financial Exposure + Real Ceiling Breach
+    # TAB 4: Market Risk, Clearing Analytics & Benchmarks (Zero Duplication!)
     # =========================================================================
-    elif active_tab == NAV_TABS[5]:
+    elif active_tab == NAV_TABS[3]:
         render_tab_guide(
-            "Price Discovery & Plain-English Financial Exposure",
-            "5,000 Sealed Double-Auction Sessions • Simple CFO Cost Breakdown & Ceiling Breach Check",
-            """### 💰 Simple Guide to These Numbers:
-- **Expected Credit Price:** Average market price across 5,000 simulated auction rounds.
-- **Most Common Price:** The single price tick seen most frequently.
-- **Midpoint Price (50/50):** Half of market outcomes clear at or below this price.
-- **Safe Budget Ceiling (90% Confidence):** 9 out of 10 times, the market clears below this cap—use this for conservative CFO budgeting."""
+            f"📈 Market Clearing, Treasury Risk & Sector Benchmarks — {comp}",
+            "5,000-Session Merit-Order Price Discovery • Forbearance Breach Stress Test • Monte Carlo & Sector Peers",
+            """### 📘 Comprehensive Module Guide: Market Risk & Benchmarks
+**1. Concept & Exchange Mechanics:**
+Power exchanges (`PXIL / IEX`) aggregate sell offers (ascending) and buy bids (descending) across **248 regulated Indian industrial plants** and clear every compliance session at a uniform **Market Clearing Price (MCP)** inside the CERC corridor (**Floor Price** to **Forbearance Price**). Buyer bids under **Merit-Order Marginal Abatement Clearing** never exceed each plant's internal abatement cost.
+
+**2. Step-by-Step Workflow:**
+- **Step 1 (Clearing Corridor & P90):** Inspect the **P10–P90 Price Distribution** and provision treasury budgets at the **P90 Safe Ceiling** (90% confidence bound).
+- **Step 2 (Forbearance Breach Stress Test):** Expand the **Forbearance Price Stress Test** slider to quantify exchange clearing and purchase outlay if regulatory caps rise under acute scarcity.
+- **Step 3 (Tranche Timing & Registry Ledger):** Review quarterly DCA procurement (**35% Q1 / 35% Q2 / 30% Q3**) and facility banking splits.
+- **Step 4 (Deep Distributions & Peers):** Expand **10,000-Draw Monte Carlo Distributions** or **National 248-Plant Sector Benchmarks** below for full quantitative audit tables.
+
+**3. Key Equations:**
+- `Breach Outlay Impact = Post-MACC Deficit CCCs × (Stressed MCP − Expected MCP)`
+- `Liquidity Coverage Ratio = Aggregate Market Supply ÷ Aggregate Market Demand`"""
         )
         if corp_price_summary is not None and corp_effective_res is not None:
             emcp = float(corp_price_summary["expected_mcp"])
             p10mcp = float(corp_price_summary.get("p10", emcp))
             p90mcp = float(corp_price_summary["p90"])
-
-            exposure_df = corp_effective_res[[
-                "Plant", "Reg_Number", "MACC_Abated_tCO2", "MACC_Cost_INR",
-                "Expected_Purchases_Demand", "Expected_Credits_Surplus",
-                "P10_Net_Position", "P90_Net_Position"
-            ]].copy()
-            exposure_df.rename(columns={
-                "MACC_Abated_tCO2": "Abated Internally (tCO₂)",
-                "MACC_Cost_INR": "MACC Cost / (OpEx Gain) (₹)",
-                "Expected_Purchases_Demand": "Credits to Buy (CCC)",
-                "Expected_Credits_Surplus": "Surplus Credits to Sell (CCC)",
-            }, inplace=True)
-            exposure_df["CCC Range (P10 to P90)"] = [
-                f"{p10:+,.0f} to {p90:+,.0f}"
-                for p10, p90 in zip(exposure_df["P10_Net_Position"], exposure_df["P90_Net_Position"])
-            ]
-            exposure_df["Cost to Buy @ Expected Price (₹)"] = exposure_df["Credits to Buy (CCC)"] * emcp
-            exposure_df["Cash Earned from Surplus (₹)"] = exposure_df["Surplus Credits to Sell (CCC)"] * emcp
-            exposure_df["Market Net Cashflow (₹)"] = exposure_df["Cash Earned from Surplus (₹)"] - exposure_df["Cost to Buy @ Expected Price (₹)"]
-            exposure_df["Total Cashflow incl. MACC (₹)"] = exposure_df["Market Net Cashflow (₹)"] - exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0.0)
-            _t5_c1 = exposure_df["P10_Net_Position"] * p10mcp - exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0.0)
-            _t5_c2 = exposure_df["P10_Net_Position"] * p90mcp - exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0.0)
-            _t5_c3 = exposure_df["P90_Net_Position"] * p10mcp - exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0.0)
-            _t5_c4 = exposure_df["P90_Net_Position"] * p90mcp - exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0.0)
-            _t5_lo = np.minimum(np.minimum(_t5_c1, _t5_c2), np.minimum(_t5_c3, _t5_c4))
-            _t5_hi = np.maximum(np.maximum(_t5_c1, _t5_c2), np.maximum(_t5_c3, _t5_c4))
-            exposure_df["Cashflow Range (P10 to P90)"] = [f"₹{lo/1e7:+,.2f} to ₹{hi/1e7:+,.2f} Cr" for lo, hi in zip(_t5_lo, _t5_hi)]
-            exposure_df["Safe Budget @ 90% Ceiling (₹)"] = exposure_df["Credits to Buy (CCC)"] * p90mcp
-            exposure_df["Cost @ Price Cap (₹)"] = exposure_df["Credits to Buy (CCC)"] * float(corp_price_cap)
-
-            tot_purch_dem = float(exposure_df["Credits to Buy (CCC)"].sum())
-            tot_surp_cred = float(exposure_df["Surplus Credits to Sell (CCC)"].sum())
-            tot_macc_cost_t5 = float(exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0).sum())
-            tot_cost = float(exposure_df["Cost to Buy @ Expected Price (₹)"].sum())
-            tot_rev = float(exposure_df["Cash Earned from Surplus (₹)"].sum())
-            net_mkt_cf = tot_rev - tot_cost
-            tot_cf_incl_macc = net_mkt_cf - tot_macc_cost_t5
-            tot_cf_rng_lo = float(_t5_lo.sum())
-            tot_cf_rng_hi = float(_t5_hi.sum())
-            p90_tot_outlay = float(exposure_df["Safe Budget @ 90% Ceiling (₹)"].sum())
-            cap_tot_outlay = float(exposure_df["Cost @ Price Cap (₹)"].sum())
+            tot_purch_dem = float(corp_effective_res["Expected_Purchases_Demand"].sum())
+            tot_cost = tot_purch_dem * emcp
+            p90_tot_outlay = tot_purch_dem * p90mcp
+            cap_tot_outlay = tot_purch_dem * float(corp_price_cap)
             penalty_exposure = tot_purch_dem * emcp * 2.0
 
-            st.info(
-                f"💡 **Bottom Line in Plain English:** Across 5,000 market auctions, 1 Carbon Credit clears in a range of **₹{p10mcp:,.0f}–₹{p90mcp:,.0f}** "
-                f"(expected **₹{emcp:,.0f}**). Deficit plants buy **{tot_purch_dem:,.0f} CCCs** (**₹{tot_cost/1e7:,.2f} Cr**), "
-                f"surplus plants earn **₹{tot_rev/1e7:,.2f} Cr**, MACC net CapEx/(Gain) is **₹{tot_macc_cost_t5/1e7:+,.2f} Cr**, "
-                f"giving a **Total Portfolio Cashflow of ₹{tot_cf_incl_macc/1e7:+,.2f} Cr** (P10–P90 Risk Band: **₹{tot_cf_rng_lo/1e7:+,.2f} Cr to ₹{tot_cf_rng_hi/1e7:+,.2f} Cr**)."
-            )
-
+            st.markdown(f"#### 1️⃣ Market Clearing Price Distribution (5,000 Sessions) {qmark('Across 5,000 simulated double-auction clearings weighted by Merit-Order Marginal Abatement caps, P50 is the 50/50 median, Expected MCP is the probability-weighted mean, and P90 Safe Ceiling covers 90% of market outcomes.')}", unsafe_allow_html=True)
             p1, p2, p3, p4 = st.columns(4)
-            p1.metric("Expected Credit Price", f"₹{emcp:.0f}/CCC", f"P10–P90 Band: ₹{p10mcp:.0f} to ₹{p90mcp:.0f}")
-            p2.metric("Most Common Price", f"₹{corp_price_summary['most_likely_mcp']:.0f}/CCC", "Highest-probability tick")
-            p3.metric("Midpoint Price (50/50)", f"₹{corp_price_summary['p50']:.0f}/CCC", "50% chance price is lower")
-            p4.metric("Safe Budget Ceiling (90%)", f"₹{p90mcp:.0f}/CCC", "90% confidence cap for CFO")
+            p1.metric("Expected MCP", f"₹{emcp:.0f}/CCC", f"P10–P90 Band: ₹{p10mcp:.0f} to ₹{p90mcp:.0f}")
+            p2.metric("Most Common Tick", f"₹{corp_price_summary['most_likely_mcp']:.0f}/CCC", "Mode clearing price")
+            p3.metric("Midpoint Price (50/50)", f"₹{corp_price_summary['p50']:.0f}/CCC", "50% probability below")
+            p4.metric("90% Treasury Ceiling (P90)", f"₹{p90mcp:.0f}/CCC", f"Forbearance Price: ₹{corp_price_cap:,.0f}/CCC")
 
-            st.warning("⚖️ **No Inter-Plant Netting Rule:** Under BEE regulations, Plant A's surplus cannot offset Plant B's deficit on paper. Each deficit plant must buy credits independently.")
-
-            f1, f2, f3, f4 = st.columns(4)
-            f1.metric("Cost to Buy Required Credits", f"₹{tot_cost/1e7:,.2f} Cr", f"{tot_purch_dem:,.0f} CCCs @ ₹{emcp:,.0f}")
-            f2.metric("Cash Earned from Surplus", f"₹{tot_rev/1e7:,.2f} Cr", f"{tot_surp_cred:,.0f} CCCs @ ₹{emcp:,.0f}")
-            f3.metric("Total Cashflow (Market + MACC)", f"₹{tot_cf_incl_macc/1e7:+,.2f} Cr", f"Range: ₹{tot_cf_rng_lo/1e7:+,.2f} to ₹{tot_cf_rng_hi/1e7:+,.2f} Cr")
-            f4.metric("90% Safe Buy Reserve", f"₹{p90_tot_outlay/1e7:,.2f} Cr", f"Cap: ₹{cap_tot_outlay/1e7:,.2f} Cr @ ₹{corp_price_cap:,.0f}")
-
-            # REAL Ceiling Price Breach Stress Simulator (re-runs auction with breached cap!)
-            with st.expander(f"🛡️ What Happens If the Market Breaches the Ceiling Price? (Current Cap = ₹{corp_price_cap:,.0f}/CCC)", expanded=True):
+            with st.expander(f"🛡️ Forbearance Price Breach Stress Test (Statutory Ceiling = ₹{corp_price_cap:,.0f}/CCC)", expanded=False):
+                st.markdown(
+                    f"Simulate market clearing if severe CCC scarcity pushes clearing prices past the current **Forbearance Price** {qmark('Re-runs all 5,000 merit-order auction sessions using a raised Forbearance Price ceiling to stress-test treasury cashflow and procurement risk.')}",
+                    unsafe_allow_html=True
+                )
                 breach_px = st.slider(
-                    "Test Higher / Breached Ceiling Price (₹/CCC)",
+                    "Stress-Test Elevated Forbearance Price (₹/CCC)",
                     min_value=int(corp_price_cap), max_value=5000,
                     value=int(min(5000, max(int(corp_price_cap) + 400, round(corp_price_cap * 1.5 / 25) * 25))),
                     step=25, key="corp_breach_px_slider"
                 )
-                # Compute real auction MCP under the higher breached ceiling!
                 full_res_df_b = _ss("corp_full_res_df")
                 bank_f_b = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
                 dem_b = full_res_df_b["Expected_Purchases_Demand"].to_numpy(dtype=float).copy()
                 sup_b = full_res_df_b["Expected_Credits_Surplus"].to_numpy(dtype=float).copy() * bank_f_b
+                _md_b = load_macc(); _se_b = get_sector_emissions_mtco2()
+                macc_caps_b_list = []
                 for idx_pb, rb in full_res_df_b.iterrows():
                     _ab_b = float(macc_ov.get(rb["Reg_Number"], 0.0) or 0.0)
                     if _ab_b > 0:
@@ -3708,42 +3608,28 @@ Simulates 10,000 operational scenarios across all 248 Indian facilities. If you 
                             if rem_b < 0: sup_b[idx_pb] += abs(rem_b)
                         else:
                             sup_b[idx_pb] += _ab_b
+                    _bem_b = (rb["Actual_Production"] or 0) * (rb["Baseline_GEI"] or 0)
+                    _mt_b = compute_plant_macc_table(rb.get("Sector", "Cement"), _bem_b, _md_b, _se_b)
+                    macc_caps_b_list.append(get_marginal_abatement_cap(_mt_b, float(dem_b[idx_pb]), float(corp_price_floor), float(breach_px)))
                 breach_ps, _, _, _, _, _ = _cached_run_price_disc(
                     dem_b, sup_b, float(corp_price_floor), float(breach_px),
-                    N_PRICE_SESSIONS, SEED, corp_engine, None, (), ()
+                    N_PRICE_SESSIONS, SEED, ENGINE_MACC, np.array(macc_caps_b_list, dtype=float), (), ()
                 )
                 b_emcp = float(breach_ps["expected_mcp"])
                 b_p90 = float(breach_ps["p90"])
                 b_outlay = tot_purch_dem * b_emcp
-                b_p90_outlay = tot_purch_dem * b_p90
 
                 bc1, bc2, bc3, bc4 = st.columns(4)
-                bc1.metric(f"New Expected MCP (Cap ₹{breach_px})", f"₹{b_emcp:,.0f}/CCC", f"+₹{b_emcp - emcp:,.0f} vs Current Cap", delta_color="inverse")
-                bc2.metric(f"New 90% Safe Cap", f"₹{b_p90:,.0f}/CCC", f"+₹{b_p90 - p90mcp:,.0f} vs Current", delta_color="inverse")
-                bc3.metric("New Purchase Outlay @ MCP", f"₹{b_outlay/1e7:,.2f} Cr", f"+₹{(b_outlay - tot_cost)/1e7:,.2f} Cr extra", delta_color="inverse")
-                bc4.metric("If Cap Hit / 2x Penalty", f"₹{cap_tot_outlay/1e7:,.2f} Cr", f"2x Penalty: ₹{penalty_exposure/1e7:,.2f} Cr", delta_color="inverse")
+                bc1.metric(f"Stressed MCP (Forbearance ₹{breach_px})", f"₹{b_emcp:,.0f}/CCC", f"+₹{b_emcp - emcp:,.0f} vs Base", delta_color="inverse")
+                bc2.metric("Stressed P90 Ceiling", f"₹{b_p90:,.0f}/CCC", f"+₹{b_p90 - p90mcp:,.0f} vs Base", delta_color="inverse")
+                bc3.metric("Stressed Buy Outlay", f"₹{b_outlay/1e7:,.2f} Cr", f"+₹{(b_outlay - tot_cost)/1e7:,.2f} Cr extra", delta_color="inverse")
+                bc4.metric("Current Forbearance / 2x Fine", f"₹{cap_tot_outlay/1e7:,.2f} Cr", f"Sec 14A 2x Fine: ₹{penalty_exposure/1e7:,.2f} Cr", delta_color="inverse")
 
-            _disp_exp_cols = [
-                "Plant", "Reg_Number", "Abated Internally (tCO₂)", "MACC Cost / (OpEx Gain) (₹)",
-                "CCC Range (P10 to P90)", "Credits to Buy (CCC)", "Surplus Credits to Sell (CCC)",
-                "Cost to Buy @ Expected Price (₹)", "Cash Earned from Surplus (₹)",
-                "Total Cashflow incl. MACC (₹)", "Cashflow Range (P10 to P90)",
-                "Safe Budget @ 90% Ceiling (₹)", "Cost @ Price Cap (₹)"
-            ]
-            st.dataframe(
-                exposure_df[_disp_exp_cols].style.format({
-                    "Abated Internally (tCO₂)": "{:,.0f}",
-                    "MACC Cost / (OpEx Gain) (₹)": "₹{:+,.0f}",
-                    "Credits to Buy (CCC)": "{:,.0f}", "Surplus Credits to Sell (CCC)": "{:,.0f}",
-                    "Cost to Buy @ Expected Price (₹)": "₹{:,.0f}", "Cash Earned from Surplus (₹)": "₹{:,.0f}",
-                    "Total Cashflow incl. MACC (₹)": "₹{:+,.0f}",
-                    "Safe Budget @ 90% Ceiling (₹)": "₹{:,.0f}",
-                    "Cost @ Price Cap (₹)": "₹{:,.0f}",
-                }),
-                use_container_width=True, hide_index=True
-            )
-
-            with st.expander("🏦 Facility-Level CCC Inventory Ledger & Registry Interface (Phase-2 Sync Ready)", expanded=False):
+            with st.expander("🏦 Facility CCC Inventory & Quarterly Tranche Execution Schedule (Phase-2 Registry Ready)", expanded=False):
+                st.markdown(
+                    f"Allocation across banked surplus vs. sellable credits and phased **35% Q1 / 35% Q2 / 30% Q3** buying tranches {qmark('Under BEE rules, each Deficit plant must surrender independently (no inter-plant netting). Live BEE / Grid-India Registry API sync activates upon statutory launch.')}",
+                    unsafe_allow_html=True
+                )
                 inv_df = corp_effective_res[["Reg_Number", "Plant", "Expected_Credits_Surplus", "Expected_Purchases_Demand"]].copy()
                 inv_df["Banked Carry-Forward (CCC)"] = inv_df["Expected_Credits_Surplus"] * (float(banking_carry_pct) / 100.0)
                 inv_df["Available to Sell (CCC)"] = inv_df["Expected_Credits_Surplus"] - inv_df["Banked Carry-Forward (CCC)"]
@@ -3759,1000 +3645,203 @@ Simulates 10,000 operational scenarios across all 248 Indian facilities. If you 
                     }),
                     use_container_width=True, hide_index=True
                 )
-                st.caption("🔌 **Registry Interface Roadmap:** Live serial-number CCC wallet reconciliation & automated API settlement with BEE / Grid-India CCTS Registry & IEX/PXIL exchanges activate upon statutory API launch.")
 
-            st.markdown("### 📊 Market Clearing Price Graphs (5 Views)")
+            st.markdown(f"#### 2️⃣ Market Clearing & Treasury Execution Charts {qmark('Interactive exchange clearing curves, confidence intervals, and treasury risk drivers. Hover over the (?) next to each chart title for methodology notes.')}", unsafe_allow_html=True)
 
             if corp_curves_df is not None:
+                st.markdown(f"**1. Supply vs. Demand Intersection** {qmark('Blue = aggregate buy demand from all deficit entities; Red = aggregate sell supply from surplus entities. The intersection diamond marks uniform equilibrium MCP.')}", unsafe_allow_html=True)
                 fig_mo = go.Figure()
                 fig_mo.add_trace(go.Scatter(x=corp_curves_df["Avg_Demand"], y=corp_curves_df["Price_Tick_INR"], mode="lines", name="Market Demand (Buyers)", line=dict(color="#0284c7", width=3)))
                 fig_mo.add_trace(go.Scatter(x=corp_curves_df["Avg_Supply"], y=corp_curves_df["Price_Tick_INR"], mode="lines", name="Market Supply (Sellers)", line=dict(color="#e11d48", width=3)))
-                fig_mo.add_trace(go.Scatter(x=[corp_price_summary["avg_cleared_volume"]], y=[emcp], mode="markers", name="Expected Price", marker=dict(color="#059669", size=14, symbol="diamond")))
-                fig_mo.update_layout(title="1. Supply vs. Demand Intersection (How Fair Credit Price is Discovered)", xaxis_title="Volume (CCCs)", yaxis_title="Price (₹)", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=400)
+                fig_mo.add_trace(go.Scatter(x=[corp_price_summary["avg_cleared_volume"]], y=[emcp], mode="markers", name="Expected MCP", marker=dict(color="#059669", size=14, symbol="diamond")))
+                fig_mo.update_layout(xaxis_title="Volume (CCCs)", yaxis_title="Price (₹)", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=360, margin=dict(t=20, b=30))
                 st.plotly_chart(fig_mo, use_container_width=True)
-                st.markdown("""<div class="graph-desc-card"><b>📘 In Simple Words:</b> Blue = all companies needing to buy credits; Red = all companies selling surplus credits. Where they cross (the green diamond) is the fair expected price (MCP).</div>""", unsafe_allow_html=True)
 
             if corp_price_tick_df is not None:
+                st.markdown(f"**2. Clearing Price Clustering & Cleared Volume** {qmark('Shows how frequently each ₹25 tick cleared across 5,000 sessions alongside expected traded volume.')}", unsafe_allow_html=True)
                 fig_mp = make_subplots(specs=[[{"secondary_y": True}]])
                 fig_mp.add_trace(go.Bar(x=corp_price_tick_df["Price_Tick_INR"], y=corp_price_tick_df["Assigned_Probability"] * 100, name="Likelihood (%)", marker_color="#0284c7"), secondary_y=False)
                 fig_mp.add_trace(go.Scatter(x=corp_price_tick_df["Price_Tick_INR"], y=corp_price_tick_df["Avg_Cleared_Volume"], mode="lines+markers", name="Volume Traded", line=dict(color="#f59e0b", width=3)), secondary_y=True)
                 fig_mp.add_vline(x=emcp, line=dict(color="#059669", width=2, dash="dash"), annotation_text=f"Expected ₹{emcp:.0f}")
-                fig_mp.add_vline(x=p90mcp, line=dict(color="#dc2626", width=2, dash="dot"), annotation_text=f"90% Safe Cap ₹{p90mcp:.0f}")
-                fig_mp.update_layout(title="2. Most Likely Price Range & Market Volume", template=get_plotly_template(), height=400)
+                fig_mp.add_vline(x=p90mcp, line=dict(color="#dc2626", width=2, dash="dot"), annotation_text=f"90% Ceiling ₹{p90mcp:.0f}")
+                fig_mp.update_layout(template=get_plotly_template(), height=360, margin=dict(t=20, b=30))
                 st.plotly_chart(fig_mp, use_container_width=True)
-                st.markdown("""<div class="graph-desc-card"><b>📘 In Simple Words:</b> Taller blue bars show the prices seen most often across 5,000 simulated market days. Put your buy orders near the tallest bars.</div>""", unsafe_allow_html=True)
 
+            st.markdown(f"**3. Budget Confidence Curve (Cumulative CDF)** {qmark('Budgeting at P50 leaves a 50% overrun probability; provisioning at the red P90 ceiling covers 90% of simulated clearing scenarios.')}", unsafe_allow_html=True)
             fig_cdf = go.Figure()
             s_m = np.sort(corp_sim_mcps) if corp_sim_mcps is not None else np.array([emcp])
             cdf_y = np.arange(1, len(s_m) + 1) / len(s_m) * 100.0
             fig_cdf.add_trace(go.Scatter(x=s_m, y=cdf_y, mode="lines", name="Confidence Curve", line=dict(color="#7c3aed", width=3)))
-            fig_cdf.add_vline(x=corp_price_summary["p50"], line=dict(color="#059669", width=2, dash="dash"), annotation_text=f"50/50 Price ₹{corp_price_summary['p50']:.0f}")
-            fig_cdf.add_vline(x=p90mcp, line=dict(color="#dc2626", width=2, dash="dot"), annotation_text=f"90% Safe Cap ₹{p90mcp:.0f}")
-            fig_cdf.update_layout(title="3. Budget Confidence Curve (How Safe Is Your Budget?)", xaxis_title="Credit Price (₹/CCC)", yaxis_title="Confidence Level (%)", template=get_plotly_template(), height=400)
+            fig_cdf.add_vline(x=corp_price_summary["p50"], line=dict(color="#059669", width=2, dash="dash"), annotation_text=f"50/50 ₹{corp_price_summary['p50']:.0f}")
+            fig_cdf.add_vline(x=p90mcp, line=dict(color="#dc2626", width=2, dash="dot"), annotation_text=f"90% Ceiling ₹{p90mcp:.0f}")
+            fig_cdf.update_layout(xaxis_title="Credit Price (₹/CCC)", yaxis_title="Confidence Level (%)", template=get_plotly_template(), height=360, margin=dict(t=20, b=30))
             st.plotly_chart(fig_cdf, use_container_width=True)
-            st.markdown("""<div class="graph-desc-card"><b>📘 In Simple Words:</b> Budgeting at the 50/50 line leaves a 50% chance of overrun. Budgeting at the red 90% line protects your CFO in 9 out of 10 scenarios.</div>""", unsafe_allow_html=True)
 
-            tot_p_dem = float(exposure_df["Credits to Buy (CCC)"].sum())
+            tot_p_dem = float(tot_purch_dem)
             base_outlay_cr = (tot_p_dem * emcp) / 1e7
             sens_factors = [
                 ("Production Swings (±10% Output)", (tot_p_dem * 1.10 * emcp)/1e7 - base_outlay_cr, -((tot_p_dem * 0.90 * emcp)/1e7 - base_outlay_cr)),
-                ("Market Price Spike (90% Cap vs Expected)", (tot_p_dem * p90mcp)/1e7 - base_outlay_cr, -((tot_p_dem * corp_price_summary['p50'])/1e7 - base_outlay_cr)),
-                ("Competitors Hoarding Credits (Banking Shock)", base_outlay_cr * 0.22, -base_outlay_cr * 0.12),
-                ("Machinery Project Delay (+6 Months)", base_outlay_cr * 0.18, -base_outlay_cr * 0.08),
-                ("Tougher Govt Target (+1.5%/yr)", base_outlay_cr * 0.15, -base_outlay_cr * 0.06),
+                ("Market Price Squeeze (P90 vs MCP)", (tot_p_dem * p90mcp)/1e7 - base_outlay_cr, -((tot_p_dem * corp_price_summary['p50'])/1e7 - base_outlay_cr)),
+                ("Competitor Banking Withholding", base_outlay_cr * 0.22, -base_outlay_cr * 0.12),
+                ("MACC Commissioning Delay (+6M)", base_outlay_cr * 0.18, -base_outlay_cr * 0.08),
+                ("Target Tightening (+1.5%/yr)", base_outlay_cr * 0.15, -base_outlay_cr * 0.06),
             ]
+            st.markdown(f"**4. Top 5 Budget Variance Drivers** {qmark('Ranks macro sensitivity of compliance outlay in ₹ Crores. Red = downside cost expansion; Green = favorable cost reduction.')}", unsafe_allow_html=True)
             fig_tornado = go.Figure()
-            fig_tornado.add_trace(go.Bar(y=[s[0] for s in sens_factors], x=[max(0.01, float(s[1])) for s in sens_factors], orientation='h', name='Extra Cost Risk (+₹ Cr)', marker_color='#dc2626'))
-            fig_tornado.add_trace(go.Bar(y=[s[0] for s in sens_factors], x=[-max(0.01, float(s[2])) for s in sens_factors], orientation='h', name='Potential Savings (-₹ Cr)', marker_color='#059669'))
-            fig_tornado.update_layout(title="4. Top 5 Financial Risks That Impact Your Budget", barmode='relative', xaxis_title="Impact on Annual Carbon Budget (₹ Crores)", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=390, legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+            fig_tornado.add_trace(go.Bar(y=[s[0] for s in sens_factors], x=[max(0.01, float(s[1])) for s in sens_factors], orientation='h', name='Cost Risk (+₹ Cr)', marker_color='#dc2626'))
+            fig_tornado.add_trace(go.Bar(y=[s[0] for s in sens_factors], x=[-max(0.01, float(s[2])) for s in sens_factors], orientation='h', name='Savings (-₹ Cr)', marker_color='#059669'))
+            fig_tornado.update_layout(barmode='relative', xaxis_title="Impact on Annual Carbon Budget (₹ Crores)", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=360, margin=dict(t=20, b=30), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
             st.plotly_chart(fig_tornado, use_container_width=True)
-            st.markdown("""<div class="graph-desc-card"><b>📘 In Simple Words:</b> Ranks the biggest risks to your budget from top to bottom. Red = extra cost if things go wrong; Green = savings if conditions are favorable.</div>""", unsafe_allow_html=True)
 
+            st.markdown(f"**5. Quarterly Procurement Windows (Avoiding July Deadline Squeeze)** {qmark('Phased 35% Q1 / 35% Q2 / 30% Q3 purchasing mitigates late-cycle liquidity squeezes approaching the July 31 BEE true-up deadline (~14–18% modeled cost advantage vs late spot buying).')}", unsafe_allow_html=True)
             q_months = ["Aug (Q1 Open)", "Oct (Q1 Close)", "Dec (Q2 Mid)", "Feb (Q3 Pre-Audit)", "Apr (Q3 Close)", "Jun (True-Up Rush)", "Jul 31 (Deadline)"]
             sim_mcp_curve = [corp_price_summary["p50"] * 0.96, corp_price_summary["p50"], emcp * 0.98, emcp, emcp * 1.06, p90mcp * 0.92, p90mcp]
             rec_tranches = [35.0, 0.0, 35.0, 0.0, 30.0, 0.0, 0.0]
             fig_tranche = make_subplots(specs=[[{"secondary_y": True}]])
-            fig_tranche.add_trace(go.Bar(x=q_months, y=rec_tranches, name="Recommended Buying (%)", marker_color="#0284c7", opacity=0.85), secondary_y=False)
-            fig_tranche.add_trace(go.Scatter(x=q_months, y=sim_mcp_curve, mode="lines+markers", name="Expected Price Over the Year (₹/CCC)", line=dict(color="#e11d48", width=3)), secondary_y=True)
+            fig_tranche.add_trace(go.Bar(x=q_months, y=rec_tranches, name="Recommended Tranche (%)", marker_color="#0284c7", opacity=0.85), secondary_y=False)
+            fig_tranche.add_trace(go.Scatter(x=q_months, y=sim_mcp_curve, mode="lines+markers", name="Seasonal Price Trajectory (₹/CCC)", line=dict(color="#e11d48", width=3)), secondary_y=True)
             fig_tranche.add_hline(y=p90mcp, line=dict(color="#dc2626", width=2, dash="dash"), annotation_text=f"90% Ceiling ₹{p90mcp:.0f}", secondary_y=True)
-            fig_tranche.update_layout(title="5. Best Months to Buy Credits (Avoid July Deadline Spike)", template=get_plotly_template(), height=410, legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+            fig_tranche.update_layout(template=get_plotly_template(), height=380, margin=dict(t=20, b=30), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
             fig_tranche.update_yaxes(title_text="Tranche Volume (%)", secondary_y=False, range=[0, 60])
             fig_tranche.update_yaxes(title_text="Credit Price (₹/CCC)", secondary_y=True)
             st.plotly_chart(fig_tranche, use_container_width=True)
-            st.markdown(f"""<div class="graph-desc-card"><b>📘 In Simple Words:</b> Buying in 3 calm quarterly batches (<b>35% Q1, 35% Q2, 30% Q3</b>) avoids the June–July panic squeeze and typically saves <b>14–18%</b> (~₹{(tot_cost * 0.16)/1e7:,.2f} Cr).</div>""", unsafe_allow_html=True)
 
-    # =========================================================================
-    # TAB 6: Market & Sector Analytics
-    # =========================================================================
-    # Tab 5: Market & Sector Analytics
-    elif active_tab == NAV_TABS[6]:
-        render_tab_guide(
-            "Macro Market Intelligence & Sector Benchmarks",
-            "National CCTS Supply-Demand Balance & Cross-Sector Peer Comparison",
-            """### 📈 Operational Guide: Market & Sector Analytics
-**Overview**:
-Provides macro-level visibility into national CCTS market fundamentals across all 248 regulated facilities and 5 industrial sectors (Cement, Aluminium, Chlor-Alkali, Pulp & Paper, Steel).
-
-#### 🔍 Key Metrics & Insights:
-- **Total Market Demand**: Aggregate compliance credit shortfall across all non-compliant facilities nationwide.
-- **Total Market Supply**: Aggregate surplus certificates generated by energy-efficient plants.
-- **Net Macro Balance**: National market balance (Surplus vs Deficit regime).
-- **Liquidity Coverage Ratio**: Ratio of total market sell supply to buy demand.
-- **Sector Peer Benchmarks**: Compares your company's average GHG intensity against the national sectoral average to establish cost defensibility and competitive positioning."""
-        )
-        if corp_full_res_df is not None and corp_full_summary is not None:
-            market_df = build_market_analysis_sheet(sim_market_df, corp_full_res_df, corp_full_summary)
-            sec_table = build_sector_summary_table(sim_market_df, corp_full_res_df)
-
-            k1, k2, k3, k4 = st.columns(4)
-            k1.metric("Total Market Demand", f"{market_df.iloc[0]['Value']:,.0f} CCC")
-            k2.metric("Total Market Supply", f"{market_df.iloc[1]['Value']:,.0f} CCC")
-            k3.metric("Net Macro Balance", f"{market_df.iloc[2]['Value']:,.0f} CCC")
-            k4.metric("Liquidity Coverage Ratio", f"{market_df.iloc[4]['Value']:.1f}%")
-
-            st.markdown(f"#### Sector-Wise Credit Balance & Production Changes {qmark('Macroeconomic comparison of baseline vs compliance year production volumes, emissions, and net CCC positions across all 5 regulated sectors.')}", unsafe_allow_html=True)
-            st.dataframe(
-                sec_table.style.format({
-                    "Production_2024": "{:,.0f}", "Production_2026": "{:,.0f}", "Prod_Change_Pct": "{:+.2f}%",
-                    "Emissions_2024_tCO2": "{:,.0f}", "Emissions_2026_tCO2": "{:,.0f}", "Emissions_Change_Pct": "{:+.2f}%",
-                    "Expected_Purchases_CCC": "{:,.0f}", "Expected_Credits_CCC": "{:,.0f}", "Net_CCC_Balance": "{:+,.0f}",
-                }),
-                use_container_width=True, hide_index=True
-            )
-
-            st.markdown(f"#### 📊 {comp} vs Sector Peer Benchmark")
-            comp_sec = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns else "Cement"
-            sec_peers = sim_market_df[sim_market_df["Sector"] == comp_sec]
-            avg_sec_bgei = sec_peers["Baseline_GEI"].mean()
-            avg_my_bgei = my_active_plants["Baseline_GEI"].mean()
-
-            b1, b2, b3 = st.columns(3)
-            b1.metric(f"Your Average Baseline GEI ({comp_sec})", f"{avg_my_bgei:.4f}")
-            b2.metric(f"Sector Peer Average GEI ({comp_sec})", f"{avg_sec_bgei:.4f}")
-            b3.metric("Relative Efficiency", f"{((avg_my_bgei - avg_sec_bgei) / avg_sec_bgei) * 100:+.1f}%",
-                      delta="Cleaner than peers" if avg_my_bgei < avg_sec_bgei else "Higher emissions than peers", delta_color="inverse")
-        else:
-            st.info("👆 Click **'⚡ Stochastic PERT Engine (10k Draws)'** or **'🚀 Execute Full Market Settlement'** in the cockpit above to view macro market intelligence.")
-
-
-    # =========================================================================
-    # TAB 7: CBAM Shield
-    # =========================================================================
-    # Tab 6: CBAM
-    elif active_tab == NAV_TABS[7]:
-        render_tab_guide(
-            "EU Carbon Border Adjustment Mechanism (CBAM) Studio",
-            "Cross-Border Carbon Liability, Export Exposure & Article 9 Domestic Credit Deductions",
-            """### 🌍 Operational Guide: EU CBAM Studio
-**Overview**:
-Quantifies export tariff exposure under the European Union Carbon Border Adjustment Mechanism (CBAM) for industrial products exported to the EU-27.
-
-#### ⚖️ Regulatory Mechanics:
-- **Direct & Indirect Specific Emissions**: Embedded carbon intensity (tCO2e / t product) of exported goods.
-- **EU ETS Benchmark Price**: Weekly average auction price of European Union Allowances (EUA) in €/tCO2.
-- **Article 9 Statutory Deduction**:
-  Net Tariff Payable = (EU ETS Price - Domestic Carbon Price Paid in India) × Embedded Emissions
-  - Compliance purchases of Carbon Credit Certificates (CCCs) under India CCTS serve as verifiable proof of domestic carbon price paid, directly reducing EU CBAM import tax at European customs."""
-        )
-
-        cbam_regime = st.selectbox(
-            "Select CBAM Regime",
-            ["🇪🇺 EU CBAM (European Union)", "🇬🇧 UK CBAM (United Kingdom)"],
-            index=0,
-            key="corp_cbam_regime_select",
-            help="Select the jurisdiction to apply. Calculations, carbon prices, export allocations, and deductions will apply strictly to the chosen regime."
-        )
-
-        is_eu = "EU CBAM" in cbam_regime
-
-        if is_eu:
-            st.info("🇪🇺 **EU CBAM (Regulation EU 2023/956)** applies to direct embedded emissions in covered sectors. Under Article 9, explicit carbon prices paid in India (CCTS CCC compliance costs) are deductible against gross EU CBAM surrender certificates.")
-            c1, c2, c3 = st.columns(3)
-            eu_ets_px = c1.number_input("EU ETS Carbon Price (€/tCO₂)", min_value=10.0, max_value=250.0, value=85.0, step=1.0, key="corp_cbam_eu_ets", help="Prevailing EU ETS spot allowance price (€/tCO2) determining the gross European border carbon tariff.")
-            eur_inr = c2.number_input("EUR / INR Exchange Rate (₹/€)", min_value=50.0, max_value=150.0, value=90.0, step=0.5, key="corp_cbam_eur_inr", help="EUR to INR conversion exchange rate applied to convert foreign currency liabilities.")
-            eu_exp = c3.slider("EU Export Share of Production (%)", min_value=0, max_value=100, value=10, step=1, key="corp_cbam_eu_exp", help="Percentage share of annual facility physical production destined for export to European Union ports (Rotterdam, Antwerp, Hamburg).")
-            uk_exp = 0.0
-            uk_cbam_rt = 0.0
-            gbp_inr = 106.0
-        else:
-            st.info("🇬🇧 **UK CBAM (effective 2027)** applies to direct and specified indirect embedded emissions for imported goods. Carbon price relief is granted for explicit carbon prices paid in the country of origin under the Indian CCTS market.")
-            c1, c2, c3 = st.columns(3)
-            uk_cbam_rt = c1.number_input("UK CBAM Carbon Price (£/tCO₂)", min_value=10.0, max_value=250.0, value=45.0, step=0.5, key="corp_cbam_uk_rate", help="Projected UK CBAM statutory levy (£/tCO2) applicable to direct and indirect embedded industrial emissions.")
-            gbp_inr = c2.number_input("GBP / INR Exchange Rate (₹/£)", min_value=60.0, max_value=180.0, value=106.0, step=0.5, key="corp_cbam_gbp_inr", help="GBP to INR conversion exchange rate applied to convert foreign currency liabilities.")
-            uk_exp = c3.slider("UK Export Share of Production (%)", min_value=0, max_value=100, value=5, step=1, key="corp_cbam_uk_exp", help="Percentage share of annual facility physical production exported to the United Kingdom.")
-            eu_exp = 0.0
-            eu_ets_px = 0.0
-            eur_inr = 90.0
-
-        cbam_src_res = corp_effective_res if (corp_effective_res is not None and not corp_effective_res.empty) else corp_my_res
-        if cbam_src_res is not None:
-            cbam_records = []
-            mcp_val = corp_price_summary["expected_mcp"] if corp_price_summary else DEFAULT_PRICE_CAP
-            active_yr_rules = {
-                "currency": {
-                    "inr_per_eur": eur_inr,
-                    "inr_per_gbp": gbp_inr,
-                    "eu_ets_price_eur_per_tco2": eu_ets_px,
-                    "uk_cbam_rate_gbp_per_tco2": uk_cbam_rt
-                },
-                "2027": {
-                    "uk_cbam_sectors": [
-                        "Aluminium", "Cement", "Steel", "Fertiliser", "Hydrogen",
-                        "Pulp & Paper", "Chlor-Alkali", "Petrochemicals", "Textile"
-                    ]
-                }
-            }
-
-            for _, r in cbam_src_res.iterrows():
-                cb = compute_cbam_liability(
-                    r, mcp_val, active_yr_rules,
-                    eu_export_pct=eu_exp, uk_export_pct=uk_exp,
-                    eu_ets_price_eur=eu_ets_px, uk_cbam_rate_gbp=uk_cbam_rt
+            with st.expander(f"⚡ 10,000-Draw Monte Carlo Plant Uncertainty Distributions ({comp})", expanded=False):
+                st.markdown(
+                    f"Facility-level Triangular PERT probability distributions (`P10`, `Median`, `P90`, and `Shortfall Probability`) across 10,000 draws {qmark('Pre-MACC operational variability before engineering offsets, reflecting GEI Min/Mode/Max bounds. Audited Verified Emissions in Tab 2 shrink plant variance to zero.')}",
+                    unsafe_allow_html=True
                 )
+                if corp_my_res is not None:
+                    st.dataframe(
+                        corp_my_res[["Plant", "Reg_Number", "Target_GEI", "Mode_GEI", "Mean_Net_Position_CCC",
+                                     "P10_Net_Position", "Median_Net_Position", "P90_Net_Position",
+                                     "Chance_of_Shortfall"]].style.format({
+                            "Target_GEI": "{:.4f}", "Mode_GEI": "{:.4f}",
+                            "Mean_Net_Position_CCC": "{:+,.0f}",
+                            "P10_Net_Position": "{:+,.0f}", "Median_Net_Position": "{:+,.0f}", "P90_Net_Position": "{:+,.0f}",
+                            "Chance_of_Shortfall": "{:.1%}",
+                        }),
+                        use_container_width=True, hide_index=True
+                    )
+                    fig_bar = go.Figure()
+                    colors_mc = ["#059669" if v >= 0 else "#dc2626" for v in corp_my_res["Mean_Net_Position_CCC"]]
+                    fig_bar.add_trace(go.Bar(x=corp_my_res["Reg_Number"], y=corp_my_res["Mean_Net_Position_CCC"], marker_color=colors_mc, hovertemplate="Plant: %{x}<br>Net CCC: %{y:+,.0f}<extra></extra>"))
+                    fig_bar.update_layout(title=f"{comp} — Stochastic Pre-MACC Net Position by Facility", xaxis_title="Registration Number", yaxis_title="Net Position (CCC)", template=get_plotly_template(), height=340)
+                    st.plotly_chart(fig_bar, use_container_width=True)
+
+            with st.expander("📊 National Market Liquidity & 248-Plant Sector Benchmarks", expanded=False):
+                if corp_full_res_df is not None and corp_full_summary is not None:
+                    market_df = build_market_analysis_sheet(sim_market_df, corp_full_res_df, corp_full_summary)
+                    sec_table = build_sector_summary_table(sim_market_df, corp_full_res_df)
+                    mk1, mk2, mk3, mk4 = st.columns(4)
+                    mk1.metric("National CCC Demand", f"{market_df.iloc[0]['Value']:,.0f} CCC")
+                    mk2.metric("National CCC Supply", f"{market_df.iloc[1]['Value']:,.0f} CCC")
+                    mk3.metric("Net Macro Balance", f"{market_df.iloc[2]['Value']:,.0f} CCC")
+                    mk4.metric("Liquidity Coverage Ratio", f"{market_df.iloc[4]['Value']:.1f}%")
+                    st.markdown(f"**Sector-Wise Credit Balance & Output Growth** {qmark('Macroeconomic breakdown across all 248 Indian obligated facilities.')}", unsafe_allow_html=True)
+                    st.dataframe(
+                        sec_table.style.format({
+                            "Production_2024": "{:,.0f}", "Production_2026": "{:,.0f}", "Prod_Change_Pct": "{:+.2f}%",
+                            "Emissions_2024_tCO2": "{:,.0f}", "Emissions_2026_tCO2": "{:,.0f}", "Emissions_Change_Pct": "{:+.2f}%",
+                            "Expected_Purchases_CCC": "{:,.0f}", "Expected_Credits_Surplus": "{:,.0f}", "Net_CCC_Balance": "{:+,.0f}",
+                        }),
+                        use_container_width=True, hide_index=True
+                    )
+                    comp_sec_b = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns else "Cement"
+                    sec_peers_b = sim_market_df[sim_market_df["Sector"] == comp_sec_b]
+                    avg_sec_b = sec_peers_b["Baseline_GEI"].mean()
+                    avg_my_b = my_active_plants["Baseline_GEI"].mean()
+                    bp1, bp2, bp3 = st.columns(3)
+                    bp1.metric(f"Your Avg Baseline GEI ({comp_sec_b})", f"{avg_my_b:.4f}")
+                    bp2.metric(f"National Peer Average ({comp_sec_b})", f"{avg_sec_b:.4f}")
+                    bp3.metric("Relative Efficiency vs Peers", f"{((avg_my_b - avg_sec_b) / avg_sec_b) * 100:+.1f}%",
+                               delta="Cleaner than peers" if avg_my_b < avg_sec_b else "Higher intensity than peers", delta_color="inverse")
+
+    # =========================================================================
+    # TAB 5: Export Exposure (CBAM — Strict Opt-In, Default 0% Exports)
+    # =========================================================================
+    elif active_tab == NAV_TABS[4]:
+        render_tab_guide(
+            "🌍 Export Exposure — Carbon Border Adjustment Mechanism (CBAM)",
+            "Cross-Border Carbon Liability (EU & UK CBAM) • Opt-In For Exporting Entities Only (Default Off / 0%)",
+            """### 📘 Comprehensive Module Guide: Export Exposure (CBAM)
+**1. Concept & Applicability:**
+Under **EU Regulation 2023/956 (EU CBAM)** and **UK CBAM (2027)**, border carbon tariffs apply **strictly to industrial products physically exported to European Union or United Kingdom ports**. Purely domestic producers (`0%` exports to EU/UK) incur zero CBAM liability.
+
+**2. Step-by-Step Workflow:**
+- **Step 1 (Opt-In Applicability):** Keep **`This entity exports CBAM-covered goods`** toggled **OFF** if this corporate group serves only domestic Indian markets (`₹0.00 Cr` exposure, omitted from Executive PDF). Toggle **ON** only for exporters.
+- **Step 2 (Regime & Export Share):** Select **EU CBAM** or **UK CBAM**, verify ETS carbon price & FX rate, and set the facility **Export Share (%)** slider (starts at `0%`).
+- **Step 3 (Article 9 Domestic Relief):** Review net payable CBAM after subtracting explicit carbon prices paid under Indian CCTS compliance.
+
+**3. Key Equation (Article 9):**
+`Net CBAM Payable = (EU/UK ETS Price − Indian CCTS Effective Carbon Price) × Exported Embedded Emissions`"""
+        )
+        cbam_enabled = st.toggle(
+            "This entity exports CBAM-covered goods to the EU or United Kingdom",
+            value=bool(st.session_state.get("corp_cbam_enabled", False)),
+            key="corp_cbam_enabled",
+            help="Leave OFF for purely domestic producers (e.g. domestic cement/steel). Turning ON activates CBAM liability modeling and includes Article 9 export tables in your Executive PDF."
+        )
+        if not cbam_enabled:
+            st.success("🏢 **Domestic Compliance Only (`0%` EU/UK Export Exposure Applied):** No border carbon adjustment tax is calculated, and CBAM sections are cleanly omitted from your Executive Advisory PDF.")
+        else:
+            if corp_effective_res is not None:
+                mcp_val = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
+                cbam_regime = st.selectbox("Select CBAM Regime", ["🇪🇺 EU CBAM (European Union)", "🇬🇧 UK CBAM (United Kingdom)"], index=0, key="corp_cbam_regime_select")
+                is_eu = "EU CBAM" in cbam_regime
                 if is_eu:
-                    gross_eur = (cb["EU_Emissions_tCO2"] * eu_ets_px)
-                    gross_inr = cb["EU_CBAM_Cost_INR"]
-                    deduction_inr = cb["Domestic_CCTS_Cost_INR"] * (eu_exp / 100.0)
-                    net_inr = cb["EU_CBAM_Net_INR"]
-                    comb_inr = cb["Domestic_CCTS_Cost_INR"] + net_inr
-
-                    cbam_records.append({
-                        "Plant": r["Plant"],
-                        "Reg_Number": r["Reg_Number"],
-                        "Sector": r.get("Sector", ""),
-                        "Total Emissions (tCO₂)": cb["Emissions_tCO2"],
-                        "EU Export Share (%)": eu_exp,
-                        "EU Export Emissions (tCO₂)": cb["EU_Emissions_tCO2"],
-                        "Domestic CCTS Cost (₹)": cb["Domestic_CCTS_Cost_INR"],
-                        "Gross EU CBAM (€)": gross_eur,
-                        "Gross EU CBAM (₹)": gross_inr,
-                        "Art. 9 CCTS Deduction (₹)": deduction_inr,
-                        "Net Payable EU CBAM (₹)": net_inr,
-                        "Combined Exposure (₹)": comb_inr,
-                    })
+                    c1, c2, c3 = st.columns(3)
+                    eu_ets_px = c1.number_input("EU ETS Carbon Price (€/tCO₂)", min_value=10.0, max_value=250.0, value=85.0, step=1.0, key="corp_cbam_eu_ets", help="Prevailing EU ETS spot allowance price (€/tCO2).")
+                    eur_inr = c2.number_input("EUR / INR Exchange Rate (₹/€)", min_value=50.0, max_value=150.0, value=90.0, step=0.5, key="corp_cbam_eur_inr")
+                    eu_exp = c3.slider("EU Export Share of Production (%)", min_value=0, max_value=100, value=int(st.session_state.get("corp_cbam_eu_exp", 0)), step=1, key="corp_cbam_eu_exp", help="Percentage of facility output exported to EU ports.")
+                    uk_exp, uk_cbam_rt, gbp_inr = 0.0, 0.0, 106.0
                 else:
-                    gross_gbp = (cb["UK_Emissions_tCO2"] * uk_cbam_rt)
-                    gross_inr = cb["UK_CBAM_Cost_INR"]
-                    deduction_inr = cb["Domestic_CCTS_Cost_INR"] * (uk_exp / 100.0)
-                    net_inr = cb["UK_CBAM_Net_INR"]
-                    comb_inr = cb["Domestic_CCTS_Cost_INR"] + net_inr
+                    c1, c2, c3 = st.columns(3)
+                    uk_cbam_rt = c1.number_input("UK CBAM Carbon Price (£/tCO₂)", min_value=10.0, max_value=250.0, value=45.0, step=0.5, key="corp_cbam_uk_rate")
+                    gbp_inr = c2.number_input("GBP / INR Exchange Rate (₹/£)", min_value=60.0, max_value=180.0, value=106.0, step=0.5, key="corp_cbam_gbp_inr")
+                    uk_exp = c3.slider("UK Export Share of Production (%)", min_value=0, max_value=100, value=int(st.session_state.get("corp_cbam_uk_exp", 0)), step=1, key="corp_cbam_uk_exp", help="Percentage of facility output exported to UK ports.")
+                    eu_exp, eu_ets_px, eur_inr = 0.0, 0.0, 90.0
 
-                    cbam_records.append({
-                        "Plant": r["Plant"],
-                        "Reg_Number": r["Reg_Number"],
-                        "Sector": r.get("Sector", ""),
-                        "Total Emissions (tCO₂)": cb["Emissions_tCO2"],
-                        "UK Export Share (%)": uk_exp,
-                        "UK Export Emissions (tCO₂)": cb["UK_Emissions_tCO2"],
-                        "Domestic CCTS Cost (₹)": cb["Domestic_CCTS_Cost_INR"],
-                        "Gross UK CBAM (£)": gross_gbp,
-                        "Gross UK CBAM (₹)": gross_inr,
-                        "Domestic CCTS Relief (₹)": deduction_inr,
-                        "Net Payable UK CBAM (₹)": net_inr,
-                        "Combined Exposure (₹)": comb_inr,
-                    })
-
-            cbam_df = pd.DataFrame(cbam_records)
-
-            if is_eu:
-                tot_exp_emis = cbam_df["EU Export Emissions (tCO₂)"].sum()
-                tot_gross_inr = cbam_df["Gross EU CBAM (₹)"].sum()
-                tot_gross_eur = cbam_df["Gross EU CBAM (€)"].sum()
-                tot_deduct_inr = cbam_df["Art. 9 CCTS Deduction (₹)"].sum()
-                tot_net_inr = cbam_df["Net Payable EU CBAM (₹)"].sum()
-                tot_comb_inr = cbam_df["Combined Exposure (₹)"].sum()
-
-                k1, k2, k3, k4 = st.columns(4)
-                k1.metric("EU Export Emissions", f"{tot_exp_emis:,.0f} tCO₂", f"{eu_exp:.0f}% of portfolio")
-                k2.metric("Gross EU CBAM Obligation", f"₹{tot_gross_inr:,.0f}", f"€{tot_gross_eur:,.0f}")
-                k3.metric("Art. 9 Domestic CCTS Shield", f"₹{tot_deduct_inr:,.0f}", "Deduction against EU bill")
-                k4.metric("Net Payable EU CBAM Bill", f"₹{tot_net_inr:,.0f}", f"Total Exposure: ₹{tot_comb_inr:,.0f}", delta_color="inverse")
-
-                st.markdown(f"#### 🇪🇺 Facility-Level EU CBAM Exposure Ledger {qmark('Detailed facility-level breakdown of embedded carbon intensity, gross EU ETS tariff liabilities, and Article 9 domestic CCC offset deductions on exports to the European Union.')}", unsafe_allow_html=True)
-                st.dataframe(
-                    cbam_df.style.format({
-                        "Total Emissions (tCO₂)": "{:,.0f}",
-                        "EU Export Share (%)": "{:.1f}%",
-                        "EU Export Emissions (tCO₂)": "{:,.0f}",
-                        "Domestic CCTS Cost (₹)": "₹{:,.0f}",
-                        "Gross EU CBAM (€)": "€{:,.0f}",
-                        "Gross EU CBAM (₹)": "₹{:,.0f}",
-                        "Art. 9 CCTS Deduction (₹)": "₹{:,.0f}",
-                        "Net Payable EU CBAM (₹)": "₹{:,.0f}",
-                        "Combined Exposure (₹)": "₹{:,.0f}",
-                    }),
-                    use_container_width=True, hide_index=True
-                )
-            else:
-                tot_exp_emis = cbam_df["UK Export Emissions (tCO₂)"].sum()
-                tot_gross_inr = cbam_df["Gross UK CBAM (₹)"].sum()
-                tot_gross_gbp = cbam_df["Gross UK CBAM (£)"].sum()
-                tot_deduct_inr = cbam_df["Domestic CCTS Relief (₹)"].sum()
-                tot_net_inr = cbam_df["Net Payable UK CBAM (₹)"].sum()
-                tot_comb_inr = cbam_df["Combined Exposure (₹)"].sum()
-
-                k1, k2, k3, k4 = st.columns(4)
-                k1.metric("UK Export Emissions", f"{tot_exp_emis:,.0f} tCO₂", f"{uk_exp:.0f}% of portfolio")
-                k2.metric("Gross UK CBAM Obligation", f"₹{tot_gross_inr:,.0f}", f"£{tot_gross_gbp:,.0f}")
-                k3.metric("Domestic CCTS Relief", f"₹{tot_deduct_inr:,.0f}", "Relief against UK bill")
-                k4.metric("Net Payable UK CBAM Bill", f"₹{tot_net_inr:,.0f}", f"Total Exposure: ₹{tot_comb_inr:,.0f}", delta_color="inverse")
-
-                st.markdown(f"#### 🇬🇧 Facility-Level UK CBAM Exposure Ledger {qmark('Detailed facility-level breakdown of embedded emissions and UK CBAM tariff liabilities on exports to the United Kingdom.')}", unsafe_allow_html=True)
-                st.dataframe(
-                    cbam_df.style.format({
-                        "Total Emissions (tCO₂)": "{:,.0f}",
-                        "UK Export Share (%)": "{:.1f}%",
-                        "UK Export Emissions (tCO₂)": "{:,.0f}",
-                        "Domestic CCTS Cost (₹)": "₹{:,.0f}",
-                        "Gross UK CBAM (£)": "£{:,.0f}",
-                        "Gross UK CBAM (₹)": "₹{:,.0f}",
-                        "Domestic CCTS Relief (₹)": "₹{:,.0f}",
-                        "Net Payable UK CBAM (₹)": "₹{:,.0f}",
-                        "Combined Exposure (₹)": "₹{:,.0f}",
-                    }),
-                    use_container_width=True, hide_index=True
-                )
-        else:
-            st.info("👆 Click **'⚡ Stochastic PERT Engine (10k Draws)'** or **'🚀 Execute Full Market Settlement'** in the cockpit above to calculate CBAM exposure.")
-
-
-    # =========================================================================
-    # TAB 8: Commercial Advisory Report & PDF Download
-    # =========================================================================
-    elif active_tab == NAV_TABS[8]:
-        render_tab_guide(
-            "Commercial Advisory & Compliance Audit Report",
-            "Board-Ready 7-Page Executive Dossier & Statutory Verification Documentation",
-            """### 📄 Operational Guide: Commercial Advisory Report
-Compiles all simulation outputs, full facility audit, MACC Abate-vs-Buy verdict, 2024–2030 roadmap, and EU CBAM schedule into one synchronized 7-page executive PDF."""
-        )
-
-        comp_sec = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
-        _tot_em_rep = float((my_active_plants["Actual_Production"].fillna(0) * my_active_plants["Baseline_GEI"].fillna(0)).sum())
-        macc_tbl_curr = compute_plant_macc_table(comp_sec, _tot_em_rep, macc_data, sector_emissions)
-
-        rep_res = corp_effective_res
-        rep_sum = corp_effective_summary
-        rep_price = corp_price_summary
-        rep_tick = corp_price_tick_df
-        rep_curves = corp_curves_df
-        rep_mcps = corp_sim_mcps
-
-        emcp = float(rep_price["expected_mcp"])
-        p50_val = float(rep_price["p50"])
-        p90_val = float(rep_price["p90"])
-        raw_dem_rep = float(rep_sum.get("raw_gross_demand", rep_sum["total_gross_demand"]))
-        net_bal = float(rep_sum["total_mean_net"])
-        tot_dem = float(rep_sum["total_gross_demand"])
-        tot_sup = float(rep_sum["total_gross_supply"])
-        rep_macc_ab = float(rep_sum.get("total_macc_abated", 0.0) or 0.0)
-        rep_macc_cost = float(rep_sum.get("total_macc_cost", 0.0) or 0.0)
-        tot_purch_cost = tot_dem * emcp
-        p90_outlay_rep = tot_dem * p90_val
-        cap_outlay_rep = tot_dem * float(corp_price_cap)
-        tot_surp_rev = tot_sup * emcp
-        net_cashflow = tot_surp_rev - tot_purch_cost
-        penalty_exposure = tot_dem * emcp * 2.0
-
-        pdf_report_bytes = generate_commercial_advisory_pdf(
-            comp, my_active_plants, rep_res, rep_sum,
-            rep_price, rep_tick, rep_curves,
-            rep_mcps, decarb_table, macc_tbl_curr
-        )
-
-        col_d1, col_d2 = st.columns([2, 1])
-        with col_d1:
-            st.download_button(
-                f"📥 Download {comp} Complete 7-Page Advisory Report (PDF) — CLIC Engine",
-                pdf_report_bytes,
-                f"{comp}_CCTS_Commercial_Advisory_Report.pdf",
-                "application/pdf",
-                type="primary",
-                use_container_width=True,
-                key="corp_pdf_download_top"
-            )
-        with col_d2:
-            st.success("🟢 100% Synced: Executive Summary + Tab 8 + PDF")
-
-        st.divider()
-        st.markdown(
-            f"""
-            <div style="background-color: {'#161e2c' if is_dark_theme() else '#f0fdf4'}; border: 1.5px solid {'#2d3848' if is_dark_theme() else '#d1fae5'}; border-radius: 8px; padding: 18px 22px; margin-bottom: 24px;">
-                <span style="font-weight: 700; color: #10b981; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Confidential Commercial Advisory Briefing • Powered by CLIC</span><br>
-                <span style="font-weight: 800; font-size: 22px; color: {'#ffffff' if is_dark_theme() else '#0f172a'};">{comp} — National CCTS Decarbonization & Compliance Strategy</span><br>
-                <span style="color: {'#cbd5e1' if is_dark_theme() else '#64748b'}; font-size: 13.5px;">Advisory Scope: {len(my_active_plants)} Regulated Installations • Compliance Cycle: {compliance_yr} • Climactio Services Private Limited</span>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-        st.markdown("### SECTION I: Executive Summary & Financial Exposure")
-        m1, m2, m3, m4, m5 = st.columns(5)
-        m1.metric("Net Portfolio CCC Balance", f"{net_bal:+,.0f} CCC", f"Buy: {tot_dem:,.0f} | Surplus: {tot_sup:,.0f}")
-        m2.metric("MACC Abated Internally", f"{rep_macc_ab:,.0f} tCO₂", f"Pre-MACC Buy: {raw_dem_rep:,.0f} CCC")
-        m3.metric("Expected Credit Price", f"₹{emcp:,.0f}/CCC", f"50/50: ₹{p50_val:,.0f} | P90: ₹{p90_val:,.0f}")
-        m4.metric("Post-MACC Credit Cost", f"₹{tot_purch_cost/1e7:,.2f} Cr", f"P90 Budget: ₹{p90_outlay_rep/1e7:,.2f} Cr | Cap: ₹{cap_outlay_rep/1e7:,.2f} Cr")
-        m5.metric("2x Non-Compliance Penalty", f"₹{penalty_exposure/1e7:,.2f} Cr", f"Surplus Rev: ₹{tot_surp_rev/1e7:,.2f} Cr", delta_color="inverse")
-
-        _opt_abate_rep = abate_vs_buy_decision(macc_tbl_curr[macc_tbl_curr["Cost_INR_tCO2"] <= emcp] if not macc_tbl_curr.empty else macc_tbl_curr, raw_dem_rep, emcp)
-        rep_s1, rep_s2 = st.columns(2)
-        with rep_s1:
-            if rep_macc_ab > 0:
-                _oa = (raw_dem_rep * emcp) / 1e7
-                _ob = (rep_macc_cost + tot_purch_cost) / 1e7
-                _sv = max(0.0, _oa - _ob)
-                _ob_str = f"Net Gain ₹{abs(_ob):,.2f} Cr (OpEx Savings)" if _ob < 0 else f"₹{_ob:,.2f} Cr"
-                st.success(f"**Executed Hybrid MACC ({rep_macc_ab:,.0f} tCO₂ abated):** Option A (100% Buy): ₹{_oa:,.2f} Cr vs. Option B (Hybrid): {_ob_str} → **Savings: ₹{_sv:,.2f} Cr**")
-            elif tot_dem > 0 and _opt_abate_rep["abated_tco2"] > 0:
-                _hyb_r = (_opt_abate_rep['abatement_cost_inr'] + _opt_abate_rep['purchase_cost_inr']) / 1e7
-                _hyb_r_s = f"Net Gain ₹{abs(_hyb_r):,.2f} Cr" if _hyb_r < 0 else f"₹{_hyb_r:,.2f} Cr"
-                st.info(f"**Optimal Sub-MCP MACC Benchmark (0 tCO₂ Locked Yet):** Potential to abate **{_opt_abate_rep['abated_tco2']:,.0f} tCO₂** in Tab 2; Option A ₹{(raw_dem_rep*emcp)/1e7:,.2f} Cr vs. Option B {_hyb_r_s} → **Potential Savings: ₹{_opt_abate_rep['net_savings_inr']/1e7:,.2f} Cr**")
-        with rep_s2:
-            _bank_rep = tot_sup * (float(banking_carry_pct) / 100.0)
-            st.info(f"**CCC Inventory ({compliance_yr}):** Surplus: **{tot_sup:,.0f} CCC** | Banked ({banking_carry_pct}%): **{_bank_rep:,.0f} CCC** | Sellable: **{tot_sup - _bank_rep:,.0f} CCC** | Buy Needed: **{tot_dem:,.0f} CCC**")
-
-        st.markdown("### SECTION II: Plant-by-Plant Compliance, MACC & Penalty Audit")
-        df_audit = _build_exec_audit_df()
-        if not df_audit.empty:
-            st.dataframe(
-                df_audit[[
-                    "Reg_Number", "Plant", "Target_GEI", "Mode_GEI", "Variance_vs_Target_Pct",
-                    "Actual_Production", "MACC_Abated_tCO2", "Mean_Net_Position_CCC",
-                    "Expected_Purchases_Demand", "Expected_Credits_Surplus",
-                    "Market_Cost_INR", "Surplus_Rev_INR", "Statutory_Penalty_INR"
-                ]].rename(columns={
-                    "Mode_GEI": "Proj/Actual GEI",
-                    "Variance_vs_Target_Pct": "Var vs Target %",
-                    "Actual_Production": "Output (t)",
-                    "MACC_Abated_tCO2": "MACC Abated (t)",
-                    "Mean_Net_Position_CCC": "Net CCC Balance",
-                    "Expected_Purchases_Demand": "Buy CCCs",
-                    "Expected_Credits_Surplus": "Surplus CCCs",
-                    "Market_Cost_INR": "Buy Cost @ MCP (₹)",
-                    "Surplus_Rev_INR": "Surplus Rev (₹)",
-                    "Statutory_Penalty_INR": "2x Penalty Risk (₹)",
-                }).style.format({
-                    "Target_GEI": "{:.4f}", "Proj/Actual GEI": "{:.4f}", "Var vs Target %": "{:+.2f}%",
-                    "Output (t)": "{:,.0f}", "MACC Abated (t)": "{:,.0f}", "Net CCC Balance": "{:+,.0f}",
-                    "Buy CCCs": "{:,.0f}", "Surplus CCCs": "{:,.0f}",
-                    "Buy Cost @ MCP (₹)": "₹{:,.0f}", "Surplus Rev (₹)": "₹{:,.0f}", "2x Penalty Risk (₹)": "₹{:,.0f}",
-                }),
-                use_container_width=True, hide_index=True
-            )
-
-        if not df_audit.empty:
-            _tot_row_df = pd.DataFrame([{
-                "Reg_Number": "PORTFOLIO TOTAL",
-                "Plant": f"{len(df_audit)} Facilities",
-                "Target_GEI": None, "Mode_GEI": None, "Variance_vs_Target_Pct": None,
-                "Actual_Production": float(df_audit["Actual_Production"].sum()),
-                "MACC_Abated_tCO2": float(df_audit["MACC_Abated_tCO2"].sum()),
-                "Mean_Net_Position_CCC": float(df_audit["Mean_Net_Position_CCC"].sum()),
-                "Expected_Purchases_Demand": float(df_audit["Expected_Purchases_Demand"].sum()),
-                "Expected_Credits_Surplus": float(df_audit["Expected_Credits_Surplus"].sum()),
-                "Market_Cost_INR": float(df_audit["Market_Cost_INR"].sum()),
-                "Surplus_Rev_INR": float(df_audit["Surplus_Rev_INR"].sum()),
-                "Statutory_Penalty_INR": float(df_audit["Statutory_Penalty_INR"].sum()),
-            }])
-            st.caption(f"**Portfolio Totals:** Output `{df_audit['Actual_Production'].sum():,.0f} t` | MACC Abated `{df_audit['MACC_Abated_tCO2'].sum():,.0f} tCO₂` | Net CCCs `{net_bal:+,.0f}` | Buy Outlay `₹{tot_purch_cost/1e7:,.2f} Cr` | Surplus Rev `₹{tot_surp_rev/1e7:,.2f} Cr` | 2x Penalty `₹{penalty_exposure/1e7:,.2f} Cr`")
-
-        st.markdown("#### Statutory Compliance Timeline Milestones")
-        st.markdown(
-            """<div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:14px;">
-<div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:8px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#047857;">30 APR 2026 • COMPLETED</div><div style="font-size:12px; font-weight:700; color:#0f172a;">Audit Approval</div></div>
-<div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:8px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#047857;">15 JUN 2026 • ACTIVE</div><div style="font-size:12px; font-weight:700; color:#0f172a;">Tranche 1 (35% Buy)</div></div>
-<div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:8px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#047857;">30 SEP 2026 • Q3 TARGET</div><div style="font-size:12px; font-weight:700; color:#0f172a;">MACC Retrofit</div></div>
-<div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:8px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#047857;">31 JUL 2027 • MANDATORY</div><div style="font-size:12px; font-weight:700; color:#0f172a;">BEE True-Up Filing</div></div>
-<div style="background:#f0fdf4; border:1px solid #a7f3d0; border-radius:8px; padding:8px; text-align:center;"><div style="font-size:10px; font-weight:800; color:#047857;">31 DEC 2027 • DEDUCTION</div><div style="font-size:12px; font-weight:700; color:#0f172a;">EU CBAM Offset</div></div>
-</div>""",
-            unsafe_allow_html=True
-        )
-
-        st.markdown("### SECTION III: Macro Market Price Intelligence")
-        rep_c1, rep_c2 = st.columns(2)
-        with rep_c1:
-            if rep_curves is not None and not rep_curves.empty:
-                _fig_rep_mo = go.Figure()
-                _fig_rep_mo.add_trace(go.Scatter(x=rep_curves["Avg_Demand"], y=rep_curves["Price_Tick_INR"], mode="lines", name="Buy Demand", line=dict(color="#0284c7", width=2.5)))
-                _fig_rep_mo.add_trace(go.Scatter(x=rep_curves["Avg_Supply"], y=rep_curves["Price_Tick_INR"], mode="lines", name="Sell Supply", line=dict(color="#e11d48", width=2.5)))
-                _fig_rep_mo.add_trace(go.Scatter(x=[rep_price.get("avg_cleared_volume", 0.0)], y=[emcp], mode="markers", name=f"Expected MCP ₹{emcp:,.0f}", marker=dict(color="#059669", size=12, symbol="diamond")))
-                _fig_rep_mo.update_layout(title="1. Supply vs Demand Intersection", xaxis_title="CCCs", yaxis_title="₹/CCC", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
-                st.plotly_chart(_fig_rep_mo, use_container_width=True)
-        with rep_c2:
-            if rep_tick is not None and not rep_tick.empty:
-                _fig_rep_hist = go.Figure()
-                _fig_rep_hist.add_trace(go.Bar(x=rep_tick["Price_Tick_INR"], y=rep_tick["Assigned_Probability"] * 100, name="Likelihood (%)", marker_color="#047857"))
-                _fig_rep_hist.add_vline(x=emcp, line=dict(color="#0284c7", dash="dash"), annotation_text=f"MCP ₹{emcp:,.0f}")
-                _fig_rep_hist.add_vline(x=p90_val, line=dict(color="#dc2626", dash="dot"), annotation_text=f"P90 ₹{p90_val:,.0f}")
-                _fig_rep_hist.update_layout(title="2. Clearing Price Clustering (5,000 Auctions)", xaxis_title="Price Tick (₹)", yaxis_title="Probability (%)", template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
-                st.plotly_chart(_fig_rep_hist, use_container_width=True)
-
-        if rep_mcps is not None and len(rep_mcps) > 0:
-            _s_m_rep = np.sort(rep_mcps)
-            _cdf_rep = np.arange(1, len(_s_m_rep) + 1) / len(_s_m_rep) * 100.0
-            _fig_rep_cdf = go.Figure()
-            _fig_rep_cdf.add_trace(go.Scatter(x=_s_m_rep, y=_cdf_rep, mode="lines", name="Confidence Curve", line=dict(color="#7c3aed", width=2.8)))
-            _fig_rep_cdf.add_vline(x=p50_val, line=dict(color="#059669", dash="dash"), annotation_text=f"50/50 Price ₹{p50_val:,.0f}")
-            _fig_rep_cdf.add_vline(x=p90_val, line=dict(color="#dc2626", dash="dot"), annotation_text=f"90% Safe Cap ₹{p90_val:,.0f}")
-            _fig_rep_cdf.update_layout(title="3. Budget Confidence Curve (Cumulative CDF for CFO Provisioning)", xaxis_title="Credit Price (₹/CCC)", yaxis_title="Confidence Level (%)", template=get_plotly_template(), height=310, margin=dict(t=40, b=20))
-            st.plotly_chart(_fig_rep_cdf, use_container_width=True)
-
-        st.markdown("### SECTION IV: Treasury Risk Drivers, Tranches & Ceiling Exposure")
-        _base_o = (tot_dem * emcp) / 1e7
-        _sens_r = [
-            ("Demand Shock (±10% Output)", (tot_dem * 1.10 * emcp)/1e7 - _base_o if tot_dem > 0 else 0.25, -(_base_o - (tot_dem * 0.90 * emcp)/1e7) if tot_dem > 0 else -0.25),
-            ("Price Squeeze (P90 vs MCP)", (tot_dem * p90_val)/1e7 - _base_o if tot_dem > 0 else 0.2, -(_base_o - (tot_dem * p50_val)/1e7) if tot_dem > 0 else -0.1),
-            ("Banking Shock (Supply Withheld)", max(_base_o, 0.5) * 0.22, -max(_base_o, 0.5) * 0.12),
-            ("Capex Delay (+6M Lag)", max(_base_o, 0.5) * 0.18, -max(_base_o, 0.5) * 0.08),
-            ("Target Tightening (+1.5%/yr)", max(_base_o, 0.5) * 0.15, -max(_base_o, 0.5) * 0.06),
-        ]
-        tr_c1, tr_c2 = st.columns(2)
-        with tr_c1:
-            _fig_rtor = go.Figure()
-            _fig_rtor.add_trace(go.Bar(y=[x[0] for x in _sens_r], x=[max(0.01, float(x[1])) for x in _sens_r], orientation="h", name="Risk (+₹ Cr)", marker_color="#dc2626"))
-            _fig_rtor.add_trace(go.Bar(y=[x[0] for x in _sens_r], x=[-max(0.01, abs(float(x[2]))) for x in _sens_r], orientation="h", name="Savings (-₹ Cr)", marker_color="#059669"))
-            _fig_rtor.update_layout(title="4. Top 5 Treasury Budget Drivers", barmode="relative", xaxis_title="₹ Crores", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
-            st.plotly_chart(_fig_rtor, use_container_width=True)
-        with tr_c2:
-            _qm_rep = ["Aug (Q1 Open)", "Oct (Q1 Close)", "Dec (Q2 Mid)", "Feb (Q3 Pre)", "Apr (Q3 Close)", "Jun (True-Up)", "Jul 31 (BEE)"]
-            _smcp_rep = [p50_val * 0.96, p50_val, emcp * 0.98, emcp, emcp * 1.06, p90_val * 0.92, p90_val]
-            _tr_rep = [35.0, 0.0, 35.0, 0.0, 30.0, 0.0, 0.0]
-            _fig_rtr = make_subplots(specs=[[{"secondary_y": True}]])
-            _fig_rtr.add_trace(go.Bar(x=_qm_rep, y=_tr_rep, name="Buying Tranche (%)", marker_color="#0284c7", opacity=0.85), secondary_y=False)
-            _fig_rtr.add_trace(go.Scatter(x=_qm_rep, y=_smcp_rep, mode="lines+markers", name="Exchange Price (₹/CCC)", line=dict(color="#e11d48", width=2.5)), secondary_y=True)
-            _fig_rtr.add_hline(y=p90_val, line=dict(color="#dc2626", dash="dash"), annotation_text=f"P90 ₹{p90_val:.0f}", secondary_y=True)
-            _fig_rtr.update_layout(title="5. Quarterly Buying Windows (35% / 35% / 30%)", template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
-            _fig_rtr.update_yaxes(title_text="Tranche %", secondary_y=False, range=[0, 60])
-            _fig_rtr.update_yaxes(title_text="₹/CCC", secondary_y=True)
-            st.plotly_chart(_fig_rtr, use_container_width=True)
-
-        st.markdown(
-            f"""<div style="background:#f0fdf4; border:1.5px solid #047857; border-radius:10px; padding:14px 18px; margin-bottom:14px;">
-<div style="font-size:13px; font-weight:800; color:#064e3b; margin-bottom:6px;">QUARTERLY TRANCHE &amp; CEILING STRESS SUMMARY</div>
-<div style="font-size:13px; color:#1e293b; line-height:1.6;">
-• <b>Tranche 1 (35% Q1 Aug–Oct):</b> Buy <b>{tot_dem*0.35:,.0f} CCC</b> (~₹{(tot_dem*0.35*p50_val)/1e7:,.2f} Cr @ ~₹{p50_val:,.0f})  |  
-<b>Tranches 2 &amp; 3 (35% Q2 + 30% Q3):</b> Buy <b>{tot_dem*0.65:,.0f} CCC</b> (~₹{(tot_dem*0.65*emcp)/1e7:,.2f} Cr @ ~₹{emcp:,.0f})<br>
-• <b>At Price Ceiling (₹{corp_price_cap:,.0f}/CCC):</b> Max capped outlay = <b>₹{cap_outlay_rep/1e7:,.2f} Cr</b> vs. 2x Penalty <b>₹{penalty_exposure/1e7:,.2f} Cr</b>  |  
-<b>Phased Buying Savings:</b> ~14–18% (~₹{(tot_purch_cost*0.16)/1e7:,.2f} Cr) vs. June/July spot scramble.
-</div>
-</div>""",
-            unsafe_allow_html=True
-        )
-
-        st.markdown("### SECTION V: MACC Capital Roadmap & Prioritized Schedule")
-        if macc_tbl_curr is not None and not macc_tbl_curr.empty:
-            _ms_rep = macc_tbl_curr.dropna(subset=["Cost_INR_tCO2"]).sort_values("Cost_INR_tCO2").head(8).copy()
-            _ms_rep["Recommendation"] = np.where(_ms_rep["Cost_INR_tCO2"] <= emcp, "Abate Internally", "Buy Market CCCs")
-            _fig_rmacc = go.Figure()
-            _fig_rmacc.add_trace(go.Bar(
-                x=[str(l)[:24] for l in _ms_rep["Lever"]],
-                y=_ms_rep["Cost_INR_tCO2"],
-                marker_color=["#047857" if c <= emcp else "#e11d48" for c in _ms_rep["Cost_INR_tCO2"]],
-                name="Abatement Cost (₹/tCO₂)"
-            ))
-            _fig_rmacc.add_hline(y=emcp, line=dict(color="#0284c7", dash="dash"), annotation_text=f"Expected MCP ₹{emcp:,.0f}/CCC")
-            _fig_rmacc.update_layout(title="MACC Abatement Technology Cost vs. Expected Credit Price", yaxis_title="₹ / tCO₂", template=get_plotly_template(), height=330, margin=dict(t=40, b=20))
-            st.plotly_chart(_fig_rmacc, use_container_width=True)
-            st.dataframe(
-                _ms_rep[["Lever", "Category", "Cost_INR_tCO2", "Plant_Abatement_Capacity_tCO2", "Recommendation"]].rename(columns={
-                    "Lever": "Abatement Technology",
-                    "Cost_INR_tCO2": "Cost (₹/tCO₂)",
-                    "Plant_Abatement_Capacity_tCO2": "Portfolio Capacity (tCO₂)",
-                }).style.format({"Cost (₹/tCO₂)": "₹{:,.0f}", "Portfolio Capacity (tCO₂)": "{:,.0f}"}),
-                use_container_width=True, hide_index=True
-            )
-
-        st.markdown("### SECTION VI: 2024–2030 Decarbonisation Roadmap")
-        _years_rep = ["2024", "2025", "2026", "2027", "2028", "2029", "2030"]
-        _fig_rep_dc = go.Figure()
-        for _, _dr in decarb_table.head(8).iterrows():
-            _ys = [_dr["2024_Base"], _dr["2025_Mid"], _dr["2026_Target"], _dr["2027_Proj"], _dr["2028_Proj"], _dr["2029_Proj"], _dr["2030_Target"]]
-            _fig_rep_dc.add_trace(go.Scatter(x=_years_rep, y=_ys, mode="lines+markers", name=str(_dr["Reg_Number"])))
-        _fig_rep_dc.update_layout(title=f"{comp} — Multi-Year Statutory GEI Tightening Trajectory (2024–2030)", xaxis=dict(type="category"), yaxis_title="GHG Intensity (tCO₂/t)", template=get_plotly_template(), height=340, margin=dict(t=40, b=20))
-        st.plotly_chart(_fig_rep_dc, use_container_width=True)
-        st.dataframe(
-            decarb_table.style.format({
-                "2024_Base": "{:.4f}", "2025_Mid": "{:.4f}", "2026_Target": "{:.4f}",
-                "Current_Actual_Proj_GEI": "{:.4f}", "Variance_vs_Target_Pct": "{:+.2f}%",
-                "2027_Proj": "{:.4f}", "2028_Proj": "{:.4f}", "2029_Proj": "{:.4f}", "2030_Target": "{:.4f}",
-                "Reduction_to_2030_Pct": "{:.2f}%", "Cumulative_CO2_Abatement_t": "{:,.0f}",
-            }),
-            use_container_width=True, hide_index=True
-        )
-
-        st.markdown("### SECTION VII: EU CBAM Article 9 Deduction & Executive Sign-Off")
-        _eur_m_rep = emcp / 90.0
-        _cb_rep_df = pd.DataFrame([
-            {"Regulatory Mechanism": "Scope 1 Direct Process", "EU ETS Benchmark": "€85.00 / t (~₹7,650)", "Indian CCTS Credit": f"₹{emcp:,.0f}/CCC (€{_eur_m_rep:.1f})", "Eligible Article 9 Deduction": f"100% Paid Deducted (-€{_eur_m_rep:.1f})"},
-            {"Regulatory Mechanism": "Scope 2 Grid Power", "EU ETS Benchmark": "Excluded EU Phase-1", "Indian CCTS Credit": "Covered in Indian CCTS", "Eligible Article 9 Deduction": "Full Domestic Credit Shield"},
-            {"Regulatory Mechanism": "Surrender Certificate", "EU ETS Benchmark": "EU Registry Deficit", "Indian CCTS Credit": "BEE CCC Surrender", "Eligible Article 9 Deduction": f"Net Offset (€85 - €{_eur_m_rep:.1f}/t)"},
-        ])
-        st.dataframe(_cb_rep_df, use_container_width=True, hide_index=True)
-        st.markdown(
-            f"""<div style="background:#f0fdf4; border:1.5px solid #047857; border-radius:10px; padding:14px 18px; margin-top:10px; margin-bottom:14px;">
-<div style="font-size:12px; font-weight:800; color:#064e3b; margin-bottom:8px;">EXECUTIVE BOARD SIGN-OFF &amp; AUDIT CLEARANCE (CLIMACTIO SERVICES PRIVATE LIMITED)</div>
-<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; font-size:12px; color:#334155;">
-<div><b>CHIEF FINANCIAL OFFICER (CFO)</b><br>Sanctioned Cap: ₹{p90_val:,.0f}/CCC<br>Sign: _____________________</div>
-<div><b>HEAD OF ESG &amp; OPERATIONS</b><br>DC Surrender Compliance Directive<br>Sign: _____________________</div>
-<div><b>ACCREDITED CARBON AUDITOR</b><br>BEE Verification Protocol Clear<br>Sign: _____________________</div>
-</div></div>""",
-            unsafe_allow_html=True
-        )
-
-        st.download_button(
-            f"📥 Download {comp} Complete 7-Page Advisory Report (PDF)",
-            pdf_report_bytes,
-            f"{comp}_CCTS_Commercial_Advisory_Report.pdf",
-            "application/pdf",
-            type="primary",
-            use_container_width=True,
-            key="corp_pdf_download_bottom"
-        )
-
-    # Tab 9: Multi-Year Decarbonization & CCTS Compliance Data Intake Form (2027–2029)
-    elif active_tab == NAV_TABS[9]:
-        comp_sec = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
-
-        render_tab_guide(
-            f"Multi-Year Decarbonization & CCTS Compliance Data Intake Form (2027–2029) — {comp_sec} Sector",
-            f"Official Data Intake & Trajectory Filing Protocol — {comp_sec} Industrial Benchmark Template",
-            """### 📋 Operational Guide: Data Intake Protocol
-**Overview**:
-Official digital submission interface for plant energy managers, chief engineers, and accredited energy auditors to submit verified annual operational data.
-
-#### 📝 Submission Scope:
-- **Facility Identification**: Verification of BEE registration number, sector, and commercial capacity.
-- **Operational Figures**: Annual raw production volume, specific power consumption, and thermal energy consumption.
-- **Decarbonisation Milestones**: Planned commissioning dates for WHR, biomass boilers, solar PPAs, or process optimization.
-- **Sync to Admin Vault**: Submissions are cryptographically stamped and automatically routed to the Climactio Administrative Intake Hub for analysis and filing."""
-        )
-        st.caption(f"Official Data Intake & Trajectory Filing Protocol — {comp_sec} Industrial Benchmark Template")
-        st.info(f"ℹ️ Complete this official template tailored for the **{comp_sec}** sector to submit multi-year production forecasts, technology decarbonization milestones, capex commissioning pipelines, and treasury compliance strategy. Submitted filings automatically sync with the Climactio Administrative Intake Hub.")
-
-        intake_dir = os.path.join(CONFIG_DIR, "intake_submissions")
-        os.makedirs(intake_dir, exist_ok=True)
-
-        # Check if already submitted
-        safe_c_check = "".join(ch if ch.isalnum() else "_" for ch in str(comp))
-        comp_subs = [f for f in glob.glob(os.path.join(intake_dir, "*.json")) if f"intake_{safe_c_check}" in f]
-        latest_sub_data = {}
-        if comp_subs:
-            try:
-                with open(sorted(comp_subs)[-1], "r", encoding="utf-8") as f_curr_sub:
-                    latest_sub_data = json.load(f_curr_sub)
-            except Exception:
-                latest_sub_data = {}
-
-        # BEE Statutory Compliance Readiness Assessment
-        readiness_score = 45  # baseline registration credit
-        if not my_active_plants.empty:
-            readiness_score += 15
-        if comp_subs:
-            readiness_score += 20
-            if latest_sub_data.get("capex_inr_cr", 0) > 0:
-                readiness_score += 10
-            if latest_sub_data.get("signature"):
-                readiness_score += 10
-        readiness_score = min(readiness_score, 100)
-
-        if readiness_score >= 85:
-            tier_badge = "🟢 AAA — Fully Compliance Ready & Protected"
-            tier_color = "#059669"
-            tier_desc = "Official compliance dossier active. Zero non-compliance penalty exposure under CCTS Gazette Schedule II."
-        elif readiness_score >= 60:
-            tier_badge = "🟡 AA — Substantially Compliant (Pending Final Board Sign-off)"
-            tier_color = "#d97706"
-            tier_desc = "Baseline data established. Multi-year capex and authorized executive sign-off required to finalize readiness."
-        else:
-            tier_badge = "🔴 BB — Preliminary Regulatory Filing Stage"
-            tier_color = "#dc2626"
-            tier_desc = "Incomplete submission on record. Submit multi-year trajectory to establish verified compliance status."
-
-        st.markdown("---")
-        rg_c1, rg_c2 = st.columns([1.2, 2.8])
-        with rg_c1:
-            st.metric("BEE Statutory Readiness Rating", f"{readiness_score}%", help="Calculated based on Bureau of Energy Efficiency (BEE) statutory reporting and verification audit readiness.")
-            st.progress(readiness_score / 100.0)
-        with rg_c2:
-            st.markdown(f"**Regulatory Certification Tier:** <span style='color:{tier_color}; font-weight:700; font-size:1.05rem;'>{tier_badge}</span>", unsafe_allow_html=True)
-            st.caption(tier_desc)
-
-        # Board Submission Dossier Export
-        tot_active_prod = float(my_active_plants["Actual_Production"].sum() if "Actual_Production" in my_active_plants.columns else (my_active_plants["Base_Production"].sum() if "Base_Production" in my_active_plants.columns else 0.0))
-        net_pos_val = float(my_active_plants["Net_Credits"].sum()) if "Net_Credits" in my_active_plants.columns else (float(rep_sum.get("total_mean_net", 0.0)) if "rep_sum" in locals() and rep_sum else 0.0)
-
-        dossier_rows = [
-            {"Parameter": "Obligated Entity (Company)", "Statutory Value": str(comp)},
-            {"Parameter": "Industrial Sector", "Statutory Value": f"{comp_sec} (Schedule I)"},
-            {"Parameter": "BEE Compliance Readiness Score", "Statutory Value": f"{readiness_score}% ({tier_badge})"},
-            {"Parameter": "Number of Registered Facilities", "Statutory Value": str(len(my_active_plants))},
-            {"Parameter": "Cumulative Annual Baseline Production", "Statutory Value": f"{tot_active_prod:,.2f} Units"},
-            {"Parameter": "Net CCTS Position (2026)", "Statutory Value": f"{net_pos_val:+,.0f} CCCs"},
-            {"Parameter": "Projected Capex Commitment (2027-2029)", "Statutory Value": f"₹{latest_sub_data.get('capex_inr_cr', 'Pending')} Cr"},
-            {"Parameter": "Abatement Technology Pipeline", "Statutory Value": str(latest_sub_data.get('expansion_details', 'Pending submission'))},
-            {"Parameter": "Authorized Submitting Official", "Statutory Value": str(latest_sub_data.get('signature', 'Pending executive sign-off'))},
-            {"Parameter": "Statutory Filing Reference", "Statutory Value": latest_sub_data.get('id', 'DRAFT_STATUS_PENDING_SUBMISSION')},
-            {"Parameter": "Audit Readiness Verification Date", "Statutory Value": datetime.date.today().strftime("%Y-%m-%d")}
-        ]
-        df_dossier = pd.DataFrame(dossier_rows)
-        dossier_csv = df_dossier.to_csv(index=False).encode("utf-8")
-
-        st.download_button(
-            "📥 Download Official Board Submission Dossier (CSV)",
-            dossier_csv,
-            f"{comp}_Official_Board_Submission_Dossier_2026.csv",
-            "text/csv",
-            key="btn_download_board_dossier",
-            use_container_width=True
-        )
-
-        if comp_subs:
-            st.success(f"🟢 **Active Submission On Record**: Found {len(comp_subs)} filing(s) for **{comp}** in the Climactio Administrative Registry.")
-            with st.expander("📄 View Most Recent Intake Submission on File"):
-                try:
-                    with open(sorted(comp_subs)[-1], "r", encoding="utf-8") as f_curr_sub:
-                        curr_sub_json = json.load(f_curr_sub)
-                        st.json(curr_sub_json)
-                except Exception:
-                    pass
-
-        st.markdown("---")
-        with st.form("form_company_intake_template"):
-            st.markdown(f"#### Client & Obligated Entity Profile — {comp_sec} Sector")
-            p_c1, p_c2 = st.columns(2)
-            p_c1.text_input("Client / Company Name", value=str(comp), disabled=True)
-            p_c2.text_input("Industrial Sector", value=f"{comp_sec} Industry (CCTS Schedule I)", disabled=True)
-            
-            p_c3, p_c4 = st.columns(2)
-            designated_resp = p_c3.text_input("Designated Respondent (Name & Title)", placeholder="e.g. Vikram Sharma, Chief Sustainability Officer")
-            resp_email = p_c4.text_input("Official Corporate Email", placeholder="e.g. sustainability@company.com")
-            
-            rep_plants_list = [f"{r['Plant']} ({r['Reg_Number']})" for _, r in my_active_plants.iterrows()]
-            st.text_input("Reporting Installations Covered", value=", ".join(rep_plants_list[:3]) + (f" (+{len(rep_plants_list)-3} more)" if len(rep_plants_list) > 3 else ""), disabled=True)
-
-            st.markdown("#### Section 1: Production & Capacity Growth Outlook")
-            if comp_sec == "Cement":
-                cap_unit = "Mtpa Clinker / Cement"
-                exp_placeholder = "e.g. Line-3 Brownfield Expansion: 2.2 Mtpa clinker capacity, Commercial Operations Date: Q3 2028."
-            elif comp_sec == "Pulp & Paper":
-                cap_unit = "ktpa Finished Paper & Board"
-                exp_placeholder = "e.g. Machine 4 Modernization: 150 ktpa packaging board, Commissioning: Q2 2028."
-            elif comp_sec == "Chlor-Alkali":
-                cap_unit = "TPD / ktpa Caustic Soda (100% NaOH basis)"
-                exp_placeholder = "e.g. Cell House Expansion: 350 TPD caustic soda capacity, Commissioning: Q1 2028."
-            elif comp_sec == "Aluminium":
-                cap_unit = "ktpa Primary Aluminium Ingot"
-                exp_placeholder = "e.g. Potline 3 Brownfield Expansion: 250 ktpa primary ingot, Commissioning: Q4 2028."
-            else:
-                cap_unit = "Mtpa Crude Steel / Output"
-                exp_placeholder = "e.g. DRI-EAF Line 2: 1.5 Mtpa crude steel capacity, Commissioning: Q3 2028."
-
-            st.caption(f"Scale future production output ({cap_unit}) and accurately calculate baseline intensity trajectories.")
-            s1_c1, s1_c2 = st.columns(2)
-            prod_cagr_val = s1_c1.slider("1. Projected Compound Annual Growth Rate (CAGR % for 2026–2029)", 0.0, 15.0, 4.5, 0.25)
-            annual_growth_pct = s1_c2.number_input("2. Target 2027 Production Growth (% over 2026)", min_value=-10.0, max_value=30.0, value=5.0, step=0.5)
-
-            expansions_text = st.text_area(
-                f"3. Planned Greenfield or Brownfield Expansions (Installation ID / Location, Additional Capacity in {cap_unit}, Expected COD)",
-                placeholder=exp_placeholder
-            )
-
-            # Section 2: Decarbonization Roadmap (Sector-Specific)
-            sector_metrics_collected = {}
-
-            if comp_sec == "Cement":
-                st.markdown("#### Section 2: Decarbonization Roadmap — Alternative Fuels & Energy Efficiency (Cement Sector)")
-                st.caption("Thermal Substitution Rate (TSR %), Clinker Factor Optimization, WHRS, and Renewable Energy integration.")
-                
-                st.markdown("**A. Thermal Substitution Rate (TSR % from Alternative Fuels & Raw Materials):**")
-                tsr_c1, tsr_c2, tsr_c3, tsr_c4 = st.columns(4)
-                tsr_26 = tsr_c1.number_input("Current 2026 TSR (%)", min_value=0.0, max_value=100.0, value=12.0, step=0.5)
-                tsr_27 = tsr_c2.number_input("2027 Projected TSR (%)", min_value=0.0, max_value=100.0, value=16.0, step=0.5)
-                tsr_28 = tsr_c3.number_input("2028 Projected TSR (%)", min_value=0.0, max_value=100.0, value=20.0, step=0.5)
-                tsr_29 = tsr_c4.number_input("2029 Projected TSR (%)", min_value=0.0, max_value=100.0, value=25.0, step=0.5)
-
-                st.markdown("**B. Clinker Factor Trajectory (% Clinker in Cement — Blended Cements PPC/PSC):**")
-                cf_c1, cf_c2, cf_c3, cf_c4 = st.columns(4)
-                cf_26 = cf_c1.number_input("2026 Clinker Factor (%)", min_value=40.0, max_value=95.0, value=74.0, step=0.5)
-                cf_27 = cf_c2.number_input("2027 Clinker Factor (%)", min_value=40.0, max_value=95.0, value=71.0, step=0.5)
-                cf_28 = cf_c3.number_input("2028 Clinker Factor (%)", min_value=40.0, max_value=95.0, value=68.0, step=0.5)
-                cf_29 = cf_c4.number_input("2029 Clinker Factor (%)", min_value=40.0, max_value=95.0, value=65.0, step=0.5)
-
-                w_c1, w_c2 = st.columns(2)
-                whrs_mw = w_c1.number_input("Planned Waste Heat Recovery (WHRS) Capacity Additions (MW)", min_value=0.0, max_value=250.0, value=25.0, step=1.0)
-                whrs_cod = w_c2.selectbox("WHRS Commissioning Target Horizon", ["2026/27", "2027/28", "2028/29", "2029/30"])
-
-                re_c1, re_c2, re_c3 = st.columns(3)
-                re_27 = re_c1.slider("2027 Renewable Power Target (%)", 0.0, 100.0, 35.0, 5.0)
-                re_28 = re_c2.slider("2028 Renewable Power Target (%)", 0.0, 100.0, 50.0, 5.0)
-                re_29 = re_c3.slider("2029 Renewable Power Target (%)", 0.0, 100.0, 65.0, 5.0)
-
-                sector_metrics_collected = {
-                    "tsr_pct": {"2026": float(tsr_26), "2027": float(tsr_27), "2028": float(tsr_28), "2029": float(tsr_29)},
-                    "clinker_factor_pct": {"2026": float(cf_26), "2027": float(cf_27), "2028": float(cf_28), "2029": float(cf_29)},
-                    "whrs_mw": float(whrs_mw), "whrs_cod": str(whrs_cod),
-                    "power_green_pct": {"2027": float(re_27), "2028": float(re_28), "2029": float(re_29)}
+                cbam_records = []
+                active_yr_rules = {
+                    "currency": {"inr_per_eur": eur_inr, "inr_per_gbp": gbp_inr, "eu_ets_price_eur_per_tco2": eu_ets_px, "uk_cbam_rate_gbp_per_tco2": uk_cbam_rt},
+                    "2027": {"uk_cbam_sectors": ["Aluminium", "Cement", "Steel", "Fertiliser", "Hydrogen", "Pulp & Paper", "Chlor-Alkali", "Petrochemicals", "Textile"]}
                 }
-
-            elif comp_sec == "Pulp & Paper":
-                st.markdown("#### Section 2: Decarbonization Roadmap — Biomass, Recovery Boiler & Steam (Pulp & Paper Sector)")
-                st.caption("Biomass fuel substitution, recovery boiler efficiency, specific steam consumption, and CHP cogeneration.")
-
-                st.markdown("**A. Boiler Biomass & Agro-Residue Fuel Substitution Rate (% in Multi-Fuel Boilers):**")
-                bm_c1, bm_c2, bm_c3, bm_c4 = st.columns(4)
-                bm_26 = bm_c1.number_input("Current 2026 Biomass Mix (%)", min_value=0.0, max_value=100.0, value=25.0, step=1.0)
-                bm_27 = bm_c2.number_input("2027 Projected Biomass (%)", min_value=0.0, max_value=100.0, value=35.0, step=1.0)
-                bm_28 = bm_c3.number_input("2028 Projected Biomass (%)", min_value=0.0, max_value=100.0, value=50.0, step=1.0)
-                bm_29 = bm_c4.number_input("2029 Projected Biomass (%)", min_value=0.0, max_value=100.0, value=65.0, step=1.0)
-
-                st.markdown("**B. Specific Steam Consumption Reduction (t Steam / t Paper Target):**")
-                st_c1, st_c2, st_c3, st_c4 = st.columns(4)
-                st_26 = st_c1.number_input("2026 Specific Steam (t/t)", min_value=2.0, max_value=12.0, value=6.8, step=0.1)
-                st_27 = st_c2.number_input("2027 Specific Steam (t/t)", min_value=2.0, max_value=12.0, value=6.2, step=0.1)
-                st_28 = st_c3.number_input("2028 Specific Steam (t/t)", min_value=2.0, max_value=12.0, value=5.7, step=0.1)
-                st_29 = st_c4.number_input("2029 Specific Steam (t/t)", min_value=2.0, max_value=12.0, value=5.2, step=0.1)
-
-                chp_c1, chp_c2 = st.columns(2)
-                chp_mw = chp_c1.number_input("Planned High-Efficiency CHP / Turbine Cogeneration (MW)", min_value=0.0, max_value=150.0, value=20.0, step=1.0)
-                chp_cod = chp_c2.selectbox("CHP Commissioning Target Horizon", ["2026/27", "2027/28", "2028/29", "2029/30"])
-
-                re_c1, re_c2, re_c3 = st.columns(3)
-                re_27 = re_c1.slider("2027 Green Power / Solar PPA Target (%)", 0.0, 100.0, 30.0, 5.0)
-                re_28 = re_c2.slider("2028 Green Power / Solar PPA Target (%)", 0.0, 100.0, 45.0, 5.0)
-                re_29 = re_c3.slider("2029 Green Power / Solar PPA Target (%)", 0.0, 100.0, 60.0, 5.0)
-
-                sector_metrics_collected = {
-                    "biomass_sub_pct": {"2026": float(bm_26), "2027": float(bm_27), "2028": float(bm_28), "2029": float(bm_29)},
-                    "specific_steam_t_t": {"2026": float(st_26), "2027": float(st_27), "2028": float(st_28), "2029": float(st_29)},
-                    "chp_mw": float(chp_mw), "chp_cod": str(chp_cod),
-                    "power_green_pct": {"2027": float(re_27), "2028": float(re_28), "2029": float(re_29)},
-                    "tsr_pct": {"2026": float(bm_26), "2027": float(bm_27), "2028": float(bm_28), "2029": float(bm_29)},
-                    "whrs_mw": float(chp_mw)
-                }
-
-            elif comp_sec == "Chlor-Alkali":
-                st.markdown("#### Section 2: Decarbonization Roadmap — Membrane Cell Efficiency & Hydrogen (Chlor-Alkali Sector)")
-                st.caption("Membrane cell specific electrical consumption, byproduct hydrogen utilization, and MVR evaporation.")
-
-                st.markdown("**A. Membrane Cell Specific Power Consumption Target (kWh / t NaOH):**")
-                mc_c1, mc_c2, mc_c3, mc_c4 = st.columns(4)
-                mc_26 = mc_c1.number_input("Current 2026 Cell SEC (kWh/t)", min_value=1600.0, max_value=3000.0, value=2180.0, step=10.0)
-                mc_27 = mc_c2.number_input("2027 Target SEC (kWh/t)", min_value=1600.0, max_value=3000.0, value=2120.0, step=10.0)
-                mc_28 = mc_c3.number_input("2028 Target SEC (kWh/t)", min_value=1600.0, max_value=3000.0, value=2060.0, step=10.0)
-                mc_29 = mc_c4.number_input("2029 Target SEC (kWh/t)", min_value=1600.0, max_value=3000.0, value=2010.0, step=10.0)
-
-                st.markdown("**B. Byproduct Hydrogen (H₂) Utilization Rate (% Utilized in Boilers/Chemicals vs Vented):**")
-                h2_c1, h2_c2, h2_c3, h2_c4 = st.columns(4)
-                h2_26 = h2_c1.number_input("2026 H₂ Utilization (%)", min_value=50.0, max_value=100.0, value=80.0, step=1.0)
-                h2_27 = h2_c2.number_input("2027 H₂ Utilization (%)", min_value=50.0, max_value=100.0, value=86.0, step=1.0)
-                h2_28 = h2_c3.number_input("2028 H₂ Utilization (%)", min_value=50.0, max_value=100.0, value=92.0, step=1.0)
-                h2_29 = h2_c4.number_input("2029 H₂ Utilization (%)", min_value=50.0, max_value=100.0, value=98.0, step=1.0)
-
-                mvr_c1, mvr_c2 = st.columns(2)
-                mvr_mw = mvr_c1.number_input("Planned Mechanical Vapor Recompression (MVR) / Evaporation Heat Recovery (t steam saved/hr)", min_value=0.0, max_value=100.0, value=15.0, step=1.0)
-                mvr_cod = mvr_c2.selectbox("MVR Commissioning Target Horizon", ["2026/27", "2027/28", "2028/29", "2029/30"])
-
-                re_c1, re_c2, re_c3 = st.columns(3)
-                re_27 = re_c1.slider("2027 Renewable Open Access Power Target (%)", 0.0, 100.0, 40.0, 5.0)
-                re_28 = re_c2.slider("2028 Renewable Open Access Power Target (%)", 0.0, 100.0, 55.0, 5.0)
-                re_29 = re_c3.slider("2029 Renewable Open Access Power Target (%)", 0.0, 100.0, 70.0, 5.0)
-
-                sector_metrics_collected = {
-                    "membrane_kwh_t_naoh": {"2026": float(mc_26), "2027": float(mc_27), "2028": float(mc_28), "2029": float(mc_29)},
-                    "hydrogen_utilization_pct": {"2026": float(h2_26), "2027": float(h2_27), "2028": float(h2_28), "2029": float(h2_29)},
-                    "mvr_steam_saved_t_hr": float(mvr_mw), "mvr_cod": str(mvr_cod),
-                    "power_green_pct": {"2027": float(re_27), "2028": float(re_28), "2029": float(re_29)},
-                    "tsr_pct": {"2026": float(h2_26), "2027": float(h2_27), "2028": float(h2_28), "2029": float(h2_29)},
-                    "whrs_mw": float(mvr_mw)
-                }
-
-            elif comp_sec == "Aluminium":
-                st.markdown("#### Section 2: Decarbonization Roadmap — Smelting Potline & Anode Efficiency (Aluminium Sector)")
-                st.caption("Potline specific electrical power, anode carbon consumption rate, refinery WHRS, and round-the-clock green power.")
-
-                st.markdown("**A. Smelting Potline Specific Electrical Energy Consumption (kWh / t Aluminium):**")
-                al_c1, al_c2, al_c3, al_c4 = st.columns(4)
-                al_26 = al_c1.number_input("Current 2026 Potline SEC (kWh/t)", min_value=11000.0, max_value=17000.0, value=14300.0, step=50.0)
-                al_27 = al_c2.number_input("2027 Target Potline SEC (kWh/t)", min_value=11000.0, max_value=17000.0, value=14000.0, step=50.0)
-                al_28 = al_c3.number_input("2028 Target Potline SEC (kWh/t)", min_value=11000.0, max_value=17000.0, value=13700.0, step=50.0)
-                al_29 = al_c4.number_input("2029 Target Potline SEC (kWh/t)", min_value=11000.0, max_value=17000.0, value=13400.0, step=50.0)
-
-                st.markdown("**B. Net Anode Carbon Consumption Rate (kg Carbon / t Aluminium):**")
-                an_c1, an_c2, an_c3, an_c4 = st.columns(4)
-                an_26 = an_c1.number_input("2026 Anode Carbon (kg/t)", min_value=350.0, max_value=550.0, value=435.0, step=1.0)
-                an_27 = an_c2.number_input("2027 Anode Carbon (kg/t)", min_value=350.0, max_value=550.0, value=425.0, step=1.0)
-                an_28 = an_c3.number_input("2028 Anode Carbon (kg/t)", min_value=350.0, max_value=550.0, value=415.0, step=1.0)
-                an_29 = an_c4.number_input("2029 Anode Carbon (kg/t)", min_value=350.0, max_value=550.0, value=408.0, step=1.0)
-
-                ref_c1, ref_c2 = st.columns(2)
-                ref_mw = ref_c1.number_input("Planned Alumina Refinery WHRS / Heat Recovery Additions (MW eq)", min_value=0.0, max_value=200.0, value=30.0, step=1.0)
-                ref_cod = ref_c2.selectbox("Refinery WHRS Commissioning Target Horizon", ["2026/27", "2027/28", "2028/29", "2029/30"])
-
-                re_c1, re_c2, re_c3 = st.columns(3)
-                re_27 = re_c1.slider("2027 Round-the-Clock (RTC) Green Power Target (%)", 0.0, 100.0, 25.0, 5.0)
-                re_28 = re_c2.slider("2028 RTC Green Power Target (%)", 0.0, 100.0, 40.0, 5.0)
-                re_29 = re_c3.slider("2029 RTC Green Power Target (%)", 0.0, 100.0, 55.0, 5.0)
-
-                sector_metrics_collected = {
-                    "potline_sec_kwh_t_al": {"2026": float(al_26), "2027": float(al_27), "2028": float(al_28), "2029": float(al_29)},
-                    "anode_carbon_kg_t_al": {"2026": float(an_26), "2027": float(an_27), "2028": float(an_28), "2029": float(an_29)},
-                    "refinery_whrs_mw": float(ref_mw), "refinery_cod": str(ref_cod),
-                    "power_green_pct": {"2027": float(re_27), "2028": float(re_28), "2029": float(re_29)},
-                    "tsr_pct": {"2026": 0.0, "2027": 0.0, "2028": 0.0, "2029": 0.0},
-                    "whrs_mw": float(ref_mw)
-                }
-
-            else:
-                st.markdown("#### Section 2: Decarbonization Roadmap — Process Efficiency & Heat Recovery")
-                st.caption("Low-carbon charge mix, process specific energy consumption, top gas/waste heat recovery, and green power.")
-
-                st.markdown("**A. Low-Carbon Process / Charge Mix Improvement (%):**")
-                sc_c1, sc_c2, sc_c3, sc_c4 = st.columns(4)
-                sc_26 = sc_c1.number_input("Current 2026 Mix (%)", min_value=0.0, max_value=100.0, value=15.0, step=1.0)
-                sc_27 = sc_c2.number_input("2027 Target Mix (%)", min_value=0.0, max_value=100.0, value=22.0, step=1.0)
-                sc_28 = sc_c3.number_input("2028 Target Mix (%)", min_value=0.0, max_value=100.0, value=30.0, step=1.0)
-                sc_29 = sc_c4.number_input("2029 Target Mix (%)", min_value=0.0, max_value=100.0, value=40.0, step=1.0)
-
-                st.markdown("**B. Specific Energy Consumption Target (Gcal / t Output):**")
-                sec_c1, sec_c2, sec_c3, sec_c4 = st.columns(4)
-                sec_26 = sec_c1.number_input("2026 SEC (Gcal/t)", min_value=1.0, max_value=20.0, value=6.2, step=0.1)
-                sec_27 = sec_c2.number_input("2027 SEC (Gcal/t)", min_value=1.0, max_value=20.0, value=5.9, step=0.1)
-                sec_28 = sec_c3.number_input("2028 SEC (Gcal/t)", min_value=1.0, max_value=20.0, value=5.6, step=0.1)
-                sec_29 = sec_c4.number_input("2029 SEC (Gcal/t)", min_value=1.0, max_value=20.0, value=5.3, step=0.1)
-
-                wh_c1, wh_c2 = st.columns(2)
-                wh_mw = wh_c1.number_input("Planned Waste Heat Recovery / Top Gas Turbine (MW)", min_value=0.0, max_value=200.0, value=20.0, step=1.0)
-                wh_cod = wh_c2.selectbox("WHRS Commissioning Horizon", ["2026/27", "2027/28", "2028/29", "2029/30"])
-
-                re_c1, re_c2, re_c3 = st.columns(3)
-                re_27 = re_c1.slider("2027 Renewable Energy Target (%)", 0.0, 100.0, 30.0, 5.0)
-                re_28 = re_c2.slider("2028 Renewable Energy Target (%)", 0.0, 100.0, 45.0, 5.0)
-                re_29 = re_c3.slider("2029 Renewable Energy Target (%)", 0.0, 100.0, 60.0, 5.0)
-
-                sector_metrics_collected = {
-                    "process_charge_mix_pct": {"2026": float(sc_26), "2027": float(sc_27), "2028": float(sc_28), "2029": float(sc_29)},
-                    "specific_energy_gcal_t": {"2026": float(sec_26), "2027": float(sec_27), "2028": float(sec_28), "2029": float(sec_29)},
-                    "whrs_mw": float(wh_mw), "whrs_cod": str(wh_cod),
-                    "power_green_pct": {"2027": float(re_27), "2028": float(re_28), "2029": float(re_29)},
-                    "tsr_pct": {"2026": float(sc_26), "2027": float(sc_27), "2028": float(sc_28), "2029": float(sc_29)}
-                }
-
-            st.markdown("#### Section 3: Capital Expenditure (Capex) Pipeline & Commissioning Lag")
-            st.caption("Internal technology readiness and capex timeline schedule.")
-            cap_c1, cap_c2 = st.columns(2)
-            capex_val_cr = cap_c1.number_input("Total Dedicated Decarbonization Capex (2027–2029) in ₹ Crores", min_value=0.0, max_value=10000.0, value=350.0, step=10.0)
-            comm_lag_m = cap_c2.selectbox("Expected Technical Commissioning Lag (Months from board sanction to operations)", [12, 18, 24, 30, 36], index=1)
-
-            tech_risks = st.text_input(
-                "Critical Technology Risks / Supply Chain Constraints",
-                placeholder="e.g. Availability of biomass/RDF, grid curtailment for solar open access, membrane lead time."
-            )
-
-            st.markdown("#### Section 4: Treasury Stance & Cross-Border CBAM Exposure")
-            treas_philosophy = st.radio(
-                "Preferred CCTS Compliance Philosophy",
-                [
-                    "Aggressive Internal Abatement (Prioritize capex, minimize market purchasing)",
-                    "Market-Clearing Optimization (Procure on exchange when clearing price < internal MACC)",
-                    "Surplus Banking Stance (Maximize banking for 2030 target steepening)"
-                ],
-                index=1
-            )
-
-            cbam_c1, cbam_c2 = st.columns(2)
-            eu_exp_share = cbam_c1.slider("Proportion of Output Exported to EU / UK (%)", 0.0, 100.0, 10.0, 1.0)
-            cbam_provisions = cbam_c2.radio("Dedicated EU ETS / CBAM Carbon Border Tax Provisions in Place?", ["Yes", "In Progress", "No"], index=0)
-
-            st.markdown("#### Section 5: Authorized Executive Sign-Off")
-            sign_c1, sign_c2 = st.columns(2)
-            sign_official = sign_c1.text_input("Submitting Official Full Name", placeholder="e.g. Dr. Rajesh K. Mehta")
-            sign_date = sign_c2.text_input("Submission Date", value=datetime.date.today().strftime("%Y-%m-%d"))
-            confirm_box = st.checkbox("I hereby confirm that the multi-year projections, technical milestones, and treasury assumptions provided herein represent an authentic filing for statutory CCTS compliance and decarbonization planning.", value=True)
-
-            btn_submit_intake = st.form_submit_button("🚀 Submit Multi-Year Decarbonization & Compliance Filing", type="primary", use_container_width=True)
-
-            if btn_submit_intake:
-                resp_name = str(designated_resp).strip() if designated_resp else "Designated Sustainability Officer"
-                resp_mail = str(resp_email).strip() if resp_email else f"compliance@{str(comp).lower().replace(' ', '')}.com"
-                sign_name = str(sign_official).strip() if sign_official else "Authorized Corporate Signatory"
-
-                safe_c = "".join(ch if ch.isalnum() else "_" for ch in str(comp))
-                sub_id = f"intake_{safe_c}_{int(datetime.datetime.now().timestamp())}"
-                sub_record = {
-                    "id": sub_id,
-                    "company": str(comp),
-                    "sector": str(comp_sec),
-                    "date": str(sign_date) if sign_date else datetime.date.today().strftime("%Y-%m-%d"),
-                    "timestamp": datetime.datetime.now().isoformat(),
-                    "respondent": resp_name,
-                    "email": resp_mail,
-                    "installations_covered": [str(p) for p in my_active_plants["Plant"].tolist()] if not my_active_plants.empty else [],
-                    "production_cagr": float(prod_cagr_val) if 'prod_cagr_val' in locals() and prod_cagr_val is not None else 0.0,
-                    "target_2027_growth_pct": float(annual_growth_pct) if 'annual_growth_pct' in locals() and annual_growth_pct is not None else 0.0,
-                    "expansion_details": str(expansions_text) if 'expansions_text' in locals() and expansions_text else "None reported / Draft filing",
-                    "sector_metrics": sector_metrics_collected,
-                    "tsr_pct": sector_metrics_collected.get("tsr_pct", {"2026": 0.0, "2027": 0.0, "2028": 0.0, "2029": 0.0}),
-                    "whrs_mw": float(sector_metrics_collected.get("whrs_mw", 0.0)),
-                    "power_green_pct": sector_metrics_collected.get("power_green_pct", {"2027": 0.0, "2028": 0.0, "2029": 0.0}),
-                    "capex_inr_cr": float(capex_val_cr) if 'capex_val_cr' in locals() and capex_val_cr is not None else 0.0,
-                    "commissioning_lag_months": int(comm_lag_m) if 'comm_lag_m' in locals() and comm_lag_m is not None else 18,
-                    "tech_constraints": str(tech_risks) if 'tech_risks' in locals() and tech_risks else "Standard operating conditions",
-                    "treasury_stance": str(treas_philosophy) if 'treas_philosophy' in locals() and treas_philosophy else "Market-Clearing Optimization",
-                    "eu_export_pct": float(eu_exp_share) if 'eu_exp_share' in locals() and eu_exp_share is not None else 0.0,
-                    "cbam_provisions": str(cbam_provisions) if 'cbam_provisions' in locals() and cbam_provisions else "In Progress",
-                    "signature": f"{sign_name} ({resp_name})"
-                }
-
-                filepath = os.path.join(intake_dir, f"{sub_id}.json")
-                with open(filepath, "w", encoding="utf-8") as f_sub_out:
-                    json.dump(sub_record, f_sub_out, indent=2)
-
-                st.session_state["submitted_intake_" + str(comp)] = sub_record
-                st.success(f"🎉 Multi-Year Compliance Filing Logged for {comp} ({comp_sec} Sector)! It is now active across all policy modeling engines.")
-                st.rerun()
-
-    elif active_tab == NAV_TABS[10]:
-        render_knowledge_base_faq(portal_type="corporate")
+                for _, r in corp_effective_res.iterrows():
+                    cb = compute_cbam_liability(r, mcp_val, active_yr_rules, eu_export_pct=eu_exp, uk_export_pct=uk_exp, eu_ets_price_eur=eu_ets_px, uk_cbam_rate_gbp=uk_cbam_rt)
+                    if is_eu:
+                        cbam_records.append({
+                            "Plant": r["Plant"], "Sector": r.get("Sector", ""), "Total Emissions (tCO₂)": cb["Emissions_tCO2"],
+                            "EU Export Share (%)": eu_exp, "EU Export Emissions (tCO₂)": cb["EU_Emissions_tCO2"],
+                            "Domestic CCTS Cost (₹)": cb["Domestic_CCTS_Cost_INR"], "Gross EU CBAM (€)": cb["EU_Emissions_tCO2"] * eu_ets_px,
+                            "Gross EU CBAM (₹)": cb["EU_CBAM_Cost_INR"], "Art. 9 CCTS Deduction (₹)": cb["Domestic_CCTS_Cost_INR"] * (eu_exp / 100.0),
+                            "Net Payable EU CBAM (₹)": cb["EU_CBAM_Net_INR"], "Combined Exposure (₹)": cb["Domestic_CCTS_Cost_INR"] + cb["EU_CBAM_Net_INR"],
+                        })
+                    else:
+                        cbam_records.append({
+                            "Plant": r["Plant"], "Sector": r.get("Sector", ""), "Total Emissions (tCO₂)": cb["Emissions_tCO2"],
+                            "UK Export Share (%)": uk_exp, "UK Export Emissions (tCO₂)": cb["UK_Emissions_tCO2"],
+                            "Domestic CCTS Cost (₹)": cb["Domestic_CCTS_Cost_INR"], "Gross UK CBAM (£)": cb["UK_Emissions_tCO2"] * uk_cbam_rt,
+                            "Gross UK CBAM (₹)": cb["UK_CBAM_Cost_INR"], "Domestic CCTS Relief (₹)": cb["Domestic_CCTS_Cost_INR"] * (uk_exp / 100.0),
+                            "Net Payable UK CBAM (₹)": cb["UK_CBAM_Net_INR"], "Combined Exposure (₹)": cb["Domestic_CCTS_Cost_INR"] + cb["UK_CBAM_Net_INR"],
+                        })
+                cbam_df = pd.DataFrame(cbam_records)
+                if is_eu:
+                    k1, k2, k3, k4 = st.columns(4)
+                    k1.metric("EU Export Emissions", f"{cbam_df['EU Export Emissions (tCO₂)'].sum():,.0f} tCO₂", f"{eu_exp:.0f}% export share")
+                    k2.metric("Gross EU CBAM Obligation", f"₹{cbam_df['Gross EU CBAM (₹)'].sum():,.0f}", f"€{cbam_df['Gross EU CBAM (€)'].sum():,.0f}")
+                    k3.metric("Art. 9 Domestic CCTS Shield", f"₹{cbam_df['Art. 9 CCTS Deduction (₹)'].sum():,.0f}", "1:1 Origin carbon deduction")
+                    k4.metric("Net Payable EU CBAM Bill", f"₹{cbam_df['Net Payable EU CBAM (₹)'].sum():,.0f}", f"Combined: ₹{cbam_df['Combined Exposure (₹)'].sum():,.0f}", delta_color="inverse")
+                    st.markdown(f"#### 🇪🇺 Facility-Level EU CBAM Exposure Ledger {qmark('Embedded emissions and Article 9 Indian CCTS deductions per plant.')}", unsafe_allow_html=True)
+                    st.dataframe(cbam_df.style.format({"Total Emissions (tCO₂)": "{:,.0f}", "EU Export Share (%)": "{:.1f}%", "EU Export Emissions (tCO₂)": "{:,.0f}", "Domestic CCTS Cost (₹)": "₹{:,.0f}", "Gross EU CBAM (€)": "€{:,.0f}", "Gross EU CBAM (₹)": "₹{:,.0f}", "Art. 9 CCTS Deduction (₹)": "₹{:,.0f}", "Net Payable EU CBAM (₹)": "₹{:,.0f}", "Combined Exposure (₹)": "₹{:,.0f}"}), use_container_width=True, hide_index=True)
+                else:
+                    k1, k2, k3, k4 = st.columns(4)
+                    k1.metric("UK Export Emissions", f"{cbam_df['UK Export Emissions (tCO₂)'].sum():,.0f} tCO₂", f"{uk_exp:.0f}% export share")
+                    k2.metric("Gross UK CBAM Obligation", f"₹{cbam_df['Gross UK CBAM (₹)'].sum():,.0f}", f"£{cbam_df['Gross UK CBAM (£)'].sum():,.0f}")
+                    k3.metric("Domestic CCTS Relief", f"₹{cbam_df['Domestic CCTS Relief (₹)'].sum():,.0f}", "Origin relief")
+                    k4.metric("Net Payable UK CBAM Bill", f"₹{cbam_df['Net Payable UK CBAM (₹)'].sum():,.0f}", f"Combined: ₹{cbam_df['Combined Exposure (₹)'].sum():,.0f}", delta_color="inverse")
+                    st.markdown(f"#### 🇬🇧 Facility-Level UK CBAM Exposure Ledger {qmark('Embedded emissions and UK CBAM origin relief per plant.')}", unsafe_allow_html=True)
+                    st.dataframe(cbam_df.style.format({"Total Emissions (tCO₂)": "{:,.0f}", "UK Export Share (%)": "{:.1f}%", "UK Export Emissions (tCO₂)": "{:,.0f}", "Domestic CCTS Cost (₹)": "₹{:,.0f}", "Gross UK CBAM (£)": "£{:,.0f}", "Gross UK CBAM (₹)": "₹{:,.0f}", "Domestic CCTS Relief (₹)": "₹{:,.0f}", "Net Payable UK CBAM (₹)": "₹{:,.0f}", "Combined Exposure (₹)": "₹{:,.0f}"}), use_container_width=True, hide_index=True)
 
     render_climactio_footer()
     st.stop()
@@ -4805,10 +3894,10 @@ if _ss("role") == "admin":
 
         st.divider()
         st.subheader("Price Grid")
-        price_floor = st.number_input("Floor (₹)", min_value=100, max_value=5000, value=DEFAULT_PRICE_FLOOR, step=25, help="Statutory minimum reserve price below which no CCC trade can clear in the power exchange auction.")
-        price_cap = st.number_input("Cap (₹)", min_value=100, max_value=5000, value=DEFAULT_PRICE_CAP, step=25, help="Statutory maximum safety ceiling price above which bids are rejected or capped to prevent market squeeze.")
+        price_floor = st.number_input("Floor Price (₹)", min_value=100, max_value=5000, value=DEFAULT_PRICE_FLOOR, step=25, help="Statutory minimum reserve price below which no CCC trade can clear in the power exchange auction.")
+        price_cap = st.number_input("Forbearance Price (₹)", min_value=100, max_value=5000, value=DEFAULT_PRICE_CAP, step=25, help="Statutory CCTS Forbearance Price ceiling above which bids are capped and compliance shortfalls trigger statutory non-compliance mechanisms.")
         if price_cap <= price_floor:
-            st.error("Price cap must be above floor.")
+            st.error("Forbearance Price must be above Floor Price.")
         _ss("price_floor", price_floor)
         _ss("price_cap", price_cap)
 
@@ -4856,9 +3945,9 @@ if _ss("role") == "admin":
     with c_adm_s1:
         btn_run_mc = st.button("⚡ Stochastic PERT Engine (10k Draws)", type="secondary", use_container_width=True, key="admin_central_run_mc_btn", help="Simulates 10,000 Monte Carlo draws across all 248 national facilities to compute national gross demand and supply.")
     with c_adm_s2:
-        btn_run_pd = st.button("⚖️ Double-Auction Clearance (5k Runs)", type="secondary", use_container_width=True, key="admin_central_run_pd_btn", help="Executes 5,000 double-auction clearing sessions across 5 institutional pricing models.")
+        btn_run_pd = st.button("⚖️ Double-Auction Clearance (5k Runs)", type="secondary", use_container_width=True, key="admin_central_run_pd_btn", help="Executes 5,000 sealed double-auction clearing sessions under the active clearing model.")
     with c_adm_s3:
-        btn_run_full = st.button("🚀 Execute Full Market Settlement", type="primary", use_container_width=True, key="admin_central_run_full_btn", help="Synchronously runs 10k Monte Carlo, 5 double-auction engines, MACC abatement evaluation, and national risk analytics.")
+        btn_run_full = st.button("🚀 Execute Full Market Settlement", type="primary", use_container_width=True, key="admin_central_run_full_btn", help="Synchronously runs 10k Monte Carlo draws, 5k double-auction sessions, MACC abatement evaluation, and national risk analytics.")
 
     with st.sidebar:
         st.divider()
@@ -5113,7 +4202,7 @@ if _ss("role") == "admin":
         "📊 Facility Data",
         "⚡ CCC Monte Carlo",
         "💰 Price Discovery",
-        "🏭 Decision Studio",
+        "🏭 Plant Abatement Planner",
         "🌍 CBAM",
         "🔮 Multi-Year Prediction",
         "📢 Market News",
@@ -5329,18 +4418,20 @@ Executes a 10,000-iteration stochastic PERT trial across all 248 industrial inst
     # -------------------- Tab 3: Price Discovery --------------------
     with tab_price:
         render_tab_guide(
-            "Market-Clearing Price Discovery (All 5 Institutional Models • 5,000 Sessions)",
-            "Power Exchange Sealed Double-Auction Simulator • Merit-Order Order Matching",
+            "Market-Clearing Price Discovery (Dual Clearing Engines • 5,000 Sessions)",
+            "Power Exchange Sealed Double-Auction Simulator • Merit-Order Clearance",
             """### 💰 Operational Guide: Price Discovery Engine
-**Overview**:
-Simulates 5,000 sealed double-auction clearing rounds across power exchange order books (IEX / PXIL) comparing 5 institutional pricing mechanisms.
+**Concept & Purpose**:
+Simulates 5,000 sealed double-auction clearing rounds across the national 248-plant order book bounded between **Floor Price** and statutory **Forbearance Price**.
 
-#### 🏛️ Institutional Models:
-1. **Random-Tick Double Auction**: Empirical order matching where bids and asks clear at discrete price ticks.
-2. **MACC-Anchored Rational Bidding**: Game-theoretic auction where buyer bids are rationalized and capped at internal marginal abatement costs.
-3. **Uniform Marginal Pricing**: All cleared trades settle at a single market-clearing equilibrium price.
-4. **Pay-as-Bid Matching**: Discriminatory auction where buyers pay their exact bid price.
-5. **Volume-Weighted Average**: Econometric price discovery weighted by trade volumes."""
+#### 🏛️ Clearing Engines (Admin Selection):
+1. **MACC-Anchored Rational Bidding (Institutional Default)**: Buyer willingness-to-pay is anchored to internal Marginal Abatement Cost (`₹/tCO₂`) and capped at Forbearance Price.
+2. **Random-Tick Double Auction (Stress Sensitivity)**: Empirical order matching across discrete price ticks between Floor and Forbearance Price.
+
+#### 🧭 Step-by-Step Usage:
+1. Set **Floor Price** and **Forbearance Price** in the left sidebar.
+2. Run **Double-Auction Clearance (5k Runs)** or **Full Market Settlement**.
+3. Inspect **Expected MCP**, **P90 Clearing Price**, and supply/demand intersection curves below."""
         )
         c_pd1, c_pd2 = st.columns([2.5, 1.5])
         with c_pd1:
@@ -5533,19 +4624,19 @@ Simulates 5,000 sealed double-auction clearing rounds across power exchange orde
         else:
             st.info("👆 Click **'💰 2. Run Price Discovery (5k Sessions)'** or **'🚀 3. Run Full End-to-End Simulation'** above to generate price discovery results.")
 
-    # -------------------- Tab 4: Installation Decision Studio --------------------
+    # -------------------- Tab 4: Plant Abatement Planner --------------------
     with tab_install:
         render_tab_guide(
-            "Installation Decision Studio — MACC Step Curve & Sealed Auction Order",
+            "Plant Abatement Planner — MACC Step Curve & Sealed Auction Order",
             "Plant-Level Granular Audit & National Abatement Step-Curve Analysis",
-            """### 🏭 Operational Guide: Installation Decision Studio
-**Overview**:
-Allows administrators and market regulators to drill down into any of India's 248 facilities to evaluate internal technology decarbonization levers, marginal costs, and sealed auction orders.
+            """### 🏭 Operational Guide: Plant Abatement Planner
+**Concept & Purpose**:
+Drills down into any of India's 248 obligated facilities to inspect marginal abatement cost curves (MACC) vs market clearing expectations and calculate unit-level make-vs-buy economics.
 
-#### 🛠️ Controls:
-- **Select Company & Installation**: Filter by any entity to inspect its baseline emissions, abatement capacity, and compliance deficit.
-- **Interactive MACC Table**: Test technology adoption and view dynamic step-curve responses.
-- **Sealed Auction Order Injection**: Test sensitivity of exchange clearing prices to individual facility bids or offers."""
+#### 🧭 Step-by-Step Controls:
+1. **Select Company & Installation**: Pick any obligated consumer and unit to inspect its statutory Target GEI, baseline gap, and technical levers.
+2. **Interactive MACC Table**: Adjust abatement potential (`tCO₂`) or marginal cost (`₹/tCO₂`); exhausted projects can be zeroed (`0`).
+3. **Abatement Comparison**: Compare internal MACC cost directly against Expected MCP and statutory **Forbearance Price**."""
         )
 
         if sim_df is not None and not sim_df.empty:
@@ -5718,13 +4809,13 @@ National macroeconomic trade model evaluating the export tariff impact of EU CBA
             cb_c1, cb_c2, cb_c3 = st.columns(3)
             eu_ets_eur = cb_c1.number_input("EU ETS Price (€/tCO₂)", min_value=10.0, max_value=250.0, value=85.0, step=5.0, key="adm_cbam_eu_ets")
             eur_inr = cb_c2.number_input("EUR / INR Exchange Rate", min_value=50.0, max_value=150.0, value=90.0, step=1.0, key="adm_cbam_eur_inr")
-            eu_export_pct = cb_c3.slider("Uniform EU Export Share (%)", min_value=0.0, max_value=100.0, value=10.0, step=1.0, key="adm_cbam_eu_pct")
+            eu_export_pct = cb_c3.slider("Uniform EU Export Share (%)", min_value=0.0, max_value=100.0, value=0.0, step=1.0, key="adm_cbam_eu_pct")
         else:
             st.info("🇬🇧 **UK CBAM (effective 2027)** applies to direct and specified indirect embedded emissions for imported goods. Carbon price relief is granted for explicit carbon prices paid in the country of origin under the Indian CCTS market.")
             cb_c1, cb_c2, cb_c3 = st.columns(3)
             uk_rate_gbp = cb_c1.number_input("UK CBAM Rate (£/tCO₂)", min_value=10.0, max_value=250.0, value=45.0, step=5.0, key="adm_cbam_uk_rate")
             gbp_inr = cb_c2.number_input("GBP / INR Exchange Rate", min_value=60.0, max_value=180.0, value=106.0, step=1.0, key="adm_cbam_gbp_inr")
-            uk_export_pct = cb_c3.slider("Uniform UK Export Share (%)", min_value=0.0, max_value=100.0, value=5.0, step=1.0, key="adm_cbam_uk_pct")
+            uk_export_pct = cb_c3.slider("Uniform UK Export Share (%)", min_value=0.0, max_value=100.0, value=0.0, step=1.0, key="adm_cbam_uk_pct")
 
         if sim_df is not None and not sim_df.empty:
             cbam_calc_df = sim_df[["Reg_Number", "Company", "Plant", "Sector", "Actual_Production", "Baseline_GEI", "Target_GEI"]].copy()
@@ -6250,18 +5341,18 @@ Enables administrators to broadcast official regulatory circulars, BEE notificat
                 save_market_news(default_news)
                 st.rerun()
 
-    # -------------------- Tab 8: Multi-Year Data Intake Submissions (2027–2029) --------------------
+    # -------------------- Tab 8: Historical & CapEx Intake Submissions Hub --------------------
     with tab_intake:
         render_tab_guide(
-            "Multi-Year Data Intake Submissions (2027–2029)",
-            "Climactio Administrative Intake & Filing Hub",
+            "Obligated Entity Data Intake Submissions Hub",
+            "Climactio Administrative Intake & Verification Hub",
             """### 📋 Operational Guide: Data Intake Submissions Hub
-**Overview**:
-Central administrative repository for reviewing, auditing, and approving multi-year compliance data intake filings submitted by designated consumer companies.
+**Concept & Purpose**:
+Central administrative repository for reviewing audited FY23–FY25 plant history, sanctioned decarbonization CapEx investments, and legacy multi-year compliance filings submitted by designated consumer entities.
 
-#### 🔍 Audit Workflow:
-- **Filing Review**: Inspect uploaded production forecasts, planned alternative fuel (TSR) projects, and verified emission figures.
-- **Verification Sign-Off**: Formally approve or flag submissions for accredited auditor review."""
+#### 🔍 Step-by-Step Audit Workflow:
+1. **Filing Review**: Inspect historical GEI trajectories (`tCO₂/t`), committed CapEx budgets (`₹ Cr`), expected abatement (`tCO₂`), and treasury hedging stances.
+2. **Submission Inspection**: Select any entity submission below to view its raw JSON payload or manage archived records."""
         )
 
         intake_dir = os.path.join(CONFIG_DIR, "intake_submissions")
@@ -6281,40 +5372,62 @@ Central administrative repository for reviewing, auditing, and approving multi-y
                 rows_summary = []
                 for s in sub_records:
                     sec_name = s.get("sector", "Cement")
-                    sec_metrics = s.get("sector_metrics", {})
-
-                    if sec_name == "Cement":
-                        tsr_v = s.get("tsr_pct", {}).get("2029", "N/A") if isinstance(s.get("tsr_pct"), dict) else "N/A"
-                        cf_v = sec_metrics.get("clinker_factor_pct", {}).get("2029", "N/A") if isinstance(sec_metrics.get("clinker_factor_pct"), dict) else "N/A"
-                        sec_key_metric = f"TSR: {tsr_v}% | Clinker: {cf_v}%"
-                    elif sec_name == "Pulp & Paper":
-                        bm_v = sec_metrics.get("biomass_sub_pct", {}).get("2029", "N/A") if isinstance(sec_metrics.get("biomass_sub_pct"), dict) else "N/A"
-                        st_v = sec_metrics.get("specific_steam_t_t", {}).get("2029", "N/A") if isinstance(sec_metrics.get("specific_steam_t_t"), dict) else "N/A"
-                        sec_key_metric = f"Biomass: {bm_v}% | Steam: {st_v} t/t"
-                    elif sec_name == "Chlor-Alkali":
-                        mc_v = sec_metrics.get("membrane_kwh_t_naoh", {}).get("2029", "N/A") if isinstance(sec_metrics.get("membrane_kwh_t_naoh"), dict) else "N/A"
-                        h2_v = sec_metrics.get("hydrogen_utilization_pct", {}).get("2029", "N/A") if isinstance(sec_metrics.get("hydrogen_utilization_pct"), dict) else "N/A"
-                        sec_key_metric = f"Cell SEC: {mc_v} kWh/t | H₂: {h2_v}%"
-                    elif sec_name == "Aluminium":
-                        al_v = sec_metrics.get("potline_sec_kwh_t_al", {}).get("2029", "N/A") if isinstance(sec_metrics.get("potline_sec_kwh_t_al"), dict) else "N/A"
-                        an_v = sec_metrics.get("anode_carbon_kg_t_al", {}).get("2029", "N/A") if isinstance(sec_metrics.get("anode_carbon_kg_t_al"), dict) else "N/A"
-                        sec_key_metric = f"Pot SEC: {al_v} kWh/t | Anode: {an_v} kg/t"
+                    if s.get("schema_version") == "v2_historical_capex":
+                        hist = s.get("historical_audited", {})
+                        fy25 = hist.get("FY25", {}) if isinstance(hist.get("FY25"), dict) else {}
+                        fy25_gei = fy25.get("gei", hist.get("FY25_GEI", "N/A"))
+                        fy25_prod = fy25.get("output_t", hist.get("FY25_Prod", "N/A"))
+                        inv_raw = s.get("committed_investments", [])
+                        inv_list = inv_raw if isinstance(inv_raw, list) else ([inv_raw] if isinstance(inv_raw, dict) else [])
+                        capex_cr = float(s.get("capex_inr_cr", sum(float(item.get("capex_inr_cr", 0.0) or 0.0) for item in inv_list)))
+                        abate_t = sum(float(item.get("expected_abatement_tco2_yr", item.get("expected_abatement_tco2", 0.0)) or 0.0) for item in inv_list)
+                        top_init = inv_list[0].get("initiative", "CapEx Plan") if inv_list else "Committed Plan"
+                        top_stat = inv_list[0].get("status", "Logged") if inv_list else "Logged"
+                        prod_str = f"{float(fy25_prod)/1e6:,.2f} Mt" if isinstance(fy25_prod, (int, float)) else str(fy25_prod)
+                        sec_key_metric = f"FY25 GEI: {fy25_gei} | Prod: {prod_str}"
+                        re_summary = f"{len(inv_list)} Initiative(s) ({abate_t:,.0f} tCO₂/yr)"
+                        cagr_or_gei = f"{float(s.get('production_cagr', 0.0)):.1f}% Hist CAGR"
+                        lag_str = f"{top_init[:24]} ({top_stat})"
                     else:
-                        tsr_v = s.get("tsr_pct", {}).get("2029", "N/A") if isinstance(s.get("tsr_pct"), dict) else "N/A"
-                        sec_key_metric = f"Decarb Mix: {tsr_v}%"
+                        sec_metrics = s.get("sector_metrics", {})
 
-                    re_29_val = s.get("power_green_pct", {}).get("2029", "N/A") if isinstance(s.get("power_green_pct"), dict) else "N/A"
+                        if sec_name == "Cement":
+                            tsr_v = s.get("tsr_pct", {}).get("2029", "N/A") if isinstance(s.get("tsr_pct"), dict) else "N/A"
+                            cf_v = sec_metrics.get("clinker_factor_pct", {}).get("2029", "N/A") if isinstance(sec_metrics.get("clinker_factor_pct"), dict) else "N/A"
+                            sec_key_metric = f"TSR: {tsr_v}% | Clinker: {cf_v}%"
+                        elif sec_name == "Pulp & Paper":
+                            bm_v = sec_metrics.get("biomass_sub_pct", {}).get("2029", "N/A") if isinstance(sec_metrics.get("biomass_sub_pct"), dict) else "N/A"
+                            st_v = sec_metrics.get("specific_steam_t_t", {}).get("2029", "N/A") if isinstance(sec_metrics.get("specific_steam_t_t"), dict) else "N/A"
+                            sec_key_metric = f"Biomass: {bm_v}% | Steam: {st_v} t/t"
+                        elif sec_name == "Chlor-Alkali":
+                            mc_v = sec_metrics.get("membrane_kwh_t_naoh", {}).get("2029", "N/A") if isinstance(sec_metrics.get("membrane_kwh_t_naoh"), dict) else "N/A"
+                            h2_v = sec_metrics.get("hydrogen_utilization_pct", {}).get("2029", "N/A") if isinstance(sec_metrics.get("hydrogen_utilization_pct"), dict) else "N/A"
+                            sec_key_metric = f"Cell SEC: {mc_v} kWh/t | H₂: {h2_v}%"
+                        elif sec_name == "Aluminium":
+                            al_v = sec_metrics.get("potline_sec_kwh_t_al", {}).get("2029", "N/A") if isinstance(sec_metrics.get("potline_sec_kwh_t_al"), dict) else "N/A"
+                            an_v = sec_metrics.get("anode_carbon_kg_t_al", {}).get("2029", "N/A") if isinstance(sec_metrics.get("anode_carbon_kg_t_al"), dict) else "N/A"
+                            sec_key_metric = f"Pot SEC: {al_v} kWh/t | Anode: {an_v} kg/t"
+                        else:
+                            tsr_v = s.get("tsr_pct", {}).get("2029", "N/A") if isinstance(s.get("tsr_pct"), dict) else "N/A"
+                            sec_key_metric = f"Decarb Mix: {tsr_v}%"
+
+                        re_29_val = s.get("power_green_pct", {}).get("2029", "N/A") if isinstance(s.get("power_green_pct"), dict) else "N/A"
+                        re_summary = f"{re_29_val}%" if re_29_val != "N/A" else "N/A"
+                        capex_cr = float(s.get("capex_inr_cr", 0) or 0)
+                        cagr_or_gei = f"{s.get('production_cagr', 0):.1f}% CAGR"
+                        lag_str = f"{s.get('commissioning_lag_months', 18)} Mos"
+
                     rows_summary.append({
                         "Company": s.get("company", ""),
                         "Sector": sec_name,
                         "Filing Date": s.get("date", ""),
                         "Respondent": s.get("respondent", ""),
-                        "Production CAGR": f"{s.get('production_cagr', 0):.1f}%",
-                        "Key 2029 Decarb Milestone": sec_key_metric,
-                        "2029 RE Power": f"{re_29_val}%" if re_29_val != "N/A" else "N/A",
-                        "Capex (₹ Cr)": f"₹{s.get('capex_inr_cr', 0):,.0f} Cr",
-                        "Commissioning Lag": f"{s.get('commissioning_lag_months', 18)} Mos",
-                        "Treasury Stance": s.get("treasury_stance", "")[:32] + "…",
+                        "Schema / Growth": cagr_or_gei,
+                        "Key Operational Metric": sec_key_metric,
+                        "Committed Abatement / RE": re_summary,
+                        "Committed Capex (₹ Cr)": f"₹{capex_cr:,.1f} Cr",
+                        "Commissioning Window": lag_str,
+                        "Treasury Stance": (s.get("treasury_stance", "") or "")[:32] + "…",
                         "Sign-Off": s.get("signature", "")
                     })
                 st.dataframe(pd.DataFrame(rows_summary), use_container_width=True, hide_index=True)
@@ -6344,8 +5457,12 @@ Central administrative repository for reviewing, auditing, and approving multi-y
             "National Market & Sector Analysis",
             "Macroeconomic Performance Indicators & Sectoral Balance Sheets",
             """### 📈 Operational Guide: Market & Sector Analysis
-**Overview**:
-Comprehensive national summary of industrial output, total greenhouse gas emissions, and market-wide carbon credit balances aggregated across all 5 regulated sectors."""
+**Concept & Purpose**:
+Aggregates India's national industrial output, greenhouse gas emissions, and market-wide CCC demand vs surplus supply across regulated CCTS sectors.
+
+#### 📊 Step-by-Step Analysis:
+1. Run the national simulation to populate macro demand/supply KPIs and liquidity coverage ratios (`Supply / Demand %`).
+2. Compare 2024 vs 2026 production and emissions growth sector by sector (`Cement`, `Aluminium`, `Chlor-Alkali`, `Pulp & Paper`)."""
         )
         if sim_df is not None and res_df is not None and summary is not None:
             market_df = build_market_analysis_sheet(sim_df, res_df, summary)
@@ -6382,8 +5499,12 @@ Comprehensive national summary of industrial output, total greenhouse gas emissi
             "Company-Wise & Top 5 National Rankings",
             "National Compliance Leaderboard & Corporate Net Credit Positions",
             """### 📊 Operational Guide: Company Rankings & Leaderboard
-**Overview**:
-National compliance leaderboard ranking regulated corporate groups by net surplus certificate generation, compliance deficit liability, and emission reduction performance."""
+**Concept & Purpose**:
+Ranks all corporate groups under BEE CCTS by net CCC balance (`Credits Surplus − Purchases Demand`), separating structural buyers from surplus sellers.
+
+#### 🧭 Step-by-Step Usage:
+1. Filter by sector (`All` or specific sector) to isolate peer groups.
+2. Inspect **Top 5 Buyers** and **Top 5 Sellers** alongside the full company directory."""
         )
         if sim_df is not None and res_df is not None:
             m_comp = res_df.copy()
@@ -6426,8 +5547,12 @@ National compliance leaderboard ranking regulated corporate groups by net surplu
             "Pipeline Auto-Update & Automated Regulatory Ingestion (2027–2029)",
             "Automated PDF Ingestion & Model Pipeline Recalibration",
             """### 🤖 Operational Guide: Pipeline Auto-Update
-**Overview**:
-AI-powered document ingestion engine that extracts target intensity schedules and production parameters from official BEE regulatory gazettes or corporate BRSR disclosures and automatically recalibrates simulation data pipelines."""
+**Concept & Purpose**:
+Document ingestion utility that extracts structured facility production and GEI targets from official BEE gazettes or BRSR PDF filings into the simulation dataset.
+
+#### 🧭 Step-by-Step Usage:
+1. Provide a valid `GEMINI_API_KEY` and upload a target BEE/BRSR PDF document.
+2. Click **Parse PDF & Append to Model** to append extracted plant baselines and re-run the simulation."""
         )
 
         if not HAS_GENAI:
@@ -6462,8 +5587,12 @@ AI-powered document ingestion engine that extracts target intensity schedules an
             "1-Click Compliance Excel Downloads & Analytics Data Room",
             "Comprehensive Multi-Sheet Master Model Export & National Audit Workbooks",
             """### 💾 Operational Guide: Downloads & Regulatory Data Room
-**Overview**:
-Export complete national compliance datasets, Monte Carlo trial results, auction clearing matrices, and multi-year projections into institutional audit-ready Excel spreadsheets with live formulas."""
+**Concept & Purpose**:
+Exports full national Monte Carlo results, 5,000-session auction clearing tables, demand/supply curves, and company rankings into institutional Excel workbooks.
+
+#### 🧭 Step-by-Step Usage:
+1. Execute the full simulation so results are populated in session state.
+2. Download **Facility Results (CCC) Excel** or **Market Clearing Report Excel**."""
         )
         if res_df is not None and price_summary is not None:
             sum_rows = {k: v for k, v in summary.items()
