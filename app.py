@@ -2726,16 +2726,18 @@ if _ss("role") == "corp":
     with corp_ticker_slot.container():
         render_market_ticker_strip(comp_name=comp, compliance_year=compliance_yr)
 
-    # Unified Post-MACC Effective Exposure (Single Source of Truth for Tab 0, Tab 5, Tab 7, Tab 8 & PDF)
+    # Unified Post-MACC Effective Exposure (Single Source of Truth with P10–P90 Ranges)
     corp_effective_res = corp_my_res.copy() if corp_my_res is not None else None
     if corp_effective_res is not None and not corp_effective_res.empty:
-        eff_dem, eff_sup, eff_macc, eff_macc_c = [], [], [], []
+        eff_dem, eff_sup, eff_macc, eff_macc_c, eff_p10, eff_p90 = [], [], [], [], [], []
         for _, _er in corp_effective_res.iterrows():
             _rid = str(_er["Reg_Number"])
             _ab = float(macc_ov.get(_rid, 0.0) or 0.0)
             _abc = float(macc_cost_ov.get(_rid, 0.0) or 0.0)
             _d0 = float(_er["Expected_Purchases_Demand"] or 0.0)
             _s0 = float(_er["Expected_Credits_Surplus"] or 0.0)
+            _p10_0 = float(_er.get("P10_Net_Position", _s0 - _d0) or 0.0)
+            _p90_0 = float(_er.get("P90_Net_Position", _s0 - _d0) or 0.0)
             if _ab > 0:
                 if _d0 > 0:
                     _rem = _d0 - _ab
@@ -2745,10 +2747,13 @@ if _ss("role") == "corp":
             else:
                 _d1, _s1 = _d0, _s0
             eff_dem.append(_d1); eff_sup.append(_s1); eff_macc.append(_ab); eff_macc_c.append(_abc)
+            eff_p10.append(_p10_0 + _ab); eff_p90.append(_p90_0 + _ab)
         corp_effective_res["MACC_Abated_tCO2"] = eff_macc
         corp_effective_res["MACC_Cost_INR"] = eff_macc_c
         corp_effective_res["Expected_Purchases_Demand"] = eff_dem
         corp_effective_res["Expected_Credits_Surplus"] = eff_sup
+        corp_effective_res["P10_Net_Position"] = eff_p10
+        corp_effective_res["P90_Net_Position"] = eff_p90
         corp_effective_res["Mean_Net_Position_CCC"] = corp_effective_res["Expected_Credits_Surplus"] - corp_effective_res["Expected_Purchases_Demand"]
         corp_effective_summary = {
             "n_plants": len(corp_effective_res),
@@ -2757,6 +2762,8 @@ if _ss("role") == "corp":
             "total_gross_demand": float(corp_effective_res["Expected_Purchases_Demand"].sum()),
             "total_gross_supply": float(corp_effective_res["Expected_Credits_Surplus"].sum()),
             "total_mean_net": float(corp_effective_res["Mean_Net_Position_CCC"].sum()),
+            "total_p10_net": float(corp_effective_res["P10_Net_Position"].sum()),
+            "total_p90_net": float(corp_effective_res["P90_Net_Position"].sum()),
             "total_macc_abated": float(sum(eff_macc)),
             "total_macc_cost": float(sum(eff_macc_c)),
             "price_cap": float(corp_price_cap),
@@ -2764,25 +2771,42 @@ if _ss("role") == "corp":
     else:
         corp_effective_summary = corp_my_summary
 
-    # Pre-compute shared Decarbonisation Roadmap & MACC objects so ALL tabs can read them safely
+    # Pre-compute shared Decarbonisation Roadmap & MACC objects (reads live roadmap toggles when adjusted!)
     sector_emissions = get_sector_emissions_mtco2()
     macc_data = load_macc()
 
     def _build_decarb_df(plants_df):
+        _use_custom_r = bool(st.session_state.get("rm_rate_mode", "Auto (1–5% Facility CAGR)").startswith("Custom"))
+        _custom_r = float(st.session_state.get("rm_custom_rate_pct", 2.5)) / 100.0
+        _prod_g = float(st.session_state.get("rm_prod_growth_pct", 4.0)) / 100.0
+        _incl_macc_rm = bool(st.session_state.get("rm_include_macc", True))
         rows = []
         for _, r in plants_df.iterrows():
+            _rid_d = str(r["Reg_Number"])
             b = float(r["Baseline_GEI"] or 0.0)
             t = float(r["Target_GEI"] or 0.0)
             mid_25 = (b + t) / 2.0
-            ann_rate = 1.0 - (t / b)**0.5 if b > 0 and t > 0 and b > t else 0.02
-            ann_rate = min(max(ann_rate, 0.01), 0.05)
-            g27, g28, g29, g30 = t * (1.0 - ann_rate), t * ((1.0 - ann_rate)**2), t * ((1.0 - ann_rate)**3), t * ((1.0 - ann_rate)**4)
+            if _use_custom_r:
+                ann_rate = _custom_r
+            else:
+                ann_rate = 1.0 - (t / b)**0.5 if b > 0 and t > 0 and b > t else 0.02
+                ann_rate = min(max(ann_rate, 0.01), 0.05)
+            _p_base = float(r["Actual_Production"] or 0.0)
+            _ab_d = float(macc_ov.get(_rid_d, 0.0) or 0.0) if _incl_macc_rm else 0.0
+            def _proj_gei_y(yr_offset):
+                tgt_y = t * ((1.0 - ann_rate) ** yr_offset)
+                if _ab_d > 0 and _p_base > 0:
+                    _p_y = _p_base * ((1.0 + _prod_g) ** yr_offset)
+                    tgt_y = max(0.005, tgt_y - (_ab_d / _p_y))
+                return tgt_y
+            g27, g28, g29, g30 = _proj_gei_y(1), _proj_gei_y(2), _proj_gei_y(3), _proj_gei_y(4)
             tot_red_pct = ((b - g30) / b) * 100.0 if b > 0 else 0.0
-            co2_abate_30 = (b - g30) * float(r["Actual_Production"] or 0)
+            _p30 = _p_base * ((1.0 + _prod_g) ** 4) if _p_base > 0 else 0.0
+            co2_abate_30 = max(0.0, (b - g30) * _p30)
             m_gei = float(r.get("Mode_GEI", t) or t)
             var_pct = ((m_gei - t) / t) * 100.0 if t > 0 else 0.0
             rows.append({
-                "Plant": r["Plant"], "Reg_Number": r["Reg_Number"],
+                "Plant": r["Plant"], "Reg_Number": _rid_d,
                 "2024_Base": b, "2025_Mid": mid_25, "2026_Target": t,
                 "Current_Actual_Proj_GEI": m_gei, "Variance_vs_Target_Pct": var_pct,
                 "2027_Proj": g27, "2028_Proj": g28, "2029_Proj": g29, "2030_Target": g30,
@@ -2819,7 +2843,7 @@ if _ss("role") == "corp":
 </div>"""
     st.markdown(stepper_html, unsafe_allow_html=True)
 
-    # Persistent Pill Navigation (Never jumps back to Tab 0 on edits/clicks!)
+    # Persistent View Mode + Pill Navigation (Client Focus View simplifies to 6 core tabs; Full Suite keeps all 11)
     NAV_TABS = [
         "🏠 0. Executive Summary",
         "📊 1. Plant Profile & Inputs",
@@ -2833,25 +2857,46 @@ if _ss("role") == "corp":
         "📋 9. Multi-Year Data Intake",
         "❓ 10. Knowledge Base & FAQs"
     ]
-    if "corp_active_tab" not in st.session_state or st.session_state["corp_active_tab"] not in NAV_TABS:
-        st.session_state["corp_active_tab"] = NAV_TABS[0]
+    CLIENT_FOCUS_TABS = [
+        NAV_TABS[0],
+        NAV_TABS[1],
+        NAV_TABS[2],
+        NAV_TABS[3],
+        NAV_TABS[5],
+        NAV_TABS[8],
+    ]
+    if "corp_view_mode" not in st.session_state:
+        st.session_state["corp_view_mode"] = "🎯 Client Focus View (6 Core Tabs)"
+    view_mode = st.radio(
+        "Workspace View",
+        ["🎯 Client Focus View (6 Core Tabs)", "🔬 Full Analytics Suite (All 11 Tabs)"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="corp_view_mode"
+    )
+    VISIBLE_TABS = CLIENT_FOCUS_TABS if str(view_mode).startswith("🎯") else NAV_TABS
+    if "corp_active_tab" not in st.session_state or st.session_state["corp_active_tab"] not in VISIBLE_TABS:
+        st.session_state["corp_active_tab"] = VISIBLE_TABS[0]
     active_tab = st.radio(
         "Workspace Navigation",
-        NAV_TABS,
+        VISIBLE_TABS,
         horizontal=True,
         label_visibility="collapsed",
         key="corp_active_tab"
     )
 
-    # Shared Executive Summary / Advisory Audit Snapshot (100% synced across Tab 0, Tab 8, and PDF!)
+    # Shared Executive Summary / Advisory Audit Snapshot (100% synced across Tab 0, Tab 5, Tab 8, and PDF!)
     def _build_exec_audit_df():
         _emcp_s = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
+        _p10_mcp_s = float(corp_price_summary.get("p10", _emcp_s)) if corp_price_summary else _emcp_s
+        _p90_mcp_s = float(corp_price_summary.get("p90", _emcp_s)) if corp_price_summary else _emcp_s
         if corp_effective_res is None or corp_effective_res.empty:
             return pd.DataFrame()
         _df_ex = corp_effective_res[[
             "Reg_Number", "Plant", "Sector", "Baseline_GEI", "Target_GEI", "Mode_GEI",
             "Actual_Production", "MACC_Abated_tCO2", "MACC_Cost_INR",
-            "Expected_Purchases_Demand", "Expected_Credits_Surplus", "Mean_Net_Position_CCC"
+            "Expected_Purchases_Demand", "Expected_Credits_Surplus", "Mean_Net_Position_CCC",
+            "P10_Net_Position", "P90_Net_Position"
         ]].copy()
         _df_ex["Variance_vs_Target_Pct"] = np.where(
             _df_ex["Target_GEI"].fillna(0) > 0,
@@ -2861,23 +2906,38 @@ if _ss("role") == "corp":
         _df_ex["Market_Cost_INR"] = _df_ex["Expected_Purchases_Demand"] * _emcp_s
         _df_ex["Surplus_Rev_INR"] = _df_ex["Expected_Credits_Surplus"] * _emcp_s
         _df_ex["Net_Cashflow_INR"] = _df_ex["Surplus_Rev_INR"] - _df_ex["Market_Cost_INR"]
+        _df_ex["Total_Cashflow_Expected_INR"] = _df_ex["Net_Cashflow_INR"] - _df_ex["MACC_Cost_INR"].fillna(0.0)
+        # Combined volume (P10..P90 Net CCC) x price (P10..P90 MCP) minus MACC CapEx/OpEx
+        _c_p10_p10 = _df_ex["P10_Net_Position"] * _p10_mcp_s - _df_ex["MACC_Cost_INR"].fillna(0.0)
+        _c_p10_p90 = _df_ex["P10_Net_Position"] * _p90_mcp_s - _df_ex["MACC_Cost_INR"].fillna(0.0)
+        _c_p90_p10 = _df_ex["P90_Net_Position"] * _p10_mcp_s - _df_ex["MACC_Cost_INR"].fillna(0.0)
+        _c_p90_p90 = _df_ex["P90_Net_Position"] * _p90_mcp_s - _df_ex["MACC_Cost_INR"].fillna(0.0)
+        _df_ex["Total_Cashflow_Low_INR"] = np.minimum(np.minimum(_c_p10_p10, _c_p10_p90), np.minimum(_c_p90_p10, _c_p90_p90))
+        _df_ex["Total_Cashflow_High_INR"] = np.maximum(np.maximum(_c_p10_p10, _c_p10_p90), np.maximum(_c_p90_p10, _c_p90_p90))
+        _df_ex["Cashflow_P10_Price_INR"] = _df_ex["Mean_Net_Position_CCC"] * _p10_mcp_s - _df_ex["MACC_Cost_INR"].fillna(0.0)
+        _df_ex["Cashflow_P90_Price_INR"] = _df_ex["Mean_Net_Position_CCC"] * _p90_mcp_s - _df_ex["MACC_Cost_INR"].fillna(0.0)
+        _df_ex["CCC_Range_Str"] = [f"{p10:+,.0f} to {p90:+,.0f}" for p10, p90 in zip(_df_ex["P10_Net_Position"], _df_ex["P90_Net_Position"])]
+        _df_ex["Cashflow_Range_Str"] = [f"₹{lo/1e7:+,.2f} to ₹{hi/1e7:+,.2f} Cr" for lo, hi in zip(_df_ex["Total_Cashflow_Low_INR"], _df_ex["Total_Cashflow_High_INR"])]
         _df_ex["Statutory_Penalty_INR"] = _df_ex["Expected_Purchases_Demand"] * _emcp_s * 2.0
         return _df_ex
 
     # =========================================================================
-    # TAB 0: Executive Summary Dashboard (Synced 100% with Tab 8 & PDF Report)
+    # TAB 0: Executive Summary Dashboard (Client-First: Intensity Check + CCC & Cashflow Ranges)
     # =========================================================================
     if active_tab == NAV_TABS[0]:
-        st.markdown(f"### 🏠 Executive Command Summary — {comp} (Cycle {compliance_yr})")
-        st.caption("Executive portfolio overview of net compliance position, Expected MCP, P90 safe reserve, executed MACC ROI, and facility-level exposure.")
+        st.markdown(f"### 🏠 Client Executive Command Summary — {comp} (Cycle {compliance_yr})")
+        st.caption("Focused on the three boardroom essentials: (1) Are our GEI & Production numbers aligned with yours? (2) Corporate & Plant CCC Demand/Supply Ranges, and (3) Corporate & Plant Financial Exposure & Cashflow Ranges.")
 
         _emcp = float(corp_price_summary["expected_mcp"])
+        _p10_px = float(corp_price_summary.get("p10", _emcp))
         _p50 = float(corp_price_summary["p50"])
         _p90 = float(corp_price_summary["p90"])
         _raw_dem = float(corp_effective_summary.get("raw_gross_demand", corp_effective_summary["total_gross_demand"]))
         _dem = float(corp_effective_summary["total_gross_demand"])
         _sup = float(corp_effective_summary["total_gross_supply"])
         _net = float(corp_effective_summary["total_mean_net"])
+        _p10_net_tot = float(corp_effective_summary.get("total_p10_net", _net))
+        _p90_net_tot = float(corp_effective_summary.get("total_p90_net", _net))
         _macc_ab_tot = float(corp_effective_summary.get("total_macc_abated", 0.0) or 0.0)
         _macc_cost_tot = float(corp_effective_summary.get("total_macc_cost", 0.0) or 0.0)
         _outlay = _dem * _emcp
@@ -2885,18 +2945,60 @@ if _ss("role") == "corp":
         _p90_outlay = _dem * _p90
         _cap_outlay = _dem * float(corp_price_cap)
         _penalty = _dem * _emcp * 2.0
+        _mkt_net_cf = _rev - _outlay
+        _tot_cf_exp = _mkt_net_cf - _macc_cost_tot
 
-        _comp_sec_sum = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
-        _tot_em_sum = float((my_active_plants["Actual_Production"].fillna(0) * my_active_plants["Baseline_GEI"].fillna(0)).sum())
-        _port_macc = compute_plant_macc_table(_comp_sec_sum, _tot_em_sum, macc_data, sector_emissions)
-        _opt_abate = abate_vs_buy_decision(_port_macc[_port_macc["Cost_INR_tCO2"] <= _emcp] if not _port_macc.empty else _port_macc, _raw_dem, _emcp)
+        _ex_tbl = _build_exec_audit_df()
+        _cf_low_tot = float(_ex_tbl["Total_Cashflow_Low_INR"].sum()) if not _ex_tbl.empty else _tot_cf_exp
+        _cf_high_tot = float(_ex_tbl["Total_Cashflow_High_INR"].sum()) if not _ex_tbl.empty else _tot_cf_exp
+        _cf_p10px_tot = float(_ex_tbl["Cashflow_P10_Price_INR"].sum()) if not _ex_tbl.empty else _tot_cf_exp
+        _cf_p90px_tot = float(_ex_tbl["Cashflow_P90_Price_INR"].sum()) if not _ex_tbl.empty else _tot_cf_exp
+        _cf_px_lo = min(_cf_p10px_tot, _cf_p90px_tot)
+        _cf_px_hi = max(_cf_p10px_tot, _cf_p90px_tot)
 
+        # A. Calibration Check: Projected vs Target GEI & Production
+        _tot_prod = float(corp_effective_res["Actual_Production"].fillna(0).sum()) if corp_effective_res is not None else 0.0
+        _w_tgt_gei = float((corp_effective_res["Target_GEI"].fillna(0) * corp_effective_res["Actual_Production"].fillna(0)).sum() / _tot_prod) if _tot_prod > 0 else 0.0
+        _w_mod_gei = float((corp_effective_res["Mode_GEI"].fillna(0) * corp_effective_res["Actual_Production"].fillna(0)).sum() / _tot_prod) if _tot_prod > 0 else 0.0
+        _w_var_pct = ((_w_mod_gei - _w_tgt_gei) / _w_tgt_gei * 100.0) if _w_tgt_gei > 0 else 0.0
+        _n_surplus = int((corp_effective_res["Mean_Net_Position_CCC"] >= 0).sum()) if corp_effective_res is not None else 0
+        _n_deficit = int((corp_effective_res["Mean_Net_Position_CCC"] < 0).sum()) if corp_effective_res is not None else 0
+
+        st.markdown("#### 1️⃣ Calibration Check: Projected Intensity (GEI) & Production Alignment")
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Weighted Target GEI (BEE)", f"{_w_tgt_gei:.4f} tCO₂/t", f"{len(corp_effective_res)} installations")
+        c2.metric("CLIC Projected / Actual GEI", f"{_w_mod_gei:.4f} tCO₂/t", f"{_w_var_pct:+.2f}% vs Target", delta_color="inverse" if _w_var_pct > 0 else "normal")
+        c3.metric("Portfolio Output Volume", f"{_tot_prod/1e6:,.2f} Mt", f"{_tot_prod:,.0f} tonnes/yr")
+        c4.metric("Facility Split (Post-MACC)", f"{_n_surplus} Surplus / {_n_deficit} Deficit", "Edit plant actuals in Tab 1 anytime")
+
+        st.markdown("#### 2️⃣ Corporate CCC Range (Demand & Supply) & Financial Exposure Range")
         e1, e2, e3, e4, e5 = st.columns(5)
-        e1.metric("Net Portfolio CCC Balance", f"{_net:+,.0f} CCC", f"Buy: {_dem:,.0f} | Surplus: {_sup:,.0f}")
-        e2.metric("MACC Abated Internally", f"{_macc_ab_tot:,.0f} tCO₂", f"Pre-MACC Buy: {_raw_dem:,.0f} CCC")
-        e3.metric("Expected Credit Price", f"₹{_emcp:,.0f}/CCC", f"50/50: ₹{_p50:,.0f} | P90: ₹{_p90:,.0f}")
-        e4.metric("Post-MACC Credit Cost", f"₹{_outlay/1e7:,.2f} Cr", f"P90 Budget: ₹{_p90_outlay/1e7:,.2f} Cr | Cap: ₹{_cap_outlay/1e7:,.2f} Cr")
-        e5.metric("2x Non-Compliance Penalty", f"₹{_penalty/1e7:,.2f} Cr", f"Surplus Rev: ₹{_rev/1e7:,.2f} Cr", delta_color="inverse")
+        e1.metric(
+            "Corporate Net CCC Range (P10 ↔ P90)",
+            f"{_net:+,.0f} CCC",
+            f"Range: {_p10_net_tot:+,.0f} to {_p90_net_tot:+,.0f} CCC"
+        )
+        e2.metric(
+            "Demand & Supply Breakdown",
+            f"Buy {_dem:,.0f} | Sell {_sup:,.0f}",
+            f"MACC Abated: {_macc_ab_tot:,.0f} tCO₂ (Pre-MACC Buy: {_raw_dem:,.0f})"
+        )
+        e3.metric(
+            "MCP Clearing Range (P10 ↔ P90)",
+            f"₹{_emcp:,.0f}/CCC",
+            f"Band: ₹{_p10_px:,.0f} to ₹{_p90:,.0f} (50/50: ₹{_p50:,.0f})"
+        )
+        e4.metric(
+            "Total Cashflow (Market + MACC)",
+            f"₹{_tot_cf_exp/1e7:+,.2f} Cr",
+            f"Price Band: ₹{_cf_px_lo/1e7:+,.2f} to ₹{_cf_px_hi/1e7:+,.2f} Cr | Full P10–P90: ₹{_cf_low_tot/1e7:+,.2f} to ₹{_cf_high_tot/1e7:+,.2f} Cr"
+        )
+        e5.metric(
+            "Gross Buy Outlay & 2x Penalty",
+            f"₹{_outlay/1e7:,.2f} Cr",
+            f"P90 Budget: ₹{_p90_outlay/1e7:,.2f} Cr | Cap: ₹{_cap_outlay/1e7:,.2f} Cr | 2x Pen: ₹{_penalty/1e7:,.2f} Cr",
+            delta_color="inverse"
+        )
 
         st.markdown("---")
         ex_c1, ex_c2 = st.columns(2)
@@ -2911,16 +3013,21 @@ if _ss("role") == "corp":
                     f"**EXECUTED HYBRID STRATEGY:** You applied **{_macc_ab_tot:,.0f} tCO₂** of internal MACC abatement across your plants, cutting exchange purchases from **{_raw_dem:,.0f}** to **{_dem:,.0f} CCCs**.\n\n"
                     f"**Option A (100% Market Buy):** ₹{_opt_a_cr:,.2f} Cr vs. **Option B (Your Hybrid):** {_opt_b_str} → **Savings vs 100% Buy: ₹{_sav_cr:,.2f} Cr**"
                 )
-            elif _dem > 0 and _opt_abate["abated_tco2"] > 0:
-                ab_pct = (_opt_abate["abated_tco2"] / _raw_dem) * 100.0
-                _hyb_tot_cr = (_opt_abate['abatement_cost_inr'] + _opt_abate['purchase_cost_inr']) / 1e7
-                _hyb_disp = f"Net Gain ₹{abs(_hyb_tot_cr):,.2f} Cr" if _hyb_tot_cr < 0 else f"₹{_hyb_tot_cr:,.2f} Cr"
-                st.info(
-                    f"**RECOMMENDED HYBRID BENCHMARK (0 tCO₂ Applied Yet):** Go to **Tab 2 (MACC Abatement Studio)** to apply sub-MCP projects (~**{ab_pct:.1f}%**, **{_opt_abate['abated_tco2']:,.0f} tCO₂**) and reduce exchange buying to **{_opt_abate['bought_tco2']:,.0f} CCCs**.\n\n"
-                    f"**Option A (100% Buy):** ₹{(_raw_dem*_emcp)/1e7:,.2f} Cr vs. **Option B (Optimal Hybrid):** {_hyb_disp} → **Potential Savings: ₹{_opt_abate['net_savings_inr']/1e7:,.2f} Cr**"
-                )
             elif _dem > 0:
-                st.info(f"**RECOMMENDED MARKET BUY:** All internal projects cost above ₹{_emcp:,.0f}/tCO₂; buy **{_dem:,.0f} CCCs** in 35% / 35% / 30% quarterly tranches.")
+                _comp_sec_sum = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
+                _tot_em_sum = float((my_active_plants["Actual_Production"].fillna(0) * my_active_plants["Baseline_GEI"].fillna(0)).sum())
+                _port_macc = compute_plant_macc_table(_comp_sec_sum, _tot_em_sum, macc_data, sector_emissions)
+                _opt_abate = abate_vs_buy_decision(_port_macc[_port_macc["Cost_INR_tCO2"] <= _emcp] if not _port_macc.empty else _port_macc, _raw_dem, _emcp)
+                if _opt_abate["abated_tco2"] > 0:
+                    ab_pct = (_opt_abate["abated_tco2"] / _raw_dem) * 100.0
+                    _hyb_tot_cr = (_opt_abate['abatement_cost_inr'] + _opt_abate['purchase_cost_inr']) / 1e7
+                    _hyb_disp = f"Net Gain ₹{abs(_hyb_tot_cr):,.2f} Cr" if _hyb_tot_cr < 0 else f"₹{_hyb_tot_cr:,.2f} Cr"
+                    st.info(
+                        f"**RECOMMENDED HYBRID BENCHMARK (0 tCO₂ Applied Yet):** Go to **Tab 2 (MACC Abatement Studio)** to apply sub-MCP projects (~**{ab_pct:.1f}%**, **{_opt_abate['abated_tco2']:,.0f} tCO₂**) and reduce exchange buying to **{_opt_abate['bought_tco2']:,.0f} CCCs**.\n\n"
+                        f"**Option A (100% Buy):** ₹{(_raw_dem*_emcp)/1e7:,.2f} Cr vs. **Option B (Optimal Hybrid):** {_hyb_disp} → **Potential Savings: ₹{_opt_abate['net_savings_inr']/1e7:,.2f} Cr**"
+                    )
+                else:
+                    st.info(f"**RECOMMENDED MARKET BUY:** All internal projects cost above ₹{_emcp:,.0f}/tCO₂; buy **{_dem:,.0f} CCCs** in 35% / 35% / 30% quarterly tranches.")
             else:
                 st.success(f"**NET SURPLUS (+{_sup:,.0f} CCCs):** Monetize surplus on PXIL/IEX at ~₹{_emcp:,.0f}/CCC (₹{_rev/1e7:,.2f} Cr revenue) or bank against 2027–30 tightening.")
 
@@ -2934,31 +3041,31 @@ if _ss("role") == "corp":
                 f"*Phase-2 BEE / Grid-India Registry API sync activates upon statutory exchange launch.*"
             )
 
-        st.markdown("#### 🏭 Plant-by-Plant Compliance, MACC Abatement & Financial Exposure")
-        _ex_tbl = _build_exec_audit_df()
+        st.markdown("#### 3️⃣ Plant-by-Plant Intensity Calibration, CCC Range & Cashflow Exposure")
         if not _ex_tbl.empty:
             st.dataframe(
                 _ex_tbl[[
                     "Reg_Number", "Plant", "Target_GEI", "Mode_GEI", "Variance_vs_Target_Pct",
-                    "Actual_Production", "MACC_Abated_tCO2", "Mean_Net_Position_CCC",
+                    "Actual_Production", "MACC_Abated_tCO2", "Mean_Net_Position_CCC", "CCC_Range_Str",
                     "Expected_Purchases_Demand", "Expected_Credits_Surplus",
-                    "Market_Cost_INR", "Surplus_Rev_INR", "Statutory_Penalty_INR"
+                    "Total_Cashflow_Expected_INR", "Cashflow_Range_Str", "Statutory_Penalty_INR"
                 ]].rename(columns={
                     "Mode_GEI": "Proj/Actual GEI",
                     "Variance_vs_Target_Pct": "Var vs Target %",
                     "Actual_Production": "Output (t)",
                     "MACC_Abated_tCO2": "MACC Abated (t)",
-                    "Mean_Net_Position_CCC": "Net CCC Balance",
+                    "Mean_Net_Position_CCC": "Expected Net CCC",
+                    "CCC_Range_Str": "CCC Range (P10 to P90)",
                     "Expected_Purchases_Demand": "Buy CCCs",
                     "Expected_Credits_Surplus": "Surplus CCCs",
-                    "Market_Cost_INR": "Buy Cost @ MCP (₹)",
-                    "Surplus_Rev_INR": "Surplus Rev (₹)",
+                    "Total_Cashflow_Expected_INR": "Total Cashflow (₹)",
+                    "Cashflow_Range_Str": "Cashflow Range (P10 to P90)",
                     "Statutory_Penalty_INR": "2x Penalty Risk (₹)",
                 }).style.format({
                     "Target_GEI": "{:.4f}", "Proj/Actual GEI": "{:.4f}", "Var vs Target %": "{:+.2f}%",
-                    "Output (t)": "{:,.0f}", "MACC Abated (t)": "{:,.0f}", "Net CCC Balance": "{:+,.0f}",
+                    "Output (t)": "{:,.0f}", "MACC Abated (t)": "{:,.0f}", "Expected Net CCC": "{:+,.0f}",
                     "Buy CCCs": "{:,.0f}", "Surplus CCCs": "{:,.0f}",
-                    "Buy Cost @ MCP (₹)": "₹{:,.0f}", "Surplus Rev (₹)": "₹{:,.0f}", "2x Penalty Risk (₹)": "₹{:,.0f}",
+                    "Total Cashflow (₹)": "₹{:+,.0f}", "2x Penalty Risk (₹)": "₹{:,.0f}",
                 }),
                 use_container_width=True, hide_index=True
             )
@@ -3146,26 +3253,46 @@ if _ss("role") == "corp":
         k4.metric("Pre-MACC Position", f"-{plant_purch:,.0f} CCC Deficit" if plant_purch > 0 else f"+{plant_cred:,.0f} CCC Surplus")
 
         st.divider()
+        _locked_ab_disp = float(macc_ov.get(sel_reg, 0.0) or 0.0)
+        _locked_ac_disp = float(macc_cost_ov.get(sel_reg, 0.0) or 0.0)
+        if sel_reg in macc_ov:
+            st.success(
+                f"🔒 **Synced to Live Cashflow & Exposure ({sel_plant_name}):** "
+                f"**{_locked_ab_disp:,.0f} tCO₂** internal abatement locked | "
+                f"MACC CapEx / (OpEx Gain): **₹{_locked_ac_disp:+,.0f}**. "
+                f"Any uncheck or zeroing (`Potential = 0, Cost = 0`) updates Cashflow immediately."
+            )
+        else:
+            st.info(
+                f"👁️ **Preview Mode ({sel_plant_name}):** Currently **0 tCO₂** is applied in Executive Summary / Cashflow. "
+                f"Uncheck/edit any row below or click **📌 Lock MACC** / **⚡ Apply Sub-MCP MACC** to push changes into live Cashflow."
+            )
+
         macc_h1, macc_h2 = st.columns([2.2, 1.3])
         with macc_h1:
             st.markdown(f"#### Step 1: Choose Internal MACC Abatement Levers {qmark('Any checkbox or capacity edits auto-save and feed live into Executive Summary, Simulation 2, Tab 8, and PDF.')}", unsafe_allow_html=True)
+            st.caption("Already implemented & exhausted a lever? Uncheck **Adopt Project?** OR set both **Plant Abatement Potential = 0** and **Abatement Cost = 0** so it is excluded from fresh Cashflow.")
         with macc_h2:
-            if st.button("⚡ Apply Sub-MCP MACC to All Deficit Plants", type="secondary", use_container_width=True, key="corp_apply_all_macc_btn"):
+            if st.button("⚡ Apply Sub-MCP MACC Across Portfolio", type="secondary", use_container_width=True, key="corp_apply_all_macc_btn"):
                 _em_all = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
                 for _, _pr in my_active_plants.iterrows():
                     _p_reg = str(_pr["Reg_Number"])
-                    _p_sec = _pr.get("Sector", "Cement")
-                    _p_bem = float((_pr["Actual_Production"] or 0) * (_pr["Baseline_GEI"] or 0))
-                    _pm = compute_plant_macc_table(_p_sec, _p_bem, macc_data, sector_emissions)
-                    if not _pm.empty:
-                        _pm_s = _pm.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy()
-                        _pm_s["Adopt"] = _pm_s["Cost_INR_tCO2"].fillna(999999) <= _em_all
+                    _st_k = f"{comp}_{compliance_yr}_{_p_reg}"
+                    if _st_k in macc_tbl_state and macc_tbl_state[_st_k]:
+                        _pm_s = pd.DataFrame(macc_tbl_state[_st_k]).copy()
+                    else:
+                        _p_sec = _pr.get("Sector", "Cement")
+                        _p_bem = float((_pr["Actual_Production"] or 0) * (_pr["Baseline_GEI"] or 0))
+                        _pm = compute_plant_macc_table(_p_sec, _p_bem, macc_data, sector_emissions)
+                        _pm_s = _pm.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy() if not _pm.empty else pd.DataFrame()
+                    if not _pm_s.empty:
+                        _pm_s["Adopt"] = (_pm_s["Cost_INR_tCO2"].fillna(999999) <= _em_all) & (_pm_s["Plant_Abatement_Capacity_tCO2"].fillna(0) > 0)
                         _ad = _pm_s[_pm_s["Adopt"] == True]
                         _ab_t = float(_ad["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
                         _ab_c = float((_ad["Plant_Abatement_Capacity_tCO2"].fillna(0) * _ad["Cost_INR_tCO2"].fillna(0)).sum())
                         st.session_state["corp_macc_overrides"][_p_reg] = _ab_t
                         st.session_state["corp_macc_cost_overrides"][_p_reg] = _ab_c
-                        st.session_state["corp_macc_table_state"][f"{comp}_{compliance_yr}_{_p_reg}"] = _pm_s[["Adopt", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]].to_dict("records")
+                        st.session_state["corp_macc_table_state"][_st_k] = _pm_s[["Adopt", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]].to_dict("records")
                 st.rerun()
 
         macc_table = compute_plant_macc_table(sec, base_em, macc_data, sector_emissions)
@@ -3192,7 +3319,7 @@ if _ss("role") == "corp":
                     "Adopt": st.column_config.CheckboxColumn("Adopt Project?", default=False),
                     "Lever": st.column_config.TextColumn("Abatement Technology / Action", disabled=True),
                     "Category": st.column_config.TextColumn("Category", disabled=True),
-                    "Plant_Abatement_Capacity_tCO2": st.column_config.NumberColumn("Plant Abatement Potential (tCO₂)", format="%,.0f", step=1),
+                    "Plant_Abatement_Capacity_tCO2": st.column_config.NumberColumn("Plant Abatement Potential (tCO₂)", min_value=0.0, format="%,.0f", step=1),
                     "Cost_INR_tCO2": st.column_config.NumberColumn("Abatement Cost (₹/tCO₂)", format="₹%,.0f", step=10),
                 },
                 use_container_width=True, hide_index=True, key=macc_ed_key
@@ -3304,11 +3431,45 @@ if _ss("role") == "corp":
     elif active_tab == NAV_TABS[3]:
         render_tab_guide(
             f"Decarbonisation Investment Roadmap (2024–2030) — {comp}",
-            "Multi-Year Trajectory • Target vs. Current GEI & Sync to 2027–2029 Monte Carlo",
+            "Multi-Year Trajectory • Interactive Intensity & Growth Controls • Sync to 2027–2029 Monte Carlo",
             """### 🌱 Operational Guide: Decarbonisation Roadmap
+- **Interactive Trajectory Controls**: Adjust annual GEI tightening rates, production growth %, and MACC overlay dynamically to stress-test 2027–2030 pathways.
 - **Side-by-Side Comparison**: View 2026 Statutory Target GEI directly next to Current Projected/Actual GEI and Variance %.
 - **Sync to Future Monte Carlo**: Click the button below to push tightened 2027–2029 targets AND your locked MACC abatement straight into future-year Monte Carlo simulations."""
         )
+
+        st.markdown("#### 🎛️ Interactive 2027–2030 Trajectory & Growth Controls")
+        st.caption("Adjusting these controls updates the 2027–2030 intensity table & trajectory chart live, and feeds directly into Sync to 2027–2029 Monte Carlo.")
+        rm_c1, rm_c2, rm_c3, rm_c4 = st.columns([1.5, 1.3, 1.3, 1.1])
+        with rm_c1:
+            rm_rate_mode = st.radio(
+                "GEI Tightening Rate Mode",
+                ["Auto (1–5% Facility CAGR)", "Custom Annual Reduction %"],
+                index=0 if not str(st.session_state.get("rm_rate_mode", "Auto (1–5% Facility CAGR)")).startswith("Custom") else 1,
+                key="rm_rate_mode",
+            )
+        with rm_c2:
+            rm_custom_rate_pct = st.slider(
+                "Custom GEI Tightening (%/yr)",
+                min_value=0.5, max_value=8.0,
+                value=float(st.session_state.get("rm_custom_rate_pct", 2.5)),
+                step=0.25, key="rm_custom_rate_pct",
+                disabled=not str(rm_rate_mode).startswith("Custom"),
+            )
+        with rm_c3:
+            rm_prod_growth_pct = st.slider(
+                "Annual Production Growth (%/yr)",
+                min_value=-5.0, max_value=12.0,
+                value=float(st.session_state.get("rm_prod_growth_pct", 4.0)),
+                step=0.5, key="rm_prod_growth_pct",
+            )
+        with rm_c4:
+            rm_include_macc = st.toggle(
+                "Overlay Locked MACC",
+                value=bool(st.session_state.get("rm_include_macc", True)),
+                key="rm_include_macc",
+                help="Subtract locked Tab 2 MACC abatement from projected future GEI.",
+            )
 
         d1, d2, d3 = st.columns(3)
         d1.metric("Total 2030 Annual CO2 Abatement Target", f"{decarb_table['Cumulative_CO2_Abatement_t'].sum():,.0f} tCO₂")
@@ -3319,6 +3480,10 @@ if _ss("role") == "corp":
         sy1, sy2 = st.columns([2.2, 1.2])
         with sy1:
             if st.button("✨ Sync Roadmap & MACC Abatement into 2027–2029 Monte Carlo Projections", type="primary", use_container_width=True, key="btn_sync_roadmap_mc"):
+                _sync_custom_r = str(rm_rate_mode).startswith("Custom")
+                _sync_r_val = float(rm_custom_rate_pct) / 100.0
+                _sync_pg_val = float(rm_prod_growth_pct) / 100.0
+                _sync_incl_m = bool(rm_include_macc)
                 for yr_fut in [2027, 2028, 2029]:
                     dt_y = yr_fut - 2026
                     fut_key = f"corp_overrides_{yr_fut}"
@@ -3328,10 +3493,10 @@ if _ss("role") == "corp":
                         b_val = float(r_m["Baseline_GEI"] or 0.0)
                         t_val = float(r_m["Target_GEI"] or 0.0)
                         prod_val = float(r_m["Actual_Production"] or r_m["Base_Production"] or 0.0)
-                        ann_r = min(max(1.0 - (t_val / b_val)**0.5 if b_val > 0 and t_val > 0 and b_val > t_val else 0.02, 0.01), 0.05)
+                        ann_r = _sync_r_val if _sync_custom_r else min(max(1.0 - (t_val / b_val)**0.5 if b_val > 0 and t_val > 0 and b_val > t_val else 0.02, 0.01), 0.05)
                         tgt_y = round(t_val * ((1.0 - ann_r) ** dt_y), 4)
-                        prod_y = round(prod_val * ((1.0 + 0.04) ** dt_y), 0)
-                        ab_t = float(macc_ov.get(r_id_m, 0.0) or 0.0)
+                        prod_y = round(prod_val * ((1.0 + _sync_pg_val) ** dt_y), 0)
+                        ab_t = float(macc_ov.get(r_id_m, 0.0) or 0.0) if _sync_incl_m else 0.0
                         gei_imp = (ab_t / prod_y) if prod_y > 0 else 0.0
                         exp_gei = max(0.01, round(tgt_y - gei_imp, 4))
                         fut_ov[r_id_m] = {
@@ -3454,38 +3619,61 @@ Simulates 10,000 operational scenarios across all 248 Indian facilities. If you 
 - **Safe Budget Ceiling (90% Confidence):** 9 out of 10 times, the market clears below this cap—use this for conservative CFO budgeting."""
         )
         if corp_price_summary is not None and corp_effective_res is not None:
-            emcp = corp_price_summary["expected_mcp"]
-            p90mcp = corp_price_summary["p90"]
+            emcp = float(corp_price_summary["expected_mcp"])
+            p10mcp = float(corp_price_summary.get("p10", emcp))
+            p90mcp = float(corp_price_summary["p90"])
 
-            exposure_df = corp_effective_res[["Plant", "Reg_Number", "MACC_Abated_tCO2", "Expected_Purchases_Demand", "Expected_Credits_Surplus"]].copy()
+            exposure_df = corp_effective_res[[
+                "Plant", "Reg_Number", "MACC_Abated_tCO2", "MACC_Cost_INR",
+                "Expected_Purchases_Demand", "Expected_Credits_Surplus",
+                "P10_Net_Position", "P90_Net_Position"
+            ]].copy()
             exposure_df.rename(columns={
                 "MACC_Abated_tCO2": "Abated Internally (tCO₂)",
+                "MACC_Cost_INR": "MACC Cost / (OpEx Gain) (₹)",
                 "Expected_Purchases_Demand": "Credits to Buy (CCC)",
                 "Expected_Credits_Surplus": "Surplus Credits to Sell (CCC)",
             }, inplace=True)
+            exposure_df["CCC Range (P10 to P90)"] = [
+                f"{p10:+,.0f} to {p90:+,.0f}"
+                for p10, p90 in zip(exposure_df["P10_Net_Position"], exposure_df["P90_Net_Position"])
+            ]
             exposure_df["Cost to Buy @ Expected Price (₹)"] = exposure_df["Credits to Buy (CCC)"] * emcp
             exposure_df["Cash Earned from Surplus (₹)"] = exposure_df["Surplus Credits to Sell (CCC)"] * emcp
-            exposure_df["Net Cashflow (₹)"] = exposure_df["Cash Earned from Surplus (₹)"] - exposure_df["Cost to Buy @ Expected Price (₹)"]
+            exposure_df["Market Net Cashflow (₹)"] = exposure_df["Cash Earned from Surplus (₹)"] - exposure_df["Cost to Buy @ Expected Price (₹)"]
+            exposure_df["Total Cashflow incl. MACC (₹)"] = exposure_df["Market Net Cashflow (₹)"] - exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0.0)
+            _t5_c1 = exposure_df["P10_Net_Position"] * p10mcp - exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0.0)
+            _t5_c2 = exposure_df["P10_Net_Position"] * p90mcp - exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0.0)
+            _t5_c3 = exposure_df["P90_Net_Position"] * p10mcp - exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0.0)
+            _t5_c4 = exposure_df["P90_Net_Position"] * p90mcp - exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0.0)
+            _t5_lo = np.minimum(np.minimum(_t5_c1, _t5_c2), np.minimum(_t5_c3, _t5_c4))
+            _t5_hi = np.maximum(np.maximum(_t5_c1, _t5_c2), np.maximum(_t5_c3, _t5_c4))
+            exposure_df["Cashflow Range (P10 to P90)"] = [f"₹{lo/1e7:+,.2f} to ₹{hi/1e7:+,.2f} Cr" for lo, hi in zip(_t5_lo, _t5_hi)]
             exposure_df["Safe Budget @ 90% Ceiling (₹)"] = exposure_df["Credits to Buy (CCC)"] * p90mcp
             exposure_df["Cost @ Price Cap (₹)"] = exposure_df["Credits to Buy (CCC)"] * float(corp_price_cap)
 
             tot_purch_dem = float(exposure_df["Credits to Buy (CCC)"].sum())
             tot_surp_cred = float(exposure_df["Surplus Credits to Sell (CCC)"].sum())
+            tot_macc_cost_t5 = float(exposure_df["MACC Cost / (OpEx Gain) (₹)"].fillna(0).sum())
             tot_cost = float(exposure_df["Cost to Buy @ Expected Price (₹)"].sum())
             tot_rev = float(exposure_df["Cash Earned from Surplus (₹)"].sum())
-            net_cf = tot_rev - tot_cost
+            net_mkt_cf = tot_rev - tot_cost
+            tot_cf_incl_macc = net_mkt_cf - tot_macc_cost_t5
+            tot_cf_rng_lo = float(_t5_lo.sum())
+            tot_cf_rng_hi = float(_t5_hi.sum())
             p90_tot_outlay = float(exposure_df["Safe Budget @ 90% Ceiling (₹)"].sum())
             cap_tot_outlay = float(exposure_df["Cost @ Price Cap (₹)"].sum())
             penalty_exposure = tot_purch_dem * emcp * 2.0
 
             st.info(
-                f"💡 **Bottom Line in Plain English:** Across 5,000 market auctions, 1 Carbon Credit is expected to trade at **₹{emcp:,.0f}** "
-                f"(safe 90% budget ceiling: **₹{p90mcp:,.0f}**). Your deficit plants need **{tot_purch_dem:,.0f} credits** costing **₹{tot_cost/1e7:,.2f} Cr**, "
-                f"while your surplus plants earn **₹{tot_rev/1e7:,.2f} Cr**."
+                f"💡 **Bottom Line in Plain English:** Across 5,000 market auctions, 1 Carbon Credit clears in a range of **₹{p10mcp:,.0f}–₹{p90mcp:,.0f}** "
+                f"(expected **₹{emcp:,.0f}**). Deficit plants buy **{tot_purch_dem:,.0f} CCCs** (**₹{tot_cost/1e7:,.2f} Cr**), "
+                f"surplus plants earn **₹{tot_rev/1e7:,.2f} Cr**, MACC net CapEx/(Gain) is **₹{tot_macc_cost_t5/1e7:+,.2f} Cr**, "
+                f"giving a **Total Portfolio Cashflow of ₹{tot_cf_incl_macc/1e7:+,.2f} Cr** (P10–P90 Risk Band: **₹{tot_cf_rng_lo/1e7:+,.2f} Cr to ₹{tot_cf_rng_hi/1e7:+,.2f} Cr**)."
             )
 
             p1, p2, p3, p4 = st.columns(4)
-            p1.metric("Expected Credit Price", f"₹{emcp:.0f}/CCC", "Average across 5,000 auctions")
+            p1.metric("Expected Credit Price", f"₹{emcp:.0f}/CCC", f"P10–P90 Band: ₹{p10mcp:.0f} to ₹{p90mcp:.0f}")
             p2.metric("Most Common Price", f"₹{corp_price_summary['most_likely_mcp']:.0f}/CCC", "Highest-probability tick")
             p3.metric("Midpoint Price (50/50)", f"₹{corp_price_summary['p50']:.0f}/CCC", "50% chance price is lower")
             p4.metric("Safe Budget Ceiling (90%)", f"₹{p90mcp:.0f}/CCC", "90% confidence cap for CFO")
@@ -3495,8 +3683,8 @@ Simulates 10,000 operational scenarios across all 248 Indian facilities. If you 
             f1, f2, f3, f4 = st.columns(4)
             f1.metric("Cost to Buy Required Credits", f"₹{tot_cost/1e7:,.2f} Cr", f"{tot_purch_dem:,.0f} CCCs @ ₹{emcp:,.0f}")
             f2.metric("Cash Earned from Surplus", f"₹{tot_rev/1e7:,.2f} Cr", f"{tot_surp_cred:,.0f} CCCs @ ₹{emcp:,.0f}")
-            f3.metric("Net Cash Impact", f"₹{net_cf/1e7:+,.2f} Cr", delta="Net Cash Inflow" if net_cf >= 0 else "Net Cash Outflow")
-            f4.metric("90% Safe Budget Reserve", f"₹{p90_tot_outlay/1e7:,.2f} Cr", f"At ₹{p90mcp:.0f}/CCC safe ceiling")
+            f3.metric("Total Cashflow (Market + MACC)", f"₹{tot_cf_incl_macc/1e7:+,.2f} Cr", f"Range: ₹{tot_cf_rng_lo/1e7:+,.2f} to ₹{tot_cf_rng_hi/1e7:+,.2f} Cr")
+            f4.metric("90% Safe Buy Reserve", f"₹{p90_tot_outlay/1e7:,.2f} Cr", f"Cap: ₹{cap_tot_outlay/1e7:,.2f} Cr @ ₹{corp_price_cap:,.0f}")
 
             # REAL Ceiling Price Breach Stress Simulator (re-runs auction with breached cap!)
             with st.expander(f"🛡️ What Happens If the Market Breaches the Ceiling Price? (Current Cap = ₹{corp_price_cap:,.0f}/CCC)", expanded=True):
@@ -3535,12 +3723,21 @@ Simulates 10,000 operational scenarios across all 248 Indian facilities. If you 
                 bc3.metric("New Purchase Outlay @ MCP", f"₹{b_outlay/1e7:,.2f} Cr", f"+₹{(b_outlay - tot_cost)/1e7:,.2f} Cr extra", delta_color="inverse")
                 bc4.metric("If Cap Hit / 2x Penalty", f"₹{cap_tot_outlay/1e7:,.2f} Cr", f"2x Penalty: ₹{penalty_exposure/1e7:,.2f} Cr", delta_color="inverse")
 
+            _disp_exp_cols = [
+                "Plant", "Reg_Number", "Abated Internally (tCO₂)", "MACC Cost / (OpEx Gain) (₹)",
+                "CCC Range (P10 to P90)", "Credits to Buy (CCC)", "Surplus Credits to Sell (CCC)",
+                "Cost to Buy @ Expected Price (₹)", "Cash Earned from Surplus (₹)",
+                "Total Cashflow incl. MACC (₹)", "Cashflow Range (P10 to P90)",
+                "Safe Budget @ 90% Ceiling (₹)", "Cost @ Price Cap (₹)"
+            ]
             st.dataframe(
-                exposure_df.style.format({
+                exposure_df[_disp_exp_cols].style.format({
                     "Abated Internally (tCO₂)": "{:,.0f}",
+                    "MACC Cost / (OpEx Gain) (₹)": "₹{:+,.0f}",
                     "Credits to Buy (CCC)": "{:,.0f}", "Surplus Credits to Sell (CCC)": "{:,.0f}",
                     "Cost to Buy @ Expected Price (₹)": "₹{:,.0f}", "Cash Earned from Surplus (₹)": "₹{:,.0f}",
-                    "Net Cashflow (₹)": "₹{:+,.0f}", "Safe Budget @ 90% Ceiling (₹)": "₹{:,.0f}",
+                    "Total Cashflow incl. MACC (₹)": "₹{:+,.0f}",
+                    "Safe Budget @ 90% Ceiling (₹)": "₹{:,.0f}",
                     "Cost @ Price Cap (₹)": "₹{:,.0f}",
                 }),
                 use_container_width=True, hide_index=True
