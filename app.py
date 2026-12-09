@@ -1221,23 +1221,24 @@ def render_market_ticker_strip(comp_name: str = None, compliance_year: int = Non
             f'<span style="color: #6ee7b7; font-weight: 800;">₹{float(ps["expected_mcp"]):,.0f}/CCC</span></div>'
         )
 
-    html = f"""<div class="clic-market-ticker" style="background:{bg}; border: 1.5px solid {border}; border-radius: 12px; padding: 10px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.18);">
-<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-    <span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.20); border: 1px solid rgba(52,211,153,0.55); padding: 4px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 800; color: {accent_green}; letter-spacing: 0.5px;">
-        <span style="width: 7px; height: 7px; border-radius: 50%; background: {accent_green}; box-shadow: 0 0 8px {accent_green};"></span>
-        CCTS CYCLE {compliance_year} ACTIVE
-    </span>
-    <span style="color: #334155;">|</span>
-    <span style="font-size: 11.5px; color: {txt_lbl}; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">STATUTORY REGIME:</span>
-    <span style="font-size: 12.5px; font-weight: 800; color: #a7f3d0;">INTENSITY-BASED (BASELINE &amp; CREDIT)</span>
-</div>
-<div style="display: flex; align-items: center; gap: 18px; font-family: 'JetBrains Mono', 'Roboto Mono', Menlo, monospace; font-size: 12px; flex-wrap: wrap;">
-    {mcp_chip}
-    <div><span style="color: {txt_lbl}; font-size: 11px;">PRICE BAND: </span><span style="color: {txt_val}; font-weight: 800;">₹{int(pf):,} – ₹{int(pc):,}</span></div>
-    <div><span style="color: {txt_lbl}; font-size: 11px;">SETTLEMENT: </span><span style="color: #7dd3fc; font-weight: 800;">SEALED DOUBLE-AUCTION CLEARING</span></div>
-    <div><span style="color: {txt_lbl}; font-size: 11px;">INTER-NETTING: </span><span style="color: #fda4af; background: rgba(244,63,94,0.24); border: 1px solid rgba(251,113,133,0.45); padding: 2px 8px; border-radius: 4px; font-weight: 800;">PROHIBITED (BEE)</span></div>
-</div>
-</div>"""
+    html = (
+        f'<div class="clic-market-ticker" style="background:{bg}; border: 1.5px solid {border}; border-radius: 12px; padding: 10px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.18);">'
+        f'<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">'
+        f'<span style="display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.20); border: 1px solid rgba(52,211,153,0.55); padding: 4px 12px; border-radius: 20px; font-size: 11.5px; font-weight: 800; color: {accent_green}; letter-spacing: 0.5px;">'
+        f'<span style="width: 7px; height: 7px; border-radius: 50%; background: {accent_green}; box-shadow: 0 0 8px {accent_green};"></span>'
+        f'CCTS CYCLE {compliance_year} ACTIVE'
+        f'</span>'
+        f'<span style="color: #334155;">|</span>'
+        f'<span style="font-size: 11.5px; color: {txt_lbl}; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">STATUTORY REGIME:</span>'
+        f'<span style="font-size: 12.5px; font-weight: 800; color: #a7f3d0;">INTENSITY-BASED (BASELINE &amp; CREDIT)</span>'
+        f'</div>'
+        f'<div style="display: flex; align-items: center; gap: 18px; font-family: \'JetBrains Mono\', \'Roboto Mono\', Menlo, monospace; font-size: 12px; flex-wrap: wrap;">'
+        f'{mcp_chip}'
+        f'<div><span style="color: {txt_lbl}; font-size: 11px;">PRICE BAND: </span><span style="color: {txt_val}; font-weight: 800;">₹{int(pf):,} – ₹{int(pc):,}</span></div>'
+        f'<div><span style="color: {txt_lbl}; font-size: 11px;">SETTLEMENT: </span><span style="color: #7dd3fc; font-weight: 800;">SEALED DOUBLE-AUCTION CLEARING</span></div>'
+        f'<div><span style="color: {txt_lbl}; font-size: 11px;">INTER-NETTING: </span><span style="color: #fda4af; background: rgba(244,63,94,0.24); border: 1px solid rgba(251,113,133,0.45); padding: 2px 8px; border-radius: 4px; font-weight: 800;">PROHIBITED (BEE)</span></div>'
+        f'</div></div>'
+    )
     st.markdown(html, unsafe_allow_html=True)
 
 def render_sidebar_branding():
