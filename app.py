@@ -150,18 +150,28 @@ def inject_theme_css():
         [data-testid="stMetricValue"], [data-testid="stMetricValue"] div {
             color: #0f172a !important;
             font-weight: 800 !important;
-            font-size: 26px !important;
-            letter-spacing: -0.5px !important;
+            font-size: clamp(16px, 1.35vw, 20px) !important;
+            letter-spacing: -0.4px !important;
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
+            line-height: 1.25 !important;
         }
         [data-testid="stMetricLabel"], [data-testid="stMetricLabel"] p {
             color: #334155 !important;
             font-weight: 700 !important;
-            font-size: 12.5px !important;
+            font-size: 12px !important;
             text-transform: uppercase !important;
-            letter-spacing: 0.5px !important;
+            letter-spacing: 0.4px !important;
+            white-space: normal !important;
         }
         [data-testid="stMetricDelta"], [data-testid="stMetricDelta"] div, [data-testid="stMetricDelta"] svg {
             font-weight: 700 !important;
+            font-size: 11.5px !important;
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: clip !important;
+            line-height: 1.3 !important;
         }
 
         /* 4. Layout & Sticky Grounded Footer Structure */
@@ -1111,7 +1121,7 @@ _ss("login_mode", None)
 _ss("role", None)
 _ss("company", None)
 _ss("overrides", {})
-_ss("price_engine", ENGINE_RANDOM)
+_ss("price_engine", ENGINE_MACC)
 _ss("run_mc", False)
 _ss("run_pd", False)
 _ss("df_plants", None)
@@ -1559,13 +1569,16 @@ def generate_commercial_advisory_pdf(
         applied_macc_t = float(my_res["MACC_Abated_tCO2"].fillna(0).sum())
     raw_dem = float((my_sum or {}).get('raw_gross_demand', tot_dem + applied_macc_t))
 
+    sell_frac = max(0.0, 1.0 - bank_pct_ref / 100.0)
+    pen_px = emcp if emcp > 0 else price_cap_ref
     filled_dem = tot_dem * mkt_fill_rate
     unfilled_dem = tot_dem * (1.0 - mkt_fill_rate)
-    unfilled_pen_inr = unfilled_dem * emcp * 2.0
+    unfilled_pen_inr = unfilled_dem * pen_px * 2.0
     tot_cost = (filled_dem * emcp) + unfilled_pen_inr
-    tot_rev = tot_sup * emcp
+    sellable_sup_pdf = tot_sup * sell_frac
+    tot_rev = sellable_sup_pdf * emcp
     net_cashflow = (tot_rev - tot_cost) - applied_macc_cost
-    penalty_exposure = tot_dem * emcp * 2.0
+    penalty_exposure = tot_dem * pen_px * 2.0
 
     src_tbl_cal = my_res if (my_res is not None and not my_res.empty) else active_plants
     bp_map_pdf = {}
@@ -1583,7 +1596,9 @@ def generate_commercial_advisory_pdf(
 
     def _cf_row_bounds(p10_n, p90_n, m_c):
         def _val(n_v, px_v):
-            return (n_v * (2.0 - mkt_fill_rate) * px_v if n_v < 0 else n_v * px_v) - m_c
+            _p_r = px_v if px_v > 0 else price_cap_ref
+            _buy_r = (mkt_fill_rate * px_v) + ((1.0 - mkt_fill_rate) * 2.0 * _p_r)
+            return (n_v * _buy_r if n_v < 0 else n_v * sell_frac * px_v) - m_c
         c_opts = [_val(p10_n, p10_val), _val(p10_n, p90_val), _val(p90_n, p10_val), _val(p90_n, p90_val)]
         return min(c_opts), max(c_opts)
 
@@ -1604,7 +1619,8 @@ def generate_commercial_advisory_pdf(
         macc_table = macc_table.get(comp_sec, next(iter(macc_table.values()), None))
 
     # Theoretical optimal benchmark against pre-MACC deficit (matches Executive Summary Tab 0)
-    opt_summary = {"opt_a": raw_dem * emcp, "abated": 0.0, "abate_cost": 0.0, "bought": raw_dem, "opt_b": raw_dem * emcp, "savings": 0.0}
+    _ab_ref_px = emcp if emcp > 0 else price_cap_ref
+    opt_summary = {"opt_a": raw_dem * _ab_ref_px, "abated": 0.0, "abate_cost": 0.0, "bought": raw_dem, "opt_b": raw_dem * _ab_ref_px, "savings": 0.0}
     if macc_table is not None and not macc_table.empty and "Cost_INR_tCO2" in macc_table.columns and raw_dem > 0:
         _sub = macc_table.dropna(subset=["Cost_INR_tCO2"]).sort_values("Cost_INR_tCO2")
         _rem = raw_dem
@@ -1615,26 +1631,26 @@ def generate_commercial_advisory_pdf(
                 break
             _c = float(_mr["Cost_INR_tCO2"])
             _cap = float(_mr.get("Plant_Abatement_Capacity_tCO2", 0.0) or 0.0)
-            if _c <= emcp and _cap > 0:
+            if _c <= _ab_ref_px and _cap > 0:
                 _tk = min(_cap, _rem)
                 _ab_t += _tk
                 _ab_c += _tk * _c
                 _rem -= _tk
-        _opt_b = _ab_c + (_rem * emcp)
+        _opt_b = _ab_c + (_rem * _ab_ref_px)
         opt_summary = {
-            "opt_a": raw_dem * emcp,
+            "opt_a": raw_dem * _ab_ref_px,
             "abated": _ab_t,
             "abate_cost": _ab_c,
             "bought": _rem,
             "opt_b": _opt_b,
-            "savings": max(0.0, (raw_dem * emcp) - _opt_b),
+            "savings": max(0.0, (raw_dem * _ab_ref_px) - _opt_b),
         }
 
     # Actual applied MACC vs Option A baseline
     has_applied_macc = applied_macc_t > 0
     if has_applied_macc:
-        eff_opt_a = raw_dem * emcp
-        eff_opt_b = applied_macc_cost + tot_cost
+        eff_opt_a = raw_dem * _ab_ref_px
+        eff_opt_b = applied_macc_cost + (tot_dem * _ab_ref_px)
         eff_sav = max(0.0, eff_opt_a - eff_opt_b)
         abate_verdict = {
             "mode": "EXECUTED / LOCKED",
@@ -1758,8 +1774,8 @@ def generate_commercial_advisory_pdf(
 
         kpis = [
             (f'CALIBRATION ({comp_yr}) • BASE / TGT / MODE GEI', f'Mode {cal_mgei:.4f} | Tgt {cal_tgei:.4f} tCO₂/t', f'Base 2024: {cal_bgei:.4f} tCO₂/t  •  Proj Output: {cal_aprod/1e6:,.2f} Mt (Base: {cal_bprod/1e6:,.2f} Mt)', '#047857'),
-            ('CCC DEMAND & SUPPLY', f'Buy {tot_dem:,.0f} | Sell {tot_sup:,.0f} CCC', f'Net: {net_bal:+,.0f} CCC  •  P10–P90 Range: {p10_net_bal:+,.0f} to {p90_net_bal:+,.0f} CCC', '#059669' if net_bal >= 0 else '#dc2626'),
-            ('EXPECTED PRICE / CCC (MCP)', f'₹{emcp:,.0f} / CCC', f'P10: ₹{p10_val:,.0f}  |  Median P50: ₹{p50_val:,.0f}  |  P90 Ceiling: ₹{p90_val:,.0f}', '#0284c7'),
+            ('CCC DEMAND & SUPPLY', f'Buy {tot_dem:,.0f} | Sell {mkt_sell_pdf:,.0f} CCC', f'Net: {net_bal:+,.0f} CCC (Banked: {bank_held_pdf:,.0f})  •  P10–P90: {p10_net_bal:+,.0f} to {p90_net_bal:+,.0f}', '#059669' if net_bal >= 0 else '#dc2626'),
+            ('EXPECTED PRICE / CCC (MCP)', f'₹{emcp:,.0f} / CCC', f'P10: ₹{p10_val:,.0f}  |  Median P50: ₹{p50_val:,.0f}  |  P90 Ceiling: ₹{p90_val:,.0f}' if emcp > 0 else 'No Exchange Trade (0 Spot Liquidity / 100% Banked)', '#0284c7'),
             ('NET CASHFLOW EXPOSURE (INCL. SHORTFALL 2x)', f'₹{net_cashflow/1e7:+,.2f} Cr', f'P10–P90 Range: ₹{cf_low_tot/1e7:+,.2f} to ₹{cf_high_tot/1e7:+,.2f} Cr  |  Mkt Fill: {mkt_fill_rate*100:.1f}%', '#059669' if net_cashflow >= 0 else '#dc2626'),
             ('2x PENALTY EXPOSURE (SEC 14A)', f'₹{penalty_exposure/1e7:,.2f} Cr', f'If defaulted past Jul 31  |  Unfilled despite trading @ 2x: ₹{unfilled_pen_inr/1e7:,.2f} Cr', '#dc2626' if penalty_exposure > 0 else '#059669'),
         ]
@@ -1831,11 +1847,11 @@ def generate_commercial_advisory_pdf(
             p10_r = float(r.get('P10_Net_Position', net_ccc_r) or 0)
             p90_r = float(r.get('P90_Net_Position', net_ccc_r) or 0)
 
-            _mkt_cost_r = purch_dem * (2.0 - mkt_fill_rate) * emcp
-            _surp_rev_r = surp_cred * emcp
+            _mkt_cost_r = (purch_dem * mkt_fill_rate * emcp) + (purch_dem * (1.0 - mkt_fill_rate) * pen_px * 2.0)
+            _surp_rev_r = surp_cred * sell_frac * emcp
             _tot_cf_r = (_surp_rev_r - _mkt_cost_r) - macc_c_r
             _cf_lo_r, _cf_hi_r = _cf_row_bounds(p10_r, p90_r, macc_c_r)
-            _pen_r = purch_dem * emcp * 2.0
+            _pen_r = purch_dem * pen_px * 2.0
 
             p_nm = str(r.get("Plant", "—")).strip()
             p_disp = (p_nm[:15] + "…") if len(p_nm) > 15 else p_nm
@@ -1857,14 +1873,14 @@ def generate_commercial_advisory_pdf(
             rem_mc = float(rem_df.get('MACC_Cost_INR', pd.Series([0])).fillna(0).sum()) if 'MACC_Cost_INR' in rem_df.columns else 0.0
             rem_bprod = float(rem_df['Base_Production'].fillna(0).sum()) if 'Base_Production' in rem_df.columns else 0.0
             rem_aprod = float(rem_df['Actual_Production'].fillna(0).sum()) if 'Actual_Production' in rem_df.columns else 0.0
-            rem_cf = ((rem_sup * emcp) - (rem_dem * (2.0 - mkt_fill_rate) * emcp) - rem_mc)
+            rem_cf = ((rem_sup * sell_frac * emcp) - ((rem_dem * mkt_fill_rate * emcp) + (rem_dem * (1.0 - mkt_fill_rate) * pen_px * 2.0)) - rem_mc)
             rem_p10 = float(rem_df.get('P10_Net_Position', pd.Series([rem_sup - rem_dem])).fillna(0).sum())
             rem_p90 = float(rem_df.get('P90_Net_Position', pd.Series([rem_sup - rem_dem])).fillna(0).sum())
             t1_rows.append([
                 "Remaining Plants", f"+{n_total_fac - max_rows_p2}", "—", "—",
                 f"{rem_bprod:,.0f}", f"{rem_aprod:,.0f}", "—", "—",
                 f"{rem_sup - rem_dem:+,.0f}", f"{rem_p10:+,.0f} to {rem_p90:+,.0f}",
-                f"{rem_cf/1e7:+,.2f}", "—", f"{rem_dem * emcp * 2.0 / 1e7:,.2f}"
+                f"{rem_cf/1e7:+,.2f}", "—", f"{rem_dem * pen_px * 2.0 / 1e7:,.2f}"
             ])
 
         t1_rows.append([
@@ -1970,13 +1986,14 @@ def generate_commercial_advisory_pdf(
         for spine in ["top", "right"]: ax_tor.spines[spine].set_visible(False)
         for spine in ["bottom", "left"]: ax_tor.spines[spine].set_color('#cbd5e1')
 
-        base_outlay_cr = (tot_dem * emcp) / 1e7
+        base_outlay_cr = (tot_dem * pen_px) / 1e7
         if base_outlay_cr <= 0.05:
             base_outlay_cr = 2.5
 
+        _safe_emcp_div = emcp if emcp > 0 else pen_px
         sens_factors = [
-            ("Demand Shock (±10% Output)", (tot_dem * 1.10 * emcp)/1e7 - (tot_dem * emcp)/1e7 if tot_dem > 0 else base_outlay_cr * 0.10, -((tot_dem * 0.90 * emcp)/1e7 - (tot_dem * emcp)/1e7 if tot_dem > 0 else -base_outlay_cr * 0.10)),
-            ("Price Squeeze (P90 vs MCP)", (tot_dem * p90_val)/1e7 - (tot_dem * emcp)/1e7 if tot_dem > 0 else base_outlay_cr * (p90_val - emcp)/emcp, -((tot_dem * p50_val)/1e7 - (tot_dem * emcp)/1e7 if tot_dem > 0 else -base_outlay_cr * (emcp - p50_val)/emcp)),
+            ("Demand Shock (±10% Output)", (tot_dem * 1.10 * pen_px)/1e7 - (tot_dem * pen_px)/1e7 if tot_dem > 0 else base_outlay_cr * 0.10, -((tot_dem * 0.90 * pen_px)/1e7 - (tot_dem * pen_px)/1e7 if tot_dem > 0 else -base_outlay_cr * 0.10)),
+            ("Price Squeeze (P90 vs MCP)", (tot_dem * p90_val)/1e7 - (tot_dem * emcp)/1e7 if (tot_dem > 0 and emcp > 0) else base_outlay_cr * max(0.05, (p90_val - emcp)/_safe_emcp_div), -((tot_dem * p50_val)/1e7 - (tot_dem * emcp)/1e7 if (tot_dem > 0 and emcp > 0) else -base_outlay_cr * max(0.05, (emcp - p50_val)/_safe_emcp_div))),
             ("Banking Shock (Supply Withheld)", base_outlay_cr * 0.22, -base_outlay_cr * 0.12),
             ("Capex Delay (+6M Lag)", base_outlay_cr * 0.18, -base_outlay_cr * 0.08),
             ("Target Tightening (+1.5%/yr)", base_outlay_cr * 0.15, -base_outlay_cr * 0.06),
@@ -2017,7 +2034,9 @@ def generate_commercial_advisory_pdf(
         ax_tr2.plot(x_pts_q, sim_mcp_curve, color='#e11d48', linewidth=2.0, marker='o', markersize=3.5, label='Exchange Price Trajectory (₹/CCC)')
         ax_tr2.axhline(p90_val, color='#dc2626', linestyle='--', linewidth=1.2, label=f'90% Safe Ceiling (₹{p90_val:.0f})')
         ax_tr2.set_ylabel("Price (INR/CCC)", color='#e11d48', fontsize=7.2)
-        ax_tr2.set_ylim(min(sim_mcp_curve) * 0.90, max(max(sim_mcp_curve), p90_val) * 1.15)
+        _y_lo_tr = min(sim_mcp_curve) * 0.90
+        _y_hi_tr = max(max(sim_mcp_curve), p90_val) * 1.15
+        ax_tr2.set_ylim(_y_lo_tr, _y_hi_tr if _y_hi_tr > _y_lo_tr else 100.0)
         ax_tr2.tick_params(axis='y', labelcolor='#e11d48', labelsize=6.9)
         ax_tr1.set_title("Quarterly Buying Windows to Avoid the June–July Price Spike", color='#064e3b', fontsize=8.8, fontweight='bold', pad=6)
         ax_tr1.grid(True, linestyle=':', alpha=0.4, color='#cbd5e1')
@@ -2152,10 +2171,10 @@ def generate_commercial_advisory_pdf(
         plt.close(fig6_dc)
 
         # =====================================================================
-        # PAGE 7: Treasury Strategy, Governance & Board Sign-Off
+        # PAGE 7: Treasury Strategy & CBAM / Forbearance Schedule
         # =====================================================================
         fig6 = plt.figure(figsize=(PAGE_W, PAGE_H), dpi=150, facecolor='#ffffff')
-        _draw_branding(fig6, 'TREASURY, CBAM & SIGN-OFF' if has_export_cbam else 'TREASURY STRATEGY & SIGN-OFF', month_year_str, 7)
+        _draw_branding(fig6, 'TREASURY & CBAM STRATEGY' if has_export_cbam else 'CARBON TREASURY STRATEGY', month_year_str, 7)
 
         ax_strat = fig6.add_axes([0.045, 0.530, 0.910, 0.305])
         ax_strat.axis('off')
@@ -2190,8 +2209,8 @@ def generate_commercial_advisory_pdf(
             cbam_sched_rows = [
                 ["Compliance Scenario", "Clearing Price (₹/CCC)", "Deficit & Shortfall Outlay (₹ Cr)", "Statutory Implication"],
                 ["Expected Exchange Clearing (MCP)", f"₹{emcp:,.0f} / CCC", f"₹{tot_cost/1e7:,.2f} Cr", f"Mkt Fill {mkt_fill_rate*100:.1f}% (Unfilled @ 2x incl.)"],
-                ["90% Treasury Safety Ceiling (P90)", f"₹{p90_val:,.0f} / CCC", f"₹{(tot_dem*(2.0 - mkt_fill_rate)*p90_val)/1e7:,.2f} Cr", "Recommended CFO Limit-Order Cap"],
-                ["Statutory Forbearance Price / 2x Fine", f"₹{price_cap_ref:,.0f} / ₹{emcp*2:,.0f}", f"₹{(tot_dem*price_cap_ref)/1e7:,.2f} / ₹{penalty_exposure/1e7:,.2f} Cr", "CERC Forbearance Ceiling vs Sec 14A Penalty"]
+                ["90% Treasury Safety Ceiling (P90)", f"₹{p90_val:,.0f} / CCC", f"₹{(tot_dem * ((mkt_fill_rate*p90_val) + ((1.0 - mkt_fill_rate)*2.0*(p90_val if p90_val > 0 else price_cap_ref))))/1e7:,.2f} Cr", "Recommended CFO Limit-Order Cap"],
+                ["Statutory Forbearance Price / 2x Fine", f"₹{price_cap_ref:,.0f} / ₹{pen_px*2:,.0f}", f"₹{(tot_dem*price_cap_ref)/1e7:,.2f} / ₹{penalty_exposure/1e7:,.2f} Cr", "CERC Forbearance Ceiling vs Sec 14A Penalty"]
             ]
         col_w_p7 = [0.24, 0.22, 0.24, 0.30]
         t_cbam = ax_cbam_tbl.table(cellText=cbam_sched_rows, colLabels=None, colWidths=col_w_p7, cellLoc='center', loc='upper center')
@@ -2202,23 +2221,6 @@ def generate_commercial_advisory_pdf(
             else:
                 cell.set_facecolor('#f0fdf4' if r_i % 2 == 0 else '#ffffff')
             cell.set_edgecolor('#d1fae5')
-
-        ax_seal = fig6.add_axes([0.045, 0.068, 0.910, 0.115])
-        ax_seal.axis('off')
-        ax_seal.add_patch(patches.Rectangle((0, 0), 1, 1, facecolor='#f0fdf4', edgecolor='#047857', linewidth=1.2))
-        ax_seal.text(0.025, 0.80, "EXECUTIVE BOARD SIGN-OFF & AUDIT CLEARANCE (CLIMACTIO SERVICES PRIVATE LIMITED)", color='#064e3b', fontsize=7.6, fontweight='bold')
-
-        ax_seal.text(0.025, 0.54, "CHIEF FINANCIAL OFFICER (CFO)", color='#0f172a', fontsize=7.0, fontweight='bold')
-        ax_seal.text(0.025, 0.36, f"Sanctioned Ceiling: ₹{p90_val:,.0f}/CCC", color='#64748b', fontsize=6.4)
-        ax_seal.text(0.025, 0.16, "Sign: __________________", color='#334155', fontsize=6.8)
-
-        ax_seal.text(0.360, 0.54, "HEAD OF ESG & OPERATIONS", color='#0f172a', fontsize=7.0, fontweight='bold')
-        ax_seal.text(0.360, 0.36, "DC Surrender Compliance Directive", color='#64748b', fontsize=6.4)
-        ax_seal.text(0.360, 0.16, "Sign: __________________", color='#334155', fontsize=6.8)
-
-        ax_seal.text(0.700, 0.54, "ACCREDITED CARBON AUDITOR", color='#0f172a', fontsize=7.0, fontweight='bold')
-        ax_seal.text(0.700, 0.36, "BEE Verification Protocol Clear", color='#64748b', fontsize=6.4)
-        ax_seal.text(0.700, 0.16, "Sign: __________________", color='#334155', fontsize=6.8)
 
         pdf.savefig(fig6, facecolor='#ffffff')
         plt.close(fig6)
@@ -2605,7 +2607,7 @@ if _ss("role") == "corp":
         full_res_df = _ss("corp_full_res_df")
         bank_factor = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
         demand_vols = full_res_df["Expected_Purchases_Demand"].to_numpy(dtype=float).copy()
-        surplus_vols = full_res_df["Expected_Credits_Surplus"].to_numpy(dtype=float).copy() * bank_factor
+        surplus_vols = full_res_df["Expected_Credits_Surplus"].to_numpy(dtype=float).copy()
         buyer_bid_overrides = {}
         seller_offer_overrides = {}
 
@@ -2622,6 +2624,8 @@ if _ss("role") == "corp":
                         surplus_vols[idx_p] += abs(rem_def)
                 else:
                     surplus_vols[idx_p] += abated
+            # Apply banking withhold AFTER post-MACC surplus so 100% banking holds back ALL surplus (incl. MACC surplus)
+            surplus_vols[idx_p] *= bank_factor
             if r_id in auction_bid_ov:
                 ov_entry = auction_bid_ov[r_id]
                 if ov_entry.get("side") == "buy" and demand_vols[idx_p] > 0:
@@ -2680,13 +2684,15 @@ if _ss("role") == "corp":
     # Unified Post-MACC Effective Exposure (Single Source of Truth with P10–P90 Ranges)
     corp_effective_res = corp_my_res.copy() if corp_my_res is not None else None
     if corp_effective_res is not None and not corp_effective_res.empty:
-        eff_dem, eff_sup, eff_macc, eff_macc_c, eff_p10, eff_p90 = [], [], [], [], [], []
+        eff_dem, eff_sup, eff_macc, eff_macc_c, eff_p10, eff_p90, eff_mod_gei = [], [], [], [], [], [], []
         for _, _er in corp_effective_res.iterrows():
             _rid = str(_er["Reg_Number"])
             _ab = float(macc_ov.get(_rid, 0.0) or 0.0)
             _abc = float(macc_cost_ov.get(_rid, 0.0) or 0.0)
             _d0 = float(_er["Expected_Purchases_Demand"] or 0.0)
             _s0 = float(_er["Expected_Credits_Surplus"] or 0.0)
+            _ap0 = float(_er.get("Actual_Production", 0.0) or 0.0)
+            _mg0 = float(_er.get("Mode_GEI", 0.0) or 0.0)
             _p10_0 = float(_er.get("P10_Net_Position", _s0 - _d0) or 0.0)
             _p90_0 = float(_er.get("P90_Net_Position", _s0 - _d0) or 0.0)
             if _ab > 0:
@@ -2695,10 +2701,13 @@ if _ss("role") == "corp":
                     _d1, _s1 = (_rem, _s0) if _rem >= 0 else (0.0, _s0 + abs(_rem))
                 else:
                     _d1, _s1 = 0.0, _s0 + _ab
+                _mg1 = max(0.0, _mg0 - (_ab / _ap0)) if _ap0 > 0 else _mg0
             else:
                 _d1, _s1 = _d0, _s0
+                _mg1 = _mg0
             eff_dem.append(_d1); eff_sup.append(_s1); eff_macc.append(_ab); eff_macc_c.append(_abc)
-            eff_p10.append(_p10_0 + _ab); eff_p90.append(_p90_0 + _ab)
+            eff_p10.append(_p10_0 + _ab); eff_p90.append(_p90_0 + _ab); eff_mod_gei.append(_mg1)
+        corp_effective_res["Mode_GEI"] = eff_mod_gei
         corp_effective_res["MACC_Abated_tCO2"] = eff_macc
         corp_effective_res["MACC_Cost_INR"] = eff_macc_c
         corp_effective_res["Expected_Purchases_Demand"] = eff_dem
@@ -2800,7 +2809,8 @@ if _ss("role") == "corp":
         _p10_mcp_s = float(corp_price_summary.get("p10", _emcp_s)) if corp_price_summary else _emcp_s
         _p90_mcp_s = float(corp_price_summary.get("p90", _emcp_s)) if corp_price_summary else _emcp_s
         _fill_s = float(corp_price_summary.get("mkt_fill_rate", 1.0)) if corp_price_summary else 1.0
-        _unfill_mult = 2.0 - _fill_s
+        _sell_f = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
+        _pen_px_s = _emcp_s if _emcp_s > 0 else float(corp_price_cap)
         if corp_effective_res is None or corp_effective_res.empty:
             return pd.DataFrame()
         _cols_take = [
@@ -2823,15 +2833,18 @@ if _ss("role") == "corp":
         _df_ex["Output_Mt"] = _df_ex["Actual_Production"].fillna(0.0) / 1e6
         _df_ex["Filled_Buy_CCCs"] = _df_ex["Expected_Purchases_Demand"] * _fill_s
         _df_ex["Unfilled_Shortfall_CCCs"] = _df_ex["Expected_Purchases_Demand"] * (1.0 - _fill_s)
-        _df_ex["Unfilled_Penalty_INR"] = _df_ex["Unfilled_Shortfall_CCCs"] * _emcp_s * 2.0
+        _df_ex["Unfilled_Penalty_INR"] = _df_ex["Unfilled_Shortfall_CCCs"] * _pen_px_s * 2.0
         _df_ex["Market_Cost_INR"] = (_df_ex["Filled_Buy_CCCs"] * _emcp_s) + _df_ex["Unfilled_Penalty_INR"]
-        _df_ex["Surplus_Rev_INR"] = _df_ex["Expected_Credits_Surplus"] * _emcp_s
+        _df_ex["Sellable_Spot_CCCs"] = _df_ex["Expected_Credits_Surplus"] * _sell_f
+        _df_ex["Surplus_Rev_INR"] = _df_ex["Sellable_Spot_CCCs"] * _emcp_s
         _df_ex["Net_Cashflow_INR"] = _df_ex["Surplus_Rev_INR"] - _df_ex["Market_Cost_INR"]
         _df_ex["Total_Cashflow_Expected_INR"] = _df_ex["Net_Cashflow_INR"] - _df_ex["MACC_Cost_INR"].fillna(0.0)
         _df_ex["Total_Cashflow_Cr"] = _df_ex["Total_Cashflow_Expected_INR"] / 1e7
 
         def _cf_vec(pos_arr, px_s):
-            return np.where(pos_arr < 0, pos_arr * _unfill_mult * px_s, pos_arr * px_s) - _df_ex["MACC_Cost_INR"].fillna(0.0)
+            _p_ref = px_s if px_s > 0 else float(corp_price_cap)
+            _buy_rate = (_fill_s * px_s) + ((1.0 - _fill_s) * 2.0 * _p_ref)
+            return np.where(pos_arr < 0, pos_arr * _buy_rate, pos_arr * _sell_f * px_s) - _df_ex["MACC_Cost_INR"].fillna(0.0)
 
         _c_p10_p10 = _cf_vec(_df_ex["P10_Net_Position"], _p10_mcp_s)
         _c_p10_p90 = _cf_vec(_df_ex["P10_Net_Position"], _p90_mcp_s)
@@ -2843,7 +2856,7 @@ if _ss("role") == "corp":
         _df_ex["Cashflow_P90_Price_INR"] = _cf_vec(_df_ex["Mean_Net_Position_CCC"], _p90_mcp_s)
         _df_ex["CCC_Range_Str"] = [f"{p10:+,.0f} to {p90:+,.0f}" for p10, p90 in zip(_df_ex["P10_Net_Position"], _df_ex["P90_Net_Position"])]
         _df_ex["Cashflow_Range_Str"] = [f"₹{lo/1e7:+,.2f} to ₹{hi/1e7:+,.2f} Cr" for lo, hi in zip(_df_ex["Total_Cashflow_Low_INR"], _df_ex["Total_Cashflow_High_INR"])]
-        _df_ex["Statutory_Penalty_INR"] = _df_ex["Expected_Purchases_Demand"] * _emcp_s * 2.0
+        _df_ex["Statutory_Penalty_INR"] = _df_ex["Expected_Purchases_Demand"] * _pen_px_s * 2.0
         _df_ex["Statutory_Penalty_Cr"] = _df_ex["Statutory_Penalty_INR"] / 1e7
         return _df_ex
 
@@ -2881,9 +2894,13 @@ India's CCTS regulates **GHG Emission Intensity (GEI = tCO₂e / tonne product)*
         _p50 = float(corp_price_summary["p50"])
         _p90 = float(corp_price_summary["p90"])
         _mkt_fill = float(corp_price_summary.get("mkt_fill_rate", 1.0))
+        _sell_frac = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
+        _pen_px = _emcp if _emcp > 0 else float(corp_price_cap)
         _raw_dem = float(corp_effective_summary.get("raw_gross_demand", corp_effective_summary["total_gross_demand"]))
         _dem = float(corp_effective_summary["total_gross_demand"])
         _sup = float(corp_effective_summary["total_gross_supply"])
+        _sellable_sup = _sup * _sell_frac
+        _bank_held_t0 = _sup - _sellable_sup
         _net = float(corp_effective_summary["total_mean_net"])
         _p10_net_tot = float(corp_effective_summary.get("total_p10_net", _net))
         _p90_net_tot = float(corp_effective_summary.get("total_p90_net", _net))
@@ -2891,10 +2908,10 @@ India's CCTS regulates **GHG Emission Intensity (GEI = tCO₂e / tonne product)*
         _macc_cost_tot = float(corp_effective_summary.get("total_macc_cost", 0.0) or 0.0)
         _filled_dem = _dem * _mkt_fill
         _unfilled_dem = _dem * (1.0 - _mkt_fill)
-        _unfilled_pen = _unfilled_dem * _emcp * 2.0
+        _unfilled_pen = _unfilled_dem * _pen_px * 2.0
         _outlay = (_filled_dem * _emcp) + _unfilled_pen
-        _rev = _sup * _emcp
-        _penalty = _dem * _emcp * 2.0
+        _rev = _sellable_sup * _emcp
+        _penalty = _dem * _pen_px * 2.0
         _mkt_net_cf = _rev - _outlay
         _tot_cf_exp = _mkt_net_cf - _macc_cost_tot
 
@@ -2947,30 +2964,40 @@ India's CCTS regulates **GHG Emission Intensity (GEI = tCO₂e / tonne product)*
             help="Core executive standing: (1) CCC Demand & Supply, (2) Expected Price/CCC, (3) Net Cashflow Exposure (including 2x penalty on unfulfilled shortfall despite trading), and (4) Section 14A 2x Penalty Exposure."
         )
         e1, e2, e3, e4 = st.columns(4)
+        _ds_delta = (
+            f"Net: {_net:+,.0f} CCC (Banked: {_bank_held_t0:,.0f}) • P10–P90: {_p10_net_tot:+,.0f} to {_p90_net_tot:+,.0f}"
+            if _bank_held_t0 > 0
+            else f"Net: {_net:+,.0f} CCC (P10–P90: {_p10_net_tot:+,.0f} to {_p90_net_tot:+,.0f})"
+        )
         e1.metric(
             "CCC Demand & Supply",
-            f"Buy {_dem:,.0f} | Sell {_sup:,.0f}",
-            f"Net: {_net:+,.0f} CCC (P10–P90: {_p10_net_tot:+,.0f} to {_p90_net_tot:+,.0f})",
-            help="Post-MACC deficit CCC purchases vs. surplus CCC credits generated (plant inter-netting prohibited by BEE)."
+            f"Buy {_dem:,.0f} | Sell {_sellable_sup:,.0f}",
+            _ds_delta,
+            help="Post-MACC deficit CCC purchases vs. sellable spot surplus credits (after Banking Carry-Forward % withholding). Plant inter-netting is prohibited by BEE."
+        )
+        _px_delta = (
+            f"P10: ₹{_p10_px:,.0f} | P50: ₹{_p50:,.0f} | P90: ₹{_p90:,.0f}"
+            if _emcp > 0
+            else "No Exchange Trade (0 Spot Supply / Demand)"
         )
         e2.metric(
             "Expected Price / CCC (MCP)",
             f"₹{_emcp:,.0f}/CCC",
-            f"P10: ₹{_p10_px:,.0f} | P50: ₹{_p50:,.0f} | P90: ₹{_p90:,.0f}",
-            help="Expected Market Clearing Price across 5,000 sealed double-auction clearing sessions bounded by Floor and Forbearance Price."
+            _px_delta,
+            help="Expected Market Clearing Price across 5,000 sealed double-auction clearing sessions bounded by Floor and Forbearance Price. Clears ₹0 when 100% Banking withholds all supply."
         )
         e3.metric(
             "Net Cashflow Exposure",
             f"₹{_tot_cf_exp/1e7:+,.2f} Cr",
             f"Range: ₹{_cf_low_tot/1e7:+,.2f} to ₹{_cf_high_tot/1e7:+,.2f} Cr | Fill {_mkt_fill*100:.1f}%",
-            help="Surplus Revenue − Filled Buy (@ 1x MCP) − Unfulfilled Shortfall (@ 2x MCP despite trading) − Net Internal MACC Cost."
+            help="Spot Surplus Revenue − Filled Buy (@ 1x MCP) − Unfulfilled Shortfall (@ 2x Penalty despite trading) − Net Internal MACC Cost."
         )
         e4.metric(
             "2x Penalty Exposure",
             f"₹{_penalty/1e7:,.2f} Cr",
             f"Unfilled @ 2x incl.: ₹{_unfilled_pen/1e7:,.2f} Cr",
             delta_color="inverse",
-            help="Section 14A 2.0x penalty if residual compliance deficit goes unsettled; also shows 2x penalty already triggered by market supply shortfall despite trading."
+            help="Section 14A 2.0x penalty if residual compliance deficit goes unsettled; uses Forbearance Price benchmark when exchange liquidity is zero."
         )
 
         st.markdown("---")
@@ -2978,42 +3005,42 @@ India's CCTS regulates **GHG Emission Intensity (GEI = tCO₂e / tonne product)*
         with ex_c1:
             st.subheader(
                 "🎯 Abate vs. Buy Capital Decision",
-                help="Compares buying 100% shortfall on power exchanges against executing internal sub-MCP MACC abatement first. Configure levers in Tab 2."
+                help="Compares your pre-MACC market purchase cost against executing internal sub-MCP MACC abatement first. Configure levers in Tab 2."
             )
+            _ref_ab_px = _emcp if _emcp > 0 else float(corp_price_cap)
+            _px_note = "" if _emcp > 0 else f" (benchmarked at Forbearance Price ₹{corp_price_cap:,.0f}/CCC due to zero exchange liquidity)"
             if _macc_ab_tot > 0:
-                _opt_a_cr = (_raw_dem * _emcp) / 1e7
-                _opt_b_cr = (_macc_cost_tot + (_dem * _emcp)) / 1e7
+                _opt_a_cr = (_raw_dem * _ref_ab_px) / 1e7
+                _opt_b_cr = (_macc_cost_tot + (_dem * _ref_ab_px)) / 1e7
                 _sav_cr = max(0.0, _opt_a_cr - _opt_b_cr)
                 _opt_b_str = f"Net Gain ₹{abs(_opt_b_cr):,.2f} Cr (OpEx Savings)" if _opt_b_cr < 0 else f"₹{_opt_b_cr:,.2f} Cr"
                 st.success(
-                    f"**EXECUTED HYBRID:** **{_macc_ab_tot:,.0f} tCO₂** internal MACC applied → residual buy reduced from **{_raw_dem:,.0f}** to **{_dem:,.0f} CCCs**.\n\n"
-                    f"**100% Buy:** ₹{_opt_a_cr:,.2f} Cr vs. **Your Hybrid:** {_opt_b_str} → **Savings: ₹{_sav_cr:,.2f} Cr**"
+                    f"**EXECUTED MACC PLAN:** **{_macc_ab_tot:,.0f} tCO₂** internal MACC applied → exchange purchase need reduced from **{_raw_dem:,.0f}** to **{_dem:,.0f} CCCs**{_px_note}.\n\n"
+                    f"**Without MACC (Pre-MACC Baseline Buy):** ₹{_opt_a_cr:,.2f} Cr vs. **With MACC:** {_opt_b_str} → **Capital Advantage: ₹{_sav_cr:,.2f} Cr**"
                 )
             elif _dem > 0:
-                _opt_abate = abate_vs_buy_decision(_port_macc[_port_macc["Cost_INR_tCO2"] <= _emcp] if not _port_macc.empty else _port_macc, _raw_dem, _emcp)
+                _opt_abate = abate_vs_buy_decision(_port_macc[_port_macc["Cost_INR_tCO2"] <= _ref_ab_px] if not _port_macc.empty else _port_macc, _raw_dem, _ref_ab_px)
                 if _opt_abate["abated_tco2"] > 0:
                     ab_pct = (_opt_abate["abated_tco2"] / _raw_dem) * 100.0
                     _hyb_tot_cr = (_opt_abate['abatement_cost_inr'] + _opt_abate['purchase_cost_inr']) / 1e7
                     _hyb_disp = f"Net Gain ₹{abs(_hyb_tot_cr):,.2f} Cr" if _hyb_tot_cr < 0 else f"₹{_hyb_tot_cr:,.2f} Cr"
                     st.info(
-                        f"**OPTIMAL BENCHMARK (0 tCO₂ Locked Yet):** Applying sub-MCP projects in **Tab 2** (~**{ab_pct:.1f}%**, **{_opt_abate['abated_tco2']:,.0f} tCO₂**) trims purchases to **{_opt_abate['bought_tco2']:,.0f} CCCs**.\n\n"
-                        f"**100% Buy:** ₹{(_raw_dem*_emcp)/1e7:,.2f} Cr vs. **Optimal Hybrid:** {_hyb_disp} → **Potential Savings: ₹{_opt_abate['net_savings_inr']/1e7:,.2f} Cr**"
+                        f"**OPTIMAL BENCHMARK (0 tCO₂ Locked Yet):** Applying sub-MCP projects in **Tab 2** (~**{ab_pct:.1f}%**, **{_opt_abate['abated_tco2']:,.0f} tCO₂**) trims purchases to **{_opt_abate['bought_tco2']:,.0f} CCCs**{_px_note}.\n\n"
+                        f"**Without MACC:** ₹{(_raw_dem*_ref_ab_px)/1e7:,.2f} Cr vs. **Optimal MACC + Buy:** {_hyb_disp} → **Potential Savings: ₹{_opt_abate['net_savings_inr']/1e7:,.2f} Cr**"
                     )
                 else:
-                    st.info(f"**EXCHANGE BUY OPTIMAL:** All modeled internal projects exceed ₹{_emcp:,.0f}/tCO₂; execute **{_dem:,.0f} CCCs** via phased quarterly tranches.")
+                    st.info(f"**EXCHANGE BUY OPTIMAL:** All modeled internal projects exceed ₹{_ref_ab_px:,.0f}/tCO₂; execute **{_dem:,.0f} CCCs** via phased quarterly tranches.")
             else:
-                st.success(f"**NET SURPLUS (+{_sup:,.0f} CCCs):** Monetize surplus on PXIL/IEX (~₹{_rev/1e7:,.2f} Cr at ₹{_emcp:,.0f}/CCC) or bank for 2027–2030.")
+                st.success(f"**NET SURPLUS (+{_sup:,.0f} CCCs):** Sellable spot volume is **{_sellable_sup:,.0f} CCCs** (~₹{_rev/1e7:,.2f} Cr @ ₹{_emcp:,.0f}/CCC) and **{_bank_held_t0:,.0f} CCCs** are banked for 2027–2030.")
 
         with ex_c2:
             st.subheader(
                 "🏦 Active Cycle CCC Registry Summary",
                 help="Tracks generated Surplus CCCs held in reserve via Banking Carry-Forward % vs available spot liquidity, alongside Deficit Surrender Obligations. Phase-2 BEE Registry API activates upon exchange launch."
             )
-            bank_held = _sup * (float(banking_carry_pct) / 100.0)
-            mkt_sell = _sup - bank_held
             st.info(
-                f"**Compliance Ledger ({compliance_yr}):** Earned Surplus: **{_sup:,.0f} CCC** | Banked ({banking_carry_pct}%): **{bank_held:,.0f} CCC** | "
-                f"Sellable Spot: **{mkt_sell:,.0f} CCC** | Surrender Obligation: **{_dem:,.0f} CCC**."
+                f"**Compliance Ledger ({compliance_yr}):** Earned Surplus: **{_sup:,.0f} CCC** | Banked ({banking_carry_pct}%): **{_bank_held_t0:,.0f} CCC** | "
+                f"Sellable Spot: **{_sellable_sup:,.0f} CCC** | Surrender Obligation: **{_dem:,.0f} CCC**."
             )
 
         st.subheader(
@@ -3731,20 +3758,23 @@ Power exchanges (`PXIL / IEX`) aggregate sell offers (ascending) and buy bids (d
             p10mcp = float(corp_price_summary.get("p10", emcp))
             p90mcp = float(corp_price_summary["p90"])
             mkt_fill_t5 = float(corp_price_summary.get("mkt_fill_rate", 1.0))
+            _pen_px_t5 = emcp if emcp > 0 else float(corp_price_cap)
             tot_purch_dem = float(corp_effective_res["Expected_Purchases_Demand"].sum())
-            tot_cost = tot_purch_dem * (2.0 - mkt_fill_t5) * emcp
+            _unfilled_t5 = tot_purch_dem * (1.0 - mkt_fill_t5)
+            _unfilled_pen_t5 = _unfilled_t5 * _pen_px_t5 * 2.0
+            tot_cost = (tot_purch_dem * mkt_fill_t5 * emcp) + _unfilled_pen_t5
             cap_tot_outlay = tot_purch_dem * float(corp_price_cap)
-            penalty_exposure = tot_purch_dem * emcp * 2.0
+            penalty_exposure = tot_purch_dem * _pen_px_t5 * 2.0
 
             st.subheader(
                 "1️⃣ Market Clearing Price Distribution (5,000 Sessions)",
                 help="Across 5,000 simulated sealed double-auction clearings, P50 is the 50/50 median, Expected MCP is the expected mean price, and P90 Safe Ceiling covers 90% of simulated market outcomes."
             )
             p1, p2, p3, p4 = st.columns(4)
-            p1.metric("Expected MCP", f"₹{emcp:.0f}/CCC", f"P10–P90 Band: ₹{p10mcp:.0f} to ₹{p90mcp:.0f}", help="Expected Market Clearing Price across 5,000 sessions.")
-            p2.metric("Most Common Tick", f"₹{corp_price_summary['most_likely_mcp']:.0f}/CCC", "Mode clearing price", help="Single ₹25 exchange price tick cleared most often.")
-            p3.metric("Midpoint Price (50/50)", f"₹{corp_price_summary['p50']:.0f}/CCC", "50% probability below", help="Median clearing price across all 5,000 auction sessions.")
-            p4.metric("90% Treasury Ceiling (P90)", f"₹{p90mcp:.0f}/CCC", f"Forbearance Price: ₹{corp_price_cap:,.0f}/CCC", help="Conservative budget cap; 90% of simulated auctions clear at or below this price.")
+            p1.metric("Expected MCP", f"₹{emcp:.0f}/CCC", f"P10–P90 Band: ₹{p10mcp:.0f} to ₹{p90mcp:.0f}" if emcp > 0 else "No Exchange Trade (0 Liquidity)", help="Expected Market Clearing Price across 5,000 MACC-anchored rational bidding sessions.")
+            p2.metric("Midpoint Price (50/50)", f"₹{corp_price_summary['p50']:.0f}/CCC", "50% probability below", help="Median clearing price across all 5,000 auction sessions.")
+            p3.metric("90% Treasury Ceiling (P90)", f"₹{p90mcp:.0f}/CCC", f"Forbearance Price: ₹{corp_price_cap:,.0f}/CCC", help="Conservative budget cap; 90% of simulated auctions clear at or below this price.")
+            p4.metric("Market Fill Rate", f"{mkt_fill_t5*100:.1f}%", f"Unfilled @ 2x Fine: ₹{_unfilled_pen_t5/1e7:,.2f} Cr", help="Share of market buy demand filled by available spot credits. Unfilled demand triggers 2x Section 14A penalty.")
 
             with st.expander(f"🛡️ Forbearance Price Breach Stress Test (Statutory Ceiling = ₹{corp_price_cap:,.0f}/CCC)", expanded=False):
                 st.markdown(
@@ -3871,7 +3901,7 @@ Power exchanges (`PXIL / IEX`) aggregate sell offers (ascending) and buy bids (d
 
             st.markdown("**3. Budget Confidence Curve (Cumulative CDF)**", help="Budgeting at P50 leaves a 50% overrun probability; provisioning at the red P90 Safe Ceiling covers 90% of simulated clearing scenarios.", width="content")
             fig_cdf = go.Figure()
-            s_m = np.sort(corp_sim_mcps) if corp_sim_mcps is not None else np.array([emcp])
+            s_m = np.sort(corp_sim_mcps) if (corp_sim_mcps is not None and len(corp_sim_mcps) > 0) else np.array([emcp])
             cdf_y = np.arange(1, len(s_m) + 1) / len(s_m) * 100.0
             fig_cdf.add_trace(go.Scatter(x=s_m, y=cdf_y, mode="lines", name="Confidence Curve", line=dict(color="#7c3aed", width=3)))
             fig_cdf.add_vline(x=corp_price_summary["p50"], line=dict(color="#059669", width=2, dash="dash"), annotation_text=f"50/50 ₹{corp_price_summary['p50']:.0f}")
@@ -3880,10 +3910,10 @@ Power exchanges (`PXIL / IEX`) aggregate sell offers (ascending) and buy bids (d
             st.plotly_chart(fig_cdf, use_container_width=True)
 
             tot_p_dem = float(tot_purch_dem)
-            base_outlay_cr = (tot_p_dem * emcp) / 1e7
+            base_outlay_cr = (tot_p_dem * _pen_px_t5) / 1e7
             sens_factors = [
-                ("Production Swings (±10% Output)", (tot_p_dem * 1.10 * emcp)/1e7 - base_outlay_cr, -((tot_p_dem * 0.90 * emcp)/1e7 - base_outlay_cr)),
-                ("Market Price Squeeze (P90 vs MCP)", (tot_p_dem * p90mcp)/1e7 - base_outlay_cr, -((tot_p_dem * corp_price_summary['p50'])/1e7 - base_outlay_cr)),
+                ("Production Swings (±10% Output)", (tot_p_dem * 1.10 * _pen_px_t5)/1e7 - base_outlay_cr, -((tot_p_dem * 0.90 * _pen_px_t5)/1e7 - base_outlay_cr)),
+                ("Market Price Squeeze (P90 vs MCP)", ((tot_p_dem * p90mcp)/1e7 - (tot_p_dem * emcp)/1e7) if (tot_p_dem > 0 and emcp > 0) else base_outlay_cr * 0.15, -(((tot_p_dem * corp_price_summary['p50'])/1e7 - (tot_p_dem * emcp)/1e7) if (tot_p_dem > 0 and emcp > 0) else -base_outlay_cr * 0.10)),
                 ("Competitor Banking Withholding", base_outlay_cr * 0.22, -base_outlay_cr * 0.12),
                 ("MACC Commissioning Delay (+6M)", base_outlay_cr * 0.18, -base_outlay_cr * 0.08),
                 ("Target Tightening (+1.5%/yr)", base_outlay_cr * 0.15, -base_outlay_cr * 0.06),
@@ -4061,7 +4091,7 @@ Compiles all active session simulation outputs—including GEI calibration, full
 
 **2. Step-by-Step Workflow:**
 - **Step 1 (Verify Inputs & Opt-In CBAM):** Ensure your plant actuals (Tab 1), MACC selections (Tab 2), and CBAM opt-in status (Tab 7) reflect your final scenario.
-- **Step 2 (Review On-Screen Briefing):** Preview all KPIs, charts, compliance milestones, and board sign-off blocks below.
+- **Step 2 (Review On-Screen Briefing):** Preview all KPIs, all 5 price discovery charts, compliance milestones, and audit tables below.
 - **Step 3 (Download PDF):** Click **Download 7-Page Advisory Report (PDF)** to export a clean, print-ready board pack."""
         )
 
@@ -4081,23 +4111,28 @@ Compiles all active session simulation outputs—including GEI calibration, full
         p50_val = float(rep_price["p50"])
         p90_val = float(rep_price["p90"])
         mkt_fill_rep = float(rep_price.get("mkt_fill_rate", 1.0))
+        _sell_frac_rep = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
+        _pen_px_rep = emcp if emcp > 0 else float(corp_price_cap)
         raw_dem_rep = float(rep_sum.get("raw_gross_demand", rep_sum["total_gross_demand"]))
         net_bal = float(rep_sum["total_mean_net"])
         p10_net_rep = float(rep_sum.get("total_p10_net", net_bal))
         p90_net_rep = float(rep_sum.get("total_p90_net", net_bal))
         tot_dem = float(rep_sum["total_gross_demand"])
         tot_sup = float(rep_sum["total_gross_supply"])
+        sellable_sup_rep = tot_sup * _sell_frac_rep
+        bank_held_rep = tot_sup - sellable_sup_rep
         rep_macc_ab = float(rep_sum.get("total_macc_abated", 0.0) or 0.0)
         rep_macc_cost = float(rep_sum.get("total_macc_cost", 0.0) or 0.0)
         filled_dem_rep = tot_dem * mkt_fill_rep
         unfilled_dem_rep = tot_dem * (1.0 - mkt_fill_rep)
-        unfilled_pen_rep = unfilled_dem_rep * emcp * 2.0
+        unfilled_pen_rep = unfilled_dem_rep * _pen_px_rep * 2.0
         tot_purch_cost = (filled_dem_rep * emcp) + unfilled_pen_rep
-        p90_outlay_rep = tot_dem * (2.0 - mkt_fill_rep) * p90_val
+        _p90_pen_ref = p90_val if p90_val > 0 else float(corp_price_cap)
+        p90_outlay_rep = (tot_dem * mkt_fill_rep * p90_val) + (unfilled_dem_rep * 2.0 * _p90_pen_ref)
         cap_outlay_rep = tot_dem * float(corp_price_cap)
-        tot_surp_rev = tot_sup * emcp
+        tot_surp_rev = sellable_sup_rep * emcp
         net_cf_rep = (tot_surp_rev - tot_purch_cost) - rep_macc_cost
-        penalty_exposure = tot_dem * emcp * 2.0
+        penalty_exposure = tot_dem * _pen_px_rep * 2.0
 
         pdf_report_bytes = generate_commercial_advisory_pdf(
             comp, my_active_plants, rep_res, rep_sum,
@@ -4149,36 +4184,41 @@ Compiles all active session simulation outputs—including GEI calibration, full
         rc3.metric(f"Projected Output ({compliance_yr})", f"{_rep_aprod/1e6:,.2f} Mt", f"{_rep_aprod:,.0f} tonnes/yr")
 
         m1, m2, m3, m4 = st.columns(4)
-        m1.metric("CCC Demand & Supply", f"Buy {tot_dem:,.0f} | Sell {tot_sup:,.0f}", f"Net: {net_bal:+,.0f} CCC (P10–P90: {p10_net_rep:+,.0f} to {p90_net_rep:+,.0f})", help="Post-MACC corporate CCC demand & supply.")
-        m2.metric("Expected Price / CCC (MCP)", f"₹{emcp:,.0f}/CCC", f"P10: ₹{p10_val_r:,.0f} | P50: ₹{p50_val:,.0f} | P90: ₹{p90_val:,.0f}", help="Expected MCP across 5,000 sealed double-auction sessions.")
-        m3.metric("Net Cashflow Exposure", f"₹{net_cf_rep/1e7:+,.2f} Cr", f"Range: ₹{_rep_cf_lo/1e7:+,.2f} to ₹{_rep_cf_hi/1e7:+,.2f} Cr | Fill {mkt_fill_rep*100:.1f}%", help="Surplus Revenue − Filled Buy (@1x) − Unfulfilled Shortfall (@2x despite trading) − MACC Cost.")
+        _rds_delta = (
+            f"Net: {net_bal:+,.0f} CCC (Banked: {bank_held_rep:,.0f}) • P10–P90: {p10_net_rep:+,.0f} to {p90_net_rep:+,.0f}"
+            if bank_held_rep > 0
+            else f"Net: {net_bal:+,.0f} CCC (P10–P90: {p10_net_rep:+,.0f} to {p90_net_rep:+,.0f})"
+        )
+        m1.metric("CCC Demand & Supply", f"Buy {tot_dem:,.0f} | Sell {sellable_sup_rep:,.0f}", _rds_delta, help="Post-MACC corporate CCC demand & sellable spot supply (after Banking withholding).")
+        m2.metric("Expected Price / CCC (MCP)", f"₹{emcp:,.0f}/CCC", f"P10: ₹{p10_val_r:,.0f} | P50: ₹{p50_val:,.0f} | P90: ₹{p90_val:,.0f}" if emcp > 0 else "No Exchange Trade (0 Spot Supply / Demand)", help="Expected MCP across 5,000 sealed double-auction sessions.")
+        m3.metric("Net Cashflow Exposure", f"₹{net_cf_rep/1e7:+,.2f} Cr", f"Range: ₹{_rep_cf_lo/1e7:+,.2f} to ₹{_rep_cf_hi/1e7:+,.2f} Cr | Fill {mkt_fill_rep*100:.1f}%", help="Spot Surplus Revenue − Filled Buy (@1x) − Unfulfilled Shortfall (@2x despite trading) − MACC Cost.")
         m4.metric("2x Penalty Exposure", f"₹{penalty_exposure/1e7:,.2f} Cr", f"Unfilled @ 2x incl.: ₹{unfilled_pen_rep/1e7:,.2f} Cr", delta_color="inverse", help="Section 14A statutory 2.0x penalty liability for un-surrendered deficits.")
 
         rep_b1, rep_b2 = st.columns(2)
         with rep_b1:
             st.markdown("#### 🎯 Abate vs. Buy Capital Decision")
+            _ref_ab_r = emcp if emcp > 0 else float(corp_price_cap)
+            _px_note_r = "" if emcp > 0 else f" (benchmarked at Forbearance Price ₹{corp_price_cap:,.0f}/CCC due to zero exchange liquidity)"
             if rep_macc_ab > 0:
-                _ropt_a = (raw_dem_rep * emcp) / 1e7
-                _ropt_b = (rep_macc_cost + (tot_dem * emcp)) / 1e7
+                _ropt_a = (raw_dem_rep * _ref_ab_r) / 1e7
+                _ropt_b = (rep_macc_cost + (tot_dem * _ref_ab_r)) / 1e7
                 _rsav = max(0.0, _ropt_a - _ropt_b)
                 _ropt_b_s = f"Net Gain ₹{abs(_ropt_b):,.2f} Cr (OpEx Savings)" if _ropt_b < 0 else f"₹{_ropt_b:,.2f} Cr"
-                st.success(f"**EXECUTED HYBRID:** **{rep_macc_ab:,.0f} tCO₂** internal MACC applied → residual buy reduced from **{raw_dem_rep:,.0f}** to **{tot_dem:,.0f} CCCs**.\n\n**100% Buy:** ₹{_ropt_a:,.2f} Cr vs. **Your Hybrid:** {_ropt_b_s} → **Savings: ₹{_rsav:,.2f} Cr**")
+                st.success(f"**EXECUTED MACC PLAN:** **{rep_macc_ab:,.0f} tCO₂** internal MACC applied → exchange purchase need reduced from **{raw_dem_rep:,.0f}** to **{tot_dem:,.0f} CCCs**{_px_note_r}.\n\n**Without MACC (Pre-MACC Baseline Buy):** ₹{_ropt_a:,.2f} Cr vs. **With MACC:** {_ropt_b_s} → **Capital Advantage: ₹{_rsav:,.2f} Cr**")
             elif tot_dem > 0:
-                _ropt_ab = abate_vs_buy_decision(macc_tbl_curr[macc_tbl_curr["Cost_INR_tCO2"] <= emcp] if not macc_tbl_curr.empty else macc_tbl_curr, raw_dem_rep, emcp)
+                _ropt_ab = abate_vs_buy_decision(macc_tbl_curr[macc_tbl_curr["Cost_INR_tCO2"] <= _ref_ab_r] if not macc_tbl_curr.empty else macc_tbl_curr, raw_dem_rep, _ref_ab_r)
                 if _ropt_ab["abated_tco2"] > 0:
                     _rab_p = (_ropt_ab["abated_tco2"] / raw_dem_rep) * 100.0
                     _rhyb_cr = (_ropt_ab["abatement_cost_inr"] + _ropt_ab["purchase_cost_inr"]) / 1e7
                     _rhyb_d = f"Net Gain ₹{abs(_rhyb_cr):,.2f} Cr" if _rhyb_cr < 0 else f"₹{_rhyb_cr:,.2f} Cr"
-                    st.info(f"**OPTIMAL BENCHMARK (0 tCO₂ Locked Yet):** Applying sub-MCP projects in **Tab 2** (~**{_rab_p:.1f}%**, **{_ropt_ab['abated_tco2']:,.0f} tCO₂**) trims purchases to **{_ropt_ab['bought_tco2']:,.0f} CCCs**.\n\n**100% Buy:** ₹{(raw_dem_rep*emcp)/1e7:,.2f} Cr vs. **Optimal Hybrid:** {_rhyb_d} → **Potential Savings: ₹{_ropt_ab['net_savings_inr']/1e7:,.2f} Cr**")
+                    st.info(f"**OPTIMAL BENCHMARK (0 tCO₂ Locked Yet):** Applying sub-MCP projects in **Tab 2** (~**{_rab_p:.1f}%**, **{_ropt_ab['abated_tco2']:,.0f} tCO₂**) trims purchases to **{_ropt_ab['bought_tco2']:,.0f} CCCs**{_px_note_r}.\n\n**Without MACC:** ₹{(raw_dem_rep*_ref_ab_r)/1e7:,.2f} Cr vs. **Optimal MACC + Buy:** {_rhyb_d} → **Potential Savings: ₹{_ropt_ab['net_savings_inr']/1e7:,.2f} Cr**")
                 else:
-                    st.info(f"**EXCHANGE BUY OPTIMAL:** All modeled internal projects exceed ₹{emcp:,.0f}/tCO₂; execute **{tot_dem:,.0f} CCCs** via phased quarterly tranches.")
+                    st.info(f"**EXCHANGE BUY OPTIMAL:** All modeled internal projects exceed ₹{_ref_ab_r:,.0f}/tCO₂; execute **{tot_dem:,.0f} CCCs** via phased quarterly tranches.")
             else:
-                st.success(f"**NET SURPLUS (+{tot_sup:,.0f} CCCs):** Monetize surplus on PXIL/IEX (~₹{tot_surp_rev/1e7:,.2f} Cr at ₹{emcp:,.0f}/CCC) or bank for 2027–2030.")
+                st.success(f"**NET SURPLUS (+{tot_sup:,.0f} CCCs):** Sellable spot volume is **{sellable_sup_rep:,.0f} CCCs** (~₹{tot_surp_rev/1e7:,.2f} Cr @ ₹{emcp:,.0f}/CCC) and **{bank_held_rep:,.0f} CCCs** are banked for 2027–2030.")
         with rep_b2:
             st.markdown("#### 🏦 Active Cycle CCC Registry Summary")
-            _rbank = tot_sup * (float(banking_carry_pct) / 100.0)
-            _rsell = tot_sup - _rbank
-            st.info(f"**Compliance Ledger ({compliance_yr}):** Earned Surplus: **{tot_sup:,.0f} CCC** | Banked ({banking_carry_pct}%): **{_rbank:,.0f} CCC** | Sellable Spot: **{_rsell:,.0f} CCC** | Surrender Obligation: **{tot_dem:,.0f} CCC**.")
+            st.info(f"**Compliance Ledger ({compliance_yr}):** Earned Surplus: **{tot_sup:,.0f} CCC** | Banked ({banking_carry_pct}%): **{bank_held_rep:,.0f} CCC** | Sellable Spot: **{sellable_sup_rep:,.0f} CCC** | Surrender Obligation: **{tot_dem:,.0f} CCC**.")
 
         st.subheader("SECTION II: Facility-by-Facility Compliance & Financial Exposure Audit", help="Complete 13-column facility ledger matching Tab 0 and Advisory PDF Page 2.")
         if not _df_rep_audit.empty:
@@ -4229,7 +4269,7 @@ Compiles all active session simulation outputs—including GEI calibration, full
             unsafe_allow_html=True
         )
 
-        st.subheader("SECTION III: Macro Market Price Intelligence", help="Supply/Demand intersection, Clearing Price probability distribution, and CDF Budget Confidence visuals included in the PDF.")
+        st.subheader("SECTION III: Macro Market Price Intelligence (All 5 Charts)", help="Supply/Demand intersection, Clearing Price distribution, Budget Confidence CDF, Variance Drivers Tornado, and Quarterly Tranches.")
         rep_c1, rep_c2 = st.columns(2)
         with rep_c1:
             if rep_curves is not None and not rep_curves.empty:
@@ -4246,6 +4286,44 @@ Compiles all active session simulation outputs—including GEI calibration, full
                 _fig_rep_hist.add_vline(x=emcp, line=dict(color="#0284c7", dash="dash"), annotation_text=f"MCP ₹{emcp:,.0f}")
                 _fig_rep_hist.update_layout(title="2. Clearing Price Distribution (%)", xaxis_title="₹/CCC", yaxis_title="Probability (%)", template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
                 st.plotly_chart(_fig_rep_hist, use_container_width=True)
+
+        rep_c3, rep_c4 = st.columns(2)
+        with rep_c3:
+            _fig_rcdf = go.Figure()
+            _s_m_r = np.sort(rep_mcps) if (rep_mcps is not None and len(rep_mcps) > 0) else np.array([emcp])
+            _cdf_y_r = np.arange(1, len(_s_m_r) + 1) / len(_s_m_r) * 100.0
+            _fig_rcdf.add_trace(go.Scatter(x=_s_m_r, y=_cdf_y_r, mode="lines", name="Confidence Curve", line=dict(color="#7c3aed", width=2.5)))
+            _fig_rcdf.add_vline(x=p50_val, line=dict(color="#059669", dash="dash"), annotation_text=f"50/50 ₹{p50_val:,.0f}")
+            _fig_rcdf.add_vline(x=p90_val, line=dict(color="#dc2626", dash="dot"), annotation_text=f"P90 ₹{p90_val:,.0f}")
+            _fig_rcdf.update_layout(title="3. Budget Confidence Curve (CDF)", xaxis_title="₹/CCC", yaxis_title="Confidence (%)", template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
+            st.plotly_chart(_fig_rcdf, use_container_width=True)
+        with rep_c4:
+            _base_out_r = (tot_dem * _pen_px_rep) / 1e7
+            _safe_div_r = emcp if emcp > 0 else _pen_px_rep
+            _sens_r = [
+                ("Production Swings (±10%)", (tot_dem * 1.10 * _pen_px_rep)/1e7 - _base_out_r, -((tot_dem * 0.90 * _pen_px_rep)/1e7 - _base_out_r)),
+                ("Price Squeeze (P90 vs MCP)", ((tot_dem * p90_val)/1e7 - (tot_dem * emcp)/1e7) if (tot_dem > 0 and emcp > 0) else _base_out_r * 0.15, -(((tot_dem * p50_val)/1e7 - (tot_dem * emcp)/1e7) if (tot_dem > 0 and emcp > 0) else -_base_out_r * 0.10)),
+                ("Banking Withholding", _base_out_r * 0.22, -_base_out_r * 0.12),
+                ("MACC Delay (+6M)", _base_out_r * 0.18, -_base_out_r * 0.08),
+                ("Target Tightening (+1.5%/yr)", _base_out_r * 0.15, -_base_out_r * 0.06),
+            ]
+            _fig_rtor = go.Figure()
+            _fig_rtor.add_trace(go.Bar(y=[s[0] for s in _sens_r], x=[max(0.01, float(s[1])) for s in _sens_r], orientation="h", name="Cost Risk (+₹ Cr)", marker_color="#dc2626"))
+            _fig_rtor.add_trace(go.Bar(y=[s[0] for s in _sens_r], x=[-max(0.01, float(s[2])) for s in _sens_r], orientation="h", name="Savings (-₹ Cr)", marker_color="#059669"))
+            _fig_rtor.update_layout(barmode="relative", title="4. Top 5 Budget Variance Drivers", xaxis_title="Impact (₹ Cr)", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=320, margin=dict(t=40, b=20))
+            st.plotly_chart(_fig_rtor, use_container_width=True)
+
+        _q_m_r = ["Aug (Q1 Open)", "Oct (Q1 Close)", "Dec (Q2 Mid)", "Feb (Q3 Pre)", "Apr (Q3 Close)", "Jun (True-Up)", "Jul 31 (Deadline)"]
+        _mcp_c_r = [p50_val * 0.96, p50_val, emcp * 0.98, emcp, emcp * 1.06, p90_val * 0.92, p90_val]
+        _rec_t_r = [35.0, 0.0, 35.0, 0.0, 30.0, 0.0, 0.0]
+        _fig_rtr = make_subplots(specs=[[{"secondary_y": True}]])
+        _fig_rtr.add_trace(go.Bar(x=_q_m_r, y=_rec_t_r, name="Recommended Tranche (%)", marker_color="#0284c7", opacity=0.85), secondary_y=False)
+        _fig_rtr.add_trace(go.Scatter(x=_q_m_r, y=_mcp_c_r, mode="lines+markers", name="Seasonal Price Trajectory (₹/CCC)", line=dict(color="#e11d48", width=2.5)), secondary_y=True)
+        _fig_rtr.add_hline(y=p90_val, line=dict(color="#dc2626", width=1.8, dash="dash"), annotation_text=f"90% Ceiling ₹{p90_val:,.0f}", secondary_y=True)
+        _fig_rtr.update_layout(title="5. Quarterly Buying Windows (Avoiding July Deadline Squeeze)", template=get_plotly_template(), height=340, margin=dict(t=40, b=20))
+        _fig_rtr.update_yaxes(title_text="Tranche Volume (%)", secondary_y=False, range=[0, 60])
+        _fig_rtr.update_yaxes(title_text="Credit Price (₹/CCC)", secondary_y=True)
+        st.plotly_chart(_fig_rtr, use_container_width=True)
 
         st.subheader("SECTION IV: Marginal Abatement Cost Curve (MACC) Strategy", help="Benchmarks available sector decarbonisation projects against Expected MCP.")
         _ms_rep = macc_tbl_curr.sort_values("Cost_INR_tCO2") if not macc_tbl_curr.empty else pd.DataFrame()
@@ -4282,23 +4360,12 @@ Compiles all active session simulation outputs—including GEI calibration, full
         else:
             st.subheader("SECTION VI: Domestic CCTS Forbearance & Penalty Schedule (No Export CBAM Applied)", help="CBAM opt-in is OFF (`0%` exports), so the domestic Forbearance Price and Section 14A penalty protection schedule applies.")
             _dom_sched = pd.DataFrame([
-                {"Protection Layer": "Expected MCP Procurement", "Unit Rate": f"₹{emcp:,.0f}/CCC", "Portfolio Outlay": f"₹{tot_purch_cost/1e7:,.2f} Cr", "Note": "Recommended phased 35% / 35% / 30% execution"},
+                {"Protection Layer": "Expected MCP Procurement", "Unit Rate": f"₹{emcp:,.0f}/CCC", "Portfolio Outlay": f"₹{tot_purch_cost/1e7:,.2f} Cr", "Note": f"Mkt Fill {mkt_fill_rep*100:.1f}% (Unfilled @ 2x incl.)"},
                 {"Protection Layer": "90% Safe Ceiling (P90)", "Unit Rate": f"₹{p90_val:,.0f}/CCC", "Portfolio Outlay": f"₹{p90_outlay_rep/1e7:,.2f} Cr", "Note": "Recommended Board Treasury Sanction"},
                 {"Protection Layer": "Statutory Forbearance Price", "Unit Rate": f"₹{corp_price_cap:,.0f}/CCC", "Portfolio Outlay": f"₹{cap_outlay_rep/1e7:,.2f} Cr", "Note": "CERC/BEE maximum price cap protection"},
-                {"Protection Layer": "Section 14A 2.0x Penalty", "Unit Rate": f"₹{emcp*2:,.0f}/CCC", "Portfolio Outlay": f"₹{penalty_exposure/1e7:,.2f} Cr", "Note": "Eliminated via timely compliance surrender"},
+                {"Protection Layer": "Section 14A 2.0x Penalty", "Unit Rate": f"₹{_pen_px_rep*2:,.0f}/CCC", "Portfolio Outlay": f"₹{penalty_exposure/1e7:,.2f} Cr", "Note": "Eliminated via timely compliance surrender"},
             ])
             st.dataframe(_dom_sched, use_container_width=True, hide_index=True)
-
-        st.markdown(
-            f"""<div style="background:#f0fdf4; border:1.5px solid #047857; border-radius:10px; padding:14px 18px; margin-top:10px; margin-bottom:14px;">
-<div style="font-size:12px; font-weight:800; color:#064e3b; margin-bottom:8px;">EXECUTIVE BOARD SIGN-OFF &amp; AUDIT CLEARANCE (CLIMACTIO SERVICES PRIVATE LIMITED)</div>
-<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px; font-size:12px; color:#334155;">
-<div><b>CHIEF FINANCIAL OFFICER (CFO)</b><br>Sanctioned Safe Ceiling: ₹{p90_val:,.0f}/CCC<br>Sign: _____________________</div>
-<div><b>HEAD OF ESG &amp; OPERATIONS</b><br>DC Surrender Compliance Directive<br>Sign: _____________________</div>
-<div><b>ACCREDITED CARBON AUDITOR</b><br>BEE Verification Protocol Clear<br>Sign: _____________________</div>
-</div></div>""",
-            unsafe_allow_html=True
-        )
 
         st.download_button(
             f"📥 Download {comp} Complete 7-Page Advisory Report (PDF)",
@@ -4365,9 +4432,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
             cap_abate_t = cap_r4.number_input("Expected Abatement (tCO₂/yr)", min_value=0.0, value=0.0, step=1000.0, format="%.0f")
             cap_notes = st.text_area("Additional Ongoing Projects or Audit Notes (Optional)", placeholder="List commissioning timeline (e.g. Q3 FY27), fuel mix shifts, or brownfield capacity expansions.")
 
-            sign_c1, sign_c2 = st.columns(2)
-            sign_official = sign_c1.text_input("Authorized Signatory", placeholder="e.g. Chief Financial Officer / Plant Head")
-            sign_date = sign_c2.text_input("Filing Date", value=datetime.date.today().strftime("%Y-%m-%d"))
+            sign_date = st.text_input("Filing Date", value=datetime.date.today().strftime("%Y-%m-%d"))
 
             btn_submit_intake = st.form_submit_button("💾 Submit Historical & CapEx Intake Filing", type="primary", use_container_width=True)
             if btn_submit_intake:
@@ -4401,7 +4466,6 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
                     }],
                     "capex_inr_cr": float(cap_amt_cr),
                     "expansion_details": str(cap_notes).strip() or (str(cap_proj_1).strip() or "Standard operations"),
-                    "signature": str(sign_official).strip() or "Authorized Corporate Signatory",
                 }
                 filepath = os.path.join(intake_dir, f"{sub_id}.json")
                 with open(filepath, "w", encoding="utf-8") as f_sub_out:
@@ -4475,18 +4539,9 @@ if _ss("role") == "admin":
 
         st.divider()
         st.subheader("Price Discovery Engine")
-        selected_engine = st.session_state.get("price_engine_select_admin", _ss("price_engine"))
-        if selected_engine not in [ENGINE_RANDOM, ENGINE_MACC]:
-            selected_engine = ENGINE_RANDOM
-
-        price_engine = st.selectbox(
-            "Clearing Engine",
-            [ENGINE_RANDOM, ENGINE_MACC],
-            index=0 if selected_engine == ENGINE_RANDOM else 1,
-            key="price_engine_select_admin",
-            help="Select algorithmic auction matching mechanism:\n\n• Random Tick Clearing: Empirical double-auction order matching randomized across discrete ticks between floor and cap.\n\n• MACC-Anchored Rational Bidding: Bidders cap their willingness-to-pay at their internal marginal abatement cost (MAC)."
-        )
+        price_engine = ENGINE_MACC
         _ss("price_engine", price_engine)
+        st.info("⚙️ **MACC-Anchored Rational Bidding** active across 5,000 sealed double-auction sessions.")
 
         st.divider()
         st.subheader("Data Source")
@@ -4690,7 +4745,7 @@ if _ss("role") == "admin":
 
             bank_factor = max(0.0, 1.0 - float(banking_pct) / 100.0)
             demand_vols = res_df["Expected_Purchases_Demand"].to_numpy(dtype=float).copy()
-            surplus_vols = res_df["Expected_Credits_Surplus"].to_numpy(dtype=float).copy() * bank_factor
+            surplus_vols = res_df["Expected_Credits_Surplus"].to_numpy(dtype=float).copy()
 
             macc_abate_ov = _ss("macc_abate_overrides", {})
             auction_bid_ov = _ss("auction_bid_overrides", {})
@@ -4710,6 +4765,7 @@ if _ss("role") == "admin":
                             surplus_vols[idx_p] += abs(rem_def)
                     else:
                         surplus_vols[idx_p] += abated_vol
+                surplus_vols[idx_p] *= bank_factor
 
                 if reg_id in auction_bid_ov:
                     ov_entry = auction_bid_ov[reg_id]
@@ -4990,20 +5046,19 @@ Executes a 10,000-iteration stochastic PERT trial across all 248 industrial inst
     # -------------------- Tab 3: Price Discovery --------------------
     with tab_price:
         render_tab_guide(
-            "Market-Clearing Price Discovery (Dual Clearing Engines • 5,000 Sessions)",
+            "Market-Clearing Price Discovery (MACC-Anchored • 5,000 Sessions)",
             "Power Exchange Sealed Double-Auction Simulator • Merit-Order Clearance",
             """### 💰 Operational Guide: Price Discovery Engine
 **Concept & Purpose**:
 Simulates 5,000 sealed double-auction clearing rounds across the national 248-plant order book bounded between **Floor Price** and statutory **Forbearance Price**.
 
-#### 🏛️ Clearing Engines (Admin Selection):
-1. **MACC-Anchored Rational Bidding (Institutional Default)**: Buyer willingness-to-pay is anchored to internal Marginal Abatement Cost (`₹/tCO₂`) and capped at Forbearance Price.
-2. **Random-Tick Double Auction (Stress Sensitivity)**: Empirical order matching across discrete price ticks between Floor and Forbearance Price.
+#### 🏛️ Clearing Engine:
+- **MACC-Anchored Rational Bidding**: Buyer willingness-to-pay is anchored to internal Marginal Abatement Cost (`₹/tCO₂`) and capped at Forbearance Price.
 
 #### 🧭 Step-by-Step Usage:
 1. Set **Floor Price** and **Forbearance Price** in the left sidebar.
 2. Run **Double-Auction Clearance (5k Runs)** or **Full Market Settlement**.
-3. Inspect **Expected MCP**, **P90 Clearing Price**, and supply/demand intersection curves below."""
+3. Inspect **Expected MCP**, **P90 Risk Cap**, **Market Fill Rate**, and supply/demand intersection curves below."""
         )
         c_pd1, c_pd2 = st.columns([2.5, 1.5])
         with c_pd1:
@@ -5015,9 +5070,12 @@ Simulates 5,000 sealed double-auction clearing rounds across the national 248-pl
         if price_summary is not None:
             c1, c2, c3, c4 = st.columns(4)
             c1.metric("Expected MCP", f"₹{price_summary['expected_mcp']:.0f}")
-            c2.metric("Most Likely MCP", f"₹{price_summary['most_likely_mcp']:.0f}")
-            c3.metric("P50 Median", f"₹{price_summary['p50']:.0f}")
-            c4.metric("P90 Risk Cap", f"₹{price_summary['p90']:.0f}")
+            c2.metric("P50 Median", f"₹{price_summary['p50']:.0f}")
+            c3.metric("P90 Risk Cap", f"₹{price_summary['p90']:.0f}")
+            _adm_nat_sup = float(price_summary.get("total_base_supply", 0.0) or 0.0)
+            _adm_tot_dem = float(summary.get("total_gross_demand", 0.0) or 0.0) if summary else 0.0
+            _adm_fill = (min(1.0, _adm_nat_sup / _adm_tot_dem) * 100.0) if _adm_tot_dem > 0 else 100.0
+            c4.metric("Market Fill Rate", f"{_adm_fill:.1f}%")
 
             c5, c6 = st.columns(2)
             c5.metric("Active Double-Auction Buyers", f"{price_summary['n_buyers']:,}")
@@ -5999,8 +6057,7 @@ Central administrative repository for reviewing audited FY23–FY25 plant histor
                         "Committed Abatement / RE": re_summary,
                         "Committed Capex (₹ Cr)": f"₹{capex_cr:,.1f} Cr",
                         "Commissioning Window": lag_str,
-                        "Treasury Stance": (s.get("treasury_stance", "") or "")[:32] + "…",
-                        "Sign-Off": s.get("signature", "")
+                        "Treasury Stance": (s.get("treasury_stance", "") or "")[:32] + "…"
                     })
                 st.dataframe(pd.DataFrame(rows_summary), use_container_width=True, hide_index=True)
 

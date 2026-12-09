@@ -126,43 +126,45 @@ def run_price_discovery(
     buy_win_mcps: List[float] = []
     sell_win_mcps: List[float] = []
 
-    for s in range(1, n_sessions + 1):
-        mcp, vol, meta = _clearing_session(
-            demand_vols, surplus_vols, price_ticks, rng,
-            macc_inr_per_tco2=macc_inr_per_tco2, engine=engine,
-            buyer_bid_overrides=buyer_bid_overrides,
-            seller_offer_overrides=seller_offer_overrides,
-        )
-        if mcp is None:
-            continue
+    total_dem = float(demand_vols.sum())
+    if total_base_supply > 0 and total_dem > 0:
+        for s in range(1, n_sessions + 1):
+            mcp, vol, meta = _clearing_session(
+                demand_vols, surplus_vols, price_ticks, rng,
+                macc_inr_per_tco2=macc_inr_per_tco2, engine=engine,
+                buyer_bid_overrides=buyer_bid_overrides,
+                seller_offer_overrides=seller_offer_overrides,
+            )
+            if mcp is None:
+                continue
 
-        pre_market_banked = total_base_supply - meta["market_supply"]
-        unmet_seller = max(0.0, meta["market_supply"] - meta["market_demand"])
+            pre_market_banked = total_base_supply - meta["market_supply"]
+            unmet_seller = max(0.0, meta["market_supply"] - meta["market_demand"])
 
-        sim_mcps.append(mcp)
-        sim_vols.append(vol)
-        tick_counts[meta["best_idx"]] += 1
-        tick_vols[meta["best_idx"]] += vol
+            sim_mcps.append(mcp)
+            sim_vols.append(vol)
+            tick_counts[meta["best_idx"]] += 1
+            tick_vols[meta["best_idx"]] += vol
 
-        if buyer_bid_overrides:
-            if any(bid >= mcp for bid in buyer_bid_overrides.values()):
-                buy_win_sessions += 1
-                buy_win_mcps.append(mcp)
-        if seller_offer_overrides:
-            if any(ask <= mcp for ask in seller_offer_overrides.values()):
-                sell_win_sessions += 1
-                sell_win_mcps.append(mcp)
+            if buyer_bid_overrides:
+                if any(bid >= mcp for bid in buyer_bid_overrides.values()):
+                    buy_win_sessions += 1
+                    buy_win_mcps.append(mcp)
+            if seller_offer_overrides:
+                if any(ask <= mcp for ask in seller_offer_overrides.values()):
+                    sell_win_sessions += 1
+                    sell_win_mcps.append(mcp)
 
-        sim_records.append({
-            "Session_ID": s,
-            "Clearing_Price_INR": mcp,
-            "Volume_Cleared": round(vol, 2),
-            "Market_Demand_at_MCP": round(meta["market_demand"], 2),
-            "Market_Supply_at_MCP": round(meta["market_supply"], 2),
-            "Pre_Market_Banked_Supply": round(pre_market_banked, 2),
-            "Unmet_Seller_Credits": round(unmet_seller, 2),
-            "Unmet_Volume_Mismatch": round(meta["mismatch"], 2),
-        })
+            sim_records.append({
+                "Session_ID": s,
+                "Clearing_Price_INR": mcp,
+                "Volume_Cleared": round(vol, 2),
+                "Market_Demand_at_MCP": round(meta["market_demand"], 2),
+                "Market_Supply_at_MCP": round(meta["market_supply"], 2),
+                "Pre_Market_Banked_Supply": round(pre_market_banked, 2),
+                "Unmet_Seller_Credits": round(unmet_seller, 2),
+                "Unmet_Volume_Mismatch": round(meta["mismatch"], 2),
+            })
 
     total_sessions = len(sim_mcps)
     avg_demand_curve = np.zeros_like(price_ticks)
