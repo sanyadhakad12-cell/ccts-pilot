@@ -2484,7 +2484,13 @@ if _ss("role") == "corp":
     )
     corp_price_floor = st.sidebar.number_input("Floor Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_FLOOR, step=25, key="corp_pfloor", help="Minimum reserve clearing price below which surplus sell offers do not execute on power exchanges.")
     corp_price_cap = st.sidebar.number_input("Forbearance Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_CAP, step=25, key="corp_pcap", help="Statutory CCTS upper ceiling price (Forbearance Price) established under CERC/BEE rules to shield obligated entities from extreme market spikes.")
-    corp_engine = ENGINE_MACC
+    corp_engine = st.sidebar.radio(
+        "Price Discovery Engine",
+        [ENGINE_MACC, ENGINE_RANDOM],
+        index=0,
+        key="corp_engine_selector",
+        help="MACC-Anchored Rational Bidding caps buyer bids at each plant's internal abatement cost; Random Tick Clearing samples bids uniformly across the statutory price band."
+    )
 
     st.sidebar.divider()
     is_future_yr = (compliance_yr > 2026)
@@ -3890,7 +3896,7 @@ Power exchanges (`PXIL / IEX`) aggregate sell offers (ascending) and buy bids (d
                     macc_caps_b_list.append(get_marginal_abatement_cap(_mt_b, float(dem_b[idx_pb]), float(corp_price_floor), float(breach_px)))
                 breach_ps, _, _, _, _, _ = _cached_run_price_disc(
                     dem_b, sup_b, float(corp_price_floor), float(breach_px),
-                    N_PRICE_SESSIONS, SEED, ENGINE_MACC, np.array(macc_caps_b_list, dtype=float), (), ()
+                    N_PRICE_SESSIONS, SEED, corp_engine, np.array(macc_caps_b_list, dtype=float), (), ()
                 )
                 b_emcp = float(breach_ps["expected_mcp"])
                 b_p90 = float(breach_ps["p90"])
@@ -4636,9 +4642,14 @@ if _ss("role") == "admin":
 
         st.divider()
         st.subheader("Price Discovery Engine")
-        price_engine = ENGINE_MACC
+        price_engine = st.radio(
+            "Select clearing model",
+            [ENGINE_MACC, ENGINE_RANDOM],
+            index=0,
+            key="admin_price_engine_selector",
+            help="MACC-Anchored Rational Bidding caps buyer bids at each plant's internal abatement cost; Random Tick Clearing samples bids uniformly across the statutory price band."
+        )
         _ss("price_engine", price_engine)
-        st.info("⚙️ **MACC-Anchored Rational Bidding** active across 5,000 sealed double-auction sessions.")
 
         st.divider()
         st.subheader("Data Source")
