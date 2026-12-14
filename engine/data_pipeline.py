@@ -348,10 +348,14 @@ NATIONAL_SECTOR_TOTAL_EMISSIONS_MTCO2 = {
 
 def get_sector_emissions_mtco2() -> Dict[str, float]:
     """Returns official national sector total emissions (MtCO2) for MACC scaling."""
-    return dict(NATIONAL_SECTOR_TOTAL_EMISSIONS_MTCO2)
+    from .sandbox import SANDBOX_SECTOR_EMISSIONS_MTCO2
+    merged = dict(NATIONAL_SECTOR_TOTAL_EMISSIONS_MTCO2)
+    merged.update(SANDBOX_SECTOR_EMISSIONS_MTCO2)
+    return merged
 
 
 def load_macc(macc_path: str = MACC_PATH) -> Dict[str, pd.DataFrame]:
+    from .sandbox import SANDBOX_SECTOR_MACC
     wb = openpyxl.load_workbook(macc_path, data_only=True)
     macc: Dict[str, pd.DataFrame] = {}
     tab_to_sector = {
@@ -383,6 +387,9 @@ def load_macc(macc_path: str = MACC_PATH) -> Dict[str, pd.DataFrame]:
             })
         if records:
             macc[sector] = pd.DataFrame(records)
+    for sec, df_sec in SANDBOX_SECTOR_MACC.items():
+        if sec not in macc:
+            macc[sec] = df_sec.copy()
     return macc
 
 

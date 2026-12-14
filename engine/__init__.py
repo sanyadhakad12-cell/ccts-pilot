@@ -30,6 +30,12 @@ from .macc_cbam import (
     abate_vs_buy_decision,
     compute_cbam_liability,
 )
+from .sandbox import (
+    SANDBOX_ARCHETYPES,
+    is_sandbox_company,
+    get_sandbox_dropdown_options,
+    build_sandbox_plants_df,
+)
 
 __all__ = [
     "load_main_sheet_from_excel",

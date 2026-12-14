@@ -17,6 +17,12 @@ SECTOR_ALIASES = {
     "paper": "Pulp & Paper",
     "pulp & paper": "Pulp & Paper",
     "cement": "Cement",
+    "steel": "Steel",
+    "iron & steel": "Steel",
+    "petroleum refining": "Petroleum Refining",
+    "petrochemicals": "Petrochemicals",
+    "textiles": "Textiles",
+    "fertiliser": "Fertiliser",
 }
 
 def compute_plant_macc_table(

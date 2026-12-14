@@ -50,6 +50,10 @@ from engine import (
     compute_plant_macc_table,
     abate_vs_buy_decision,
     compute_cbam_liability,
+    SANDBOX_ARCHETYPES,
+    is_sandbox_company,
+    get_sandbox_dropdown_options,
+    build_sandbox_plants_df,
 )
 from engine.macc_cbam import get_marginal_abatement_cap
 from engine.reports import build_market_analysis_sheet, build_company_wise_sheet, build_sector_summary_table
@@ -870,6 +874,8 @@ def format_company_name(name: str) -> str:
     if not name or str(name).strip().lower() == "nan":
         return ""
     s = str(name).strip().rstrip('.')
+    if "[sandbox]" in s.lower():
+        return str(name).strip()
     if s.lower() == "ultratech":
         return "UltraTech"
     if s.lower() == "hindalco":
@@ -2236,16 +2242,18 @@ def generate_commercial_advisory_pdf(
 # Split-Screen Enterprise Authentication Flow
 # ---------------------------------------------------------------------------
 if _ss("role") is None:
-    # Company options
+    # Company options (prepend 9-sector Demo Sandbox options cleanly inside dropdown)
+    _sbx_opts = get_sandbox_dropdown_options()
     try:
         from engine.data_pipeline import load_main_sheet_from_excel
         master_df, _ = load_main_sheet_from_excel(EXCEL_PATH)
-        company_options_final = sorted(list(set([
+        _real_opts = sorted(list(set([
             format_company_name(c) for c in master_df["Company"].dropna().unique() 
             if format_company_name(c)
         ])))
+        company_options_final = _sbx_opts + _real_opts
     except Exception:
-        company_options_final = ["ACC Limited", "JK Cement", "UltraTech", "Dalmia Cement", "Shree Cement"]
+        company_options_final = _sbx_opts + ["ACC Limited", "JK Cement", "UltraTech", "Dalmia Cement", "Shree Cement"]
 
     # ---------------------------------------------------------------------------
     # Institutional Landing & 2-Step Portal Selection Flow
@@ -2351,6 +2359,10 @@ Access facility-level CCTS compliance standings, evaluate internal MACC decarbon
                     st.session_state["role"] = "corp"
                     st.session_state["company"] = format_company_name(sel_comp)
                     st.session_state["login_mode"] = "corp"
+                    if is_sandbox_company(sel_comp):
+                        st.session_state["corp_compliance_yr"] = SANDBOX_ARCHETYPES[sel_comp]["default_year"]
+                    else:
+                        st.session_state["corp_compliance_yr"] = 2026
                     st.rerun()
 
     elif portal_view == "admin":
@@ -2409,8 +2421,11 @@ if _ss("role") == "corp":
     render_news_banner()
 
     # Executive Wavy Textured Green Hero Banner & Grounded Black Ticker
+    is_sandbox = is_sandbox_company(comp)
+    sbx_display_name = st.session_state.get("sbx_prospect_name", "").strip() if is_sandbox else ""
+    display_comp = sbx_display_name if (is_sandbox and sbx_display_name) else comp
     compliance_yr_curr = st.session_state.get("corp_compliance_yr", 2026)
-    render_company_header(comp, compliance_year=compliance_yr_curr)
+    render_company_header(display_comp, compliance_year=compliance_yr_curr)
     corp_ticker_slot = st.empty()
 
     from engine.data_pipeline import load_main_sheet_from_excel, add_sector_column, apply_sidebar_adjustments
@@ -2424,6 +2439,12 @@ if _ss("role") == "corp":
     except Exception as e:
         st.error(f"Failed to load master dataset: {e}")
         st.stop()
+
+    market_only_regs = set(all_plants["Reg_Number"].astype(str))
+    sbx_add_p2 = bool(st.session_state.get("sbx_add_second_plant", False)) if is_sandbox else False
+    if is_sandbox:
+        sbx_df = build_sandbox_plants_df(comp, include_second_plant=sbx_add_p2)
+        all_plants = pd.concat([all_plants, sbx_df], ignore_index=True)
 
     comp_mask = all_plants["Company"].astype(str).str.strip().str.lower() == str(comp).strip().lower()
     my_indices = all_plants.index[comp_mask].tolist()
@@ -2441,6 +2462,30 @@ if _ss("role") == "corp":
     # --- Sidebar Controls ---
     st.sidebar.header("⚙️ Macro Policy & Market Levers")
     compliance_yr = st.sidebar.selectbox("Compliance Year", COMPLIANCE_YEARS, index=0, key="corp_compliance_yr")
+
+    fy27_demand_shock_pct = 0.0
+    if is_sandbox:
+        with st.sidebar.expander("🧪 Demo Sandbox Settings", expanded=True):
+            st.text_input(
+                "Prospect Display Name (Optional)",
+                value=st.session_state.get("sbx_prospect_name", ""),
+                placeholder="e.g. ArcelorMittal Nippon Steel India",
+                key="sbx_prospect_name",
+                help="Customizes header & 7-Page PDF title for live client demos without altering data."
+            )
+            st.checkbox(
+                "Add 2nd Surplus Plant (Demo No-Netting)",
+                value=sbx_add_p2,
+                key="sbx_add_second_plant",
+                help="Adds a representative surplus sister plant to demonstrate BEE's zero inter-plant netting rule."
+            )
+            fy27_demand_shock_pct = float(st.slider(
+                "FY27 Sector Entry Demand Shock (%)",
+                0, 100, 0, step=5,
+                key="sbx_fy27_demand_shock",
+                help="Optional macro stress test: simulates new FY27 sectors (e.g., 255 Steel plants) surging national CCC buy demand against the 248-plant pool."
+            ))
+            st.caption("ℹ️ Price-Taker Mode: Real 248-plant MCP & Fill Rate remain 100% undisturbed.")
 
     # Reset transient simulation state when switching Company or Compliance Year (Zero pre-calculated results on open!)
     _curr_ctx = (str(comp), int(compliance_yr))
@@ -2568,7 +2613,7 @@ if _ss("role") == "corp":
                 for k, val in user_ov[reg_id].items():
                     if k in sim_market_df.columns:
                         sim_market_df.at[idx, k] = val
-            else:
+            elif not (is_sandbox and idx in my_indices):
                 for k in blank_cols_corp:
                     if k in sim_market_df.columns:
                         sim_market_df.at[idx, k] = 0.0
@@ -2606,8 +2651,8 @@ if _ss("role") == "corp":
     if st.session_state.pop("corp_trigger_full_run", False):
         run_both = True
 
-    sim1_sig = (comp, int(compliance_yr), float(cuf_shock_val), json.dumps(user_ov, sort_keys=True, default=str))
-    sim2_sig = (sim1_sig, float(banking_carry_pct), float(corp_price_floor), float(corp_price_cap), str(corp_engine), json.dumps(macc_ov, sort_keys=True, default=str), json.dumps(auction_bid_ov, sort_keys=True, default=str))
+    sim1_sig = (comp, int(compliance_yr), float(cuf_shock_val), bool(sbx_add_p2), json.dumps(user_ov, sort_keys=True, default=str))
+    sim2_sig = (sim1_sig, float(banking_carry_pct), float(corp_price_floor), float(corp_price_cap), str(corp_engine), float(fy27_demand_shock_pct), json.dumps(macc_ov, sort_keys=True, default=str), json.dumps(auction_bid_ov, sort_keys=True, default=str))
 
     _has_s1 = _ss("corp_full_res_df") is not None
     _has_s2 = _ss("corp_price_summary") is not None
@@ -2616,9 +2661,15 @@ if _ss("role") == "corp":
 
     if need_sim1:
         with st.spinner(f"⚡ Simulating 10,000 Monte Carlo draws (Year {compliance_yr}, Shock {cuf_shock_val}%)…"):
-            full_res_df, full_summary, _balances = _cached_run_ccc_mc(sim_market_df, N_CCC_SIM, SEED)
-        my_regs = set(my_active_plants["Reg_Number"].astype(str))
-        corp_my_res = full_res_df[full_res_df["Reg_Number"].astype(str).isin(my_regs)].copy()
+            if is_sandbox:
+                _mkt_only_df = sim_market_df[sim_market_df["Reg_Number"].astype(str).isin(market_only_regs)].copy()
+                _sbx_only_df = sim_market_df.loc[my_indices].copy()
+                full_res_df, full_summary, _balances = _cached_run_ccc_mc(_mkt_only_df, N_CCC_SIM, SEED)
+                corp_my_res, _, _ = _cached_run_ccc_mc(_sbx_only_df, N_CCC_SIM, SEED)
+            else:
+                full_res_df, full_summary, _balances = _cached_run_ccc_mc(sim_market_df, N_CCC_SIM, SEED)
+                my_regs = set(my_active_plants["Reg_Number"].astype(str))
+                corp_my_res = full_res_df[full_res_df["Reg_Number"].astype(str).isin(my_regs)].copy()
         if "Base_Production" not in corp_my_res.columns and "Base_Production" in my_active_plants.columns:
             _bp_map = my_active_plants.set_index(my_active_plants["Reg_Number"].astype(str))["Base_Production"].to_dict()
             corp_my_res["Base_Production"] = corp_my_res["Reg_Number"].astype(str).map(_bp_map).fillna(0.0)
@@ -2641,6 +2692,8 @@ if _ss("role") == "corp":
         full_res_df = _ss("corp_full_res_df")
         bank_factor = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
         demand_vols = full_res_df["Expected_Purchases_Demand"].to_numpy(dtype=float).copy()
+        if is_sandbox and fy27_demand_shock_pct > 0:
+            demand_vols = demand_vols * (1.0 + fy27_demand_shock_pct / 100.0)
         surplus_vols = full_res_df["Expected_Credits_Surplus"].to_numpy(dtype=float).copy()
         buyer_bid_overrides = {}
         seller_offer_overrides = {}
@@ -3003,7 +3056,7 @@ India's CCTS regulates **GHG Emission Intensity (GEI = tCO₂e / tonne product)*
         _tot_em_sum = float((my_active_plants["Actual_Production"].fillna(0) * my_active_plants["Baseline_GEI"].fillna(0)).sum())
         _port_macc = compute_plant_macc_table(_comp_sec_sum, _tot_em_sum, macc_data, sector_emissions)
         pdf_report_bytes = generate_commercial_advisory_pdf(
-            comp, my_active_plants, corp_effective_res, corp_effective_summary,
+            display_comp, my_active_plants, corp_effective_res, corp_effective_summary,
             corp_price_summary, corp_price_tick_df, corp_curves_df,
             corp_sim_mcps, decarb_table, _port_macc,
             include_cbam=_cbam_opt_in, cbam_export_pct=_cbam_active_pct
@@ -4238,7 +4291,7 @@ Compiles all active session simulation outputs—including GEI calibration, full
         penalty_exposure = tot_dem * _pen_px_rep * 2.0
 
         pdf_report_bytes = generate_commercial_advisory_pdf(
-            comp, my_active_plants, rep_res, rep_sum,
+            display_comp, my_active_plants, rep_res, rep_sum,
             rep_price, rep_tick, rep_curves,
             rep_mcps, decarb_table, macc_tbl_curr,
             include_cbam=_cbam_opt_in, cbam_export_pct=_cbam_active_pct
@@ -4247,7 +4300,7 @@ Compiles all active session simulation outputs—including GEI calibration, full
         col_d1, col_d2 = st.columns([2.2, 1])
         with col_d1:
             st.download_button(
-                f"📥 Download {comp} Complete 7-Page Advisory Report (PDF)",
+                f"📥 Download {display_comp} Complete 7-Page Advisory Report (PDF)",
                 pdf_report_bytes,
                 f"{comp}_CCTS_Commercial_Advisory_Report.pdf",
                 "application/pdf",
