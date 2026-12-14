@@ -2556,7 +2556,7 @@ if _ss("role") == "corp":
         reg_id = str(plant_row.get("Reg_Number", f"Reg_{idx}"))
         plant_name = str(plant_row.get("Plant", reg_id))
 
-        if is_future_yr and reg_id not in user_ov:
+        if is_future_yr and not is_sandbox and reg_id not in user_ov:
             cur_bgei = cur_tgei = cur_bprod = cur_aprod = cur_agei = 0.0
         else:
             cur_bgei = float(user_ov.get(reg_id, {}).get("Baseline_GEI", plant_row["Baseline_GEI"]))
@@ -2615,7 +2615,7 @@ if _ss("role") == "corp":
                 for k, val in user_ov[reg_id].items():
                     if k in sim_market_df.columns:
                         sim_market_df.at[idx, k] = val
-            elif not (is_sandbox and idx in my_indices):
+            elif not is_sandbox:
                 for k in blank_cols_corp:
                     if k in sim_market_df.columns:
                         sim_market_df.at[idx, k] = 0.0
