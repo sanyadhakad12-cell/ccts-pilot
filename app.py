@@ -2487,7 +2487,7 @@ if _ss("role") == "corp":
                 key="sbx_fy27_demand_shock",
                 help="Optional macro stress test: simulates new FY27 sectors (e.g., 255 Steel plants) surging national CCC buy demand against the 248-plant pool."
             ))
-            st.caption("ℹ️ Price-Taker Mode: Real 248-plant MCP & Fill Rate remain 100% undisturbed.")
+            st.caption("ℹ️ Live 249th-Plant Mode: Simulates in-memory alongside the 248-plant market without saving to Excel.")
 
     # Reset transient simulation state when switching Company or Compliance Year (Zero pre-calculated results on open!)
     _curr_ctx = (str(comp), int(compliance_yr))
@@ -2663,15 +2663,9 @@ if _ss("role") == "corp":
 
     if need_sim1:
         with st.spinner(f"⚡ Simulating 10,000 Monte Carlo draws (Year {compliance_yr}, Shock {cuf_shock_val}%)…"):
-            if is_sandbox:
-                _mkt_only_df = sim_market_df[sim_market_df["Reg_Number"].astype(str).isin(market_only_regs)].copy()
-                _sbx_only_df = sim_market_df.loc[my_indices].copy()
-                full_res_df, full_summary, _balances = _cached_run_ccc_mc(_mkt_only_df, N_CCC_SIM, SEED)
-                corp_my_res, _, _ = _cached_run_ccc_mc(_sbx_only_df, N_CCC_SIM, SEED)
-            else:
-                full_res_df, full_summary, _balances = _cached_run_ccc_mc(sim_market_df, N_CCC_SIM, SEED)
-                my_regs = set(my_active_plants["Reg_Number"].astype(str))
-                corp_my_res = full_res_df[full_res_df["Reg_Number"].astype(str).isin(my_regs)].copy()
+            full_res_df, full_summary, _balances = _cached_run_ccc_mc(sim_market_df, N_CCC_SIM, SEED)
+        my_regs = set(my_active_plants["Reg_Number"].astype(str))
+        corp_my_res = full_res_df[full_res_df["Reg_Number"].astype(str).isin(my_regs)].copy()
         if "Base_Production" not in corp_my_res.columns and "Base_Production" in my_active_plants.columns:
             _bp_map = my_active_plants.set_index(my_active_plants["Reg_Number"].astype(str))["Base_Production"].to_dict()
             corp_my_res["Base_Production"] = corp_my_res["Reg_Number"].astype(str).map(_bp_map).fillna(0.0)
