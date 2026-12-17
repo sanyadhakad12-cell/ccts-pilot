@@ -3661,24 +3661,26 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
             st.session_state[macc_ver_key] = 0
 
         if not macc_table.empty:
-            dcols = ["Adopt", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]
+            dcols = ["Adopt", "Utilization_Pct", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]
             if macc_state_key in macc_tbl_state and macc_tbl_state[macc_state_key]:
                 ms = pd.DataFrame(macc_tbl_state[macc_state_key])
             else:
                 ms = macc_table.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy()
                 ms["Adopt"] = False
+                ms["Utilization_Pct"] = 100.0
             for dc in dcols:
                 if dc not in ms.columns:
-                    ms[dc] = 0.0
+                    ms[dc] = 100.0 if dc == "Utilization_Pct" else 0.0
 
             macc_ed_key = f"corp_macc_ed_{macc_state_key}_{st.session_state[macc_ver_key]}"
             edited_macc = st.data_editor(
                 ms[dcols],
                 column_config={
-                    "Adopt": st.column_config.CheckboxColumn("Adopt Project?", default=False),
+                    "Adopt": st.column_config.CheckboxColumn("Adopt?", default=False),
+                    "Utilization_Pct": st.column_config.NumberColumn("Adoption % (0–100%)", min_value=0.0, max_value=100.0, step=5.0, format="%.0f%%", help="Continuous 0–100% slider/input for partial lever deployment."),
                     "Lever": st.column_config.TextColumn("Abatement Technology / Action", disabled=True),
                     "Category": st.column_config.TextColumn("Category", disabled=True),
-                    "Plant_Abatement_Capacity_tCO2": st.column_config.NumberColumn("Plant Abatement Potential (tCO₂)", min_value=0.0, format="%,.0f", step=1, help="Set to 0 if this technology is already exhausted so it does not impact projections."),
+                    "Plant_Abatement_Capacity_tCO2": st.column_config.NumberColumn("Max Potential (tCO₂)", min_value=0.0, format="%,.0f", step=1, help="Set to 0 if this technology is already exhausted so it does not impact projections."),
                     "Cost_INR_tCO2": st.column_config.NumberColumn("Abatement Cost (₹/tCO₂)", format="₹%,.0f", step=10, help="Set to 0 if already expensed; negative costs indicate OpEx savings."),
                 },
                 use_container_width=True, hide_index=True, key=macc_ed_key
@@ -3688,12 +3690,13 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
             m_ed_state = st.session_state.get(macc_ed_key)
             if isinstance(m_ed_state, dict) and m_ed_state.get("edited_rows"):
                 edited_clean = edited_macc[dcols].copy()
-                zero_cap_mask = edited_clean["Plant_Abatement_Capacity_tCO2"].fillna(0.0) <= 0.0
-                edited_clean.loc[zero_cap_mask, "Plant_Abatement_Capacity_tCO2"] = 0.0
+                zero_cap_mask = (edited_clean["Plant_Abatement_Capacity_tCO2"].fillna(0.0) <= 0.0) | (edited_clean["Utilization_Pct"].fillna(0.0) <= 0.0)
+                edited_clean.loc[edited_clean["Plant_Abatement_Capacity_tCO2"].fillna(0.0) <= 0.0, "Plant_Abatement_Capacity_tCO2"] = 0.0
                 edited_clean.loc[zero_cap_mask, "Adopt"] = False
                 _ad_now = edited_clean[edited_clean["Adopt"] == True]
-                _ab_now = float(_ad_now["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
-                _ac_now = float((_ad_now["Plant_Abatement_Capacity_tCO2"].fillna(0) * _ad_now["Cost_INR_tCO2"].fillna(0)).sum())
+                _eff_cap = _ad_now["Plant_Abatement_Capacity_tCO2"].fillna(0) * (_ad_now["Utilization_Pct"].fillna(100.0).clip(0.0, 100.0) / 100.0)
+                _ab_now = float(_eff_cap.sum())
+                _ac_now = float((_eff_cap * _ad_now["Cost_INR_tCO2"].fillna(0)).sum())
                 st.session_state["corp_macc_table_state"][macc_state_key] = edited_clean.to_dict("records")
                 st.session_state["corp_macc_overrides"][sel_reg] = _ab_now
                 st.session_state["corp_macc_cost_overrides"][sel_reg] = _ac_now
@@ -3724,8 +3727,9 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
             st.plotly_chart(fig_macc, use_container_width=True)
 
             adopted = edited_macc[edited_macc["Adopt"] == True]
-            sel_abated = float(adopted["Plant_Abatement_Capacity_tCO2"].fillna(0).sum())
-            abate_cost = float((adopted["Plant_Abatement_Capacity_tCO2"].fillna(0) * adopted["Cost_INR_tCO2"].fillna(0)).sum())
+            _eff_ad = adopted["Plant_Abatement_Capacity_tCO2"].fillna(0) * (adopted["Utilization_Pct"].fillna(100.0).clip(0.0, 100.0) / 100.0)
+            sel_abated = float(_eff_ad.sum())
+            abate_cost = float((_eff_ad * adopted["Cost_INR_tCO2"].fillna(0)).sum())
             net_def = max(0.0, plant_purch - sel_abated) if plant_purch > 0 else 0.0
             net_sur = max(0.0, sel_abated - plant_purch) if plant_purch > 0 else (plant_cred + sel_abated)
             marg_px = get_marginal_abatement_cap(edited_macc, max(net_def, 1.0), float(corp_price_floor), float(corp_price_cap))
@@ -3924,11 +3928,28 @@ Under CCTS phases through **2030**, industrial BEE GEI targets tighten progressi
 
         years_full = [2024, 2025, 2026, 2027, 2028, 2029, 2030]
         fig_dc = go.Figure()
-        for _, r in decarb_table.iterrows():
-            p_reg = str(r["Reg_Number"])
-            vals = [r["2024_Base"], r["2025_Mid"], r["2026_Target"], r["2027_Proj"], r["2028_Proj"], r["2029_Proj"], r["2030_Target"]]
-            fig_dc.add_trace(go.Scatter(x=[str(y) for y in years_full], y=vals, mode="lines+markers", name=p_reg))
-        fig_dc.update_layout(title=f"{comp} — Multi-Year Decarbonisation Roadmap (2024–2030)", xaxis=dict(type="category", title="Year"), yaxis_title="GHG Intensity (tCO₂/t)", template=get_plotly_template(), height=420)
+        if not decarb_table.empty:
+            _bee_line = [
+                float(decarb_table["2024_Base"].mean()),
+                float(decarb_table["2025_Mid"].mean()),
+                float(decarb_table["2026_Target"].mean()),
+                float(decarb_table["Target_2027"].mean()) if "Target_2027" in decarb_table.columns else float(decarb_table["2027_Proj"].mean()),
+                float(decarb_table["Target_2028"].mean()) if "Target_2028" in decarb_table.columns else float(decarb_table["2028_Proj"].mean()),
+                float(decarb_table["Target_2029"].mean()) if "Target_2029" in decarb_table.columns else float(decarb_table["2029_Proj"].mean()),
+                float(decarb_table["2030_Target"].mean()),
+            ]
+            _ops_line = [
+                float(decarb_table["2024_Base"].mean()),
+                float(decarb_table["2025_Mid"].mean()),
+                float(decarb_table["Current_Actual_Proj_GEI"].mean()),
+                float(decarb_table["Proj_GEI_2027"].mean()) if "Proj_GEI_2027" in decarb_table.columns else float(decarb_table["2027_Proj"].mean()),
+                float(decarb_table["Proj_GEI_2028"].mean()) if "Proj_GEI_2028" in decarb_table.columns else float(decarb_table["2028_Proj"].mean()),
+                float(decarb_table["Proj_GEI_2029"].mean()) if "Proj_GEI_2029" in decarb_table.columns else float(decarb_table["2029_Proj"].mean()),
+                float(decarb_table["Proj_GEI_2030"].mean()) if "Proj_GEI_2030" in decarb_table.columns else float(decarb_table["2030_Target"].mean()),
+            ]
+            fig_dc.add_trace(go.Scatter(x=[str(y) for y in years_full], y=_bee_line, mode="lines+markers", name="Line 1: BEE Statutory Target Trajectory", line=dict(color="#dc2626", width=3, dash="dash")))
+            fig_dc.add_trace(go.Scatter(x=[str(y) for y in years_full], y=_ops_line, mode="lines+markers", name="Line 2: Plant Operational & CapEx Trajectory", line=dict(color="#059669", width=3)))
+        fig_dc.update_layout(title=f"{comp} — Two-Line 2030 Decarbonisation Roadmap (BEE Target vs. Plant Trajectory)", xaxis=dict(type="category", title="Year"), yaxis_title="GHG Intensity (tCO₂/t)", template=get_plotly_template(), height=420)
         st.plotly_chart(fig_dc, use_container_width=True)
 
         st.markdown("---")
@@ -4120,7 +4141,7 @@ Power exchanges (`PXIL / IEX`) aggregate sell offers (ascending) and buy bids (d
                 bc3.metric("Stressed Buy Outlay", f"₹{b_outlay/1e7:,.2f} Cr", f"+₹{(b_outlay - tot_cost)/1e7:,.2f} Cr extra", delta_color="inverse", help="Post-MACC purchase expenditure under elevated ceiling clearing.")
                 bc4.metric("Current Forbearance / 2x Fine", f"₹{cap_tot_outlay/1e7:,.2f} Cr", f"Sec 14A 2x Fine: ₹{penalty_exposure/1e7:,.2f} Cr", delta_color="inverse", help="Outlay at current statutory Forbearance Price vs Section 14A non-compliance penalty.")
 
-            with st.expander("🏦 Per-Reg-ID CCC Inventory Ledger & Monthly Post-Trade Exchange Ticker (PAT-Modeled)", expanded=False):
+            with st.expander("🏦 Per-Reg-ID CCC Inventory Ledger & Monthly Post-Trade Exchange Ticker (PAT-Modeled)", expanded=True):
                 st.markdown(
                     "Track **Credits Already Bought / Held** & **Weighted Average Buy Price** against remaining open exposure, alongside PAT-style monthly auction disclosures:",
                     help="Under BEE rules, each Deficit plant must surrender independently (no inter-plant netting). Live BEE / Grid-India Registry API sync activates upon statutory launch."

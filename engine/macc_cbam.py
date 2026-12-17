@@ -42,6 +42,8 @@ def compute_plant_macc_table(
     macc_df = macc_data.get(sector_normalized)
     if macc_df is None or macc_df.empty or sector_total is None or sector_total == 0:
         return pd.DataFrame()
+    # Filter out unfeasible geological quarry limits (e.g. raw-mix burnability)
+    macc_df = macc_df[~macc_df["Lever"].astype(str).str.contains("burnability|raw[- ]mix", case=False, na=False)].copy()
     scaled = scale_macc_to_plant(macc_df, plant_baseline_emissions_tco2, sector_total)
     # Ensure Plant_Abatement_Capacity_tCO2 column exists and is float
     if "Plant_Abatement_Capacity_tCO2" not in scaled.columns:
