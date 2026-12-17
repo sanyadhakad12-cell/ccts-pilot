@@ -1,0 +1,35 @@
+{
+  "_note": "PAT-modeled monthly CCTS auction log (illustrative placeholder sessions until live exchange trading opens in Mar-Apr 2027). Edit/append via Admin Portal.",
+  "sessions": [
+    {
+      "session_id": "CCTS-2027-M01 (Sample)",
+      "date": "2027-04-29",
+      "mcp_inr": 1050.0,
+      "sell_bid_qty": 4800000.0,
+      "purchase_bid_qty": 3200000.0,
+      "mcv_cleared": 2950000.0,
+      "participants": 142,
+      "status": "Sample / PAT-Modeled"
+    },
+    {
+      "session_id": "CCTS-2027-M02 (Sample)",
+      "date": "2027-05-27",
+      "mcp_inr": 1125.0,
+      "sell_bid_qty": 4100000.0,
+      "purchase_bid_qty": 4350000.0,
+      "mcv_cleared": 3780000.0,
+      "participants": 168,
+      "status": "Sample / PAT-Modeled"
+    },
+    {
+      "session_id": "CCTS-2027-M03 (Sample)",
+      "date": "2027-06-24",
+      "mcp_inr": 1200.0,
+      "sell_bid_qty": 3400000.0,
+      "purchase_bid_qty": 5100000.0,
+      "mcv_cleared": 3250000.0,
+      "participants": 194,
+      "status": "Sample / PAT-Modeled"
+    }
+  ]
+}

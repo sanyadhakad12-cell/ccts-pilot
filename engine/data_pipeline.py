@@ -128,8 +128,10 @@ def load_main_sheet_from_excel(excel_path: str = EXCEL_PATH) -> Tuple[pd.DataFra
             "Min_GEI": lo,
             "Mode_GEI": mode,
             "Max_GEI": hi,
+            "Data_Source": "Tier 1: BEE Gazette + Tier 2: BRSR",
+            "Data_Confidence": "BRSR Estimate",
         })
-    df = pd.DataFrame(records, columns=MAIN_SHEET_COLS)
+    df = pd.DataFrame(records, columns=MAIN_SHEET_COLS + ["Data_Source", "Data_Confidence"])
     return df, wb
 
 
@@ -319,12 +321,65 @@ def rebuild_main_sheet_from_sources(
 
 
 def apply_sidebar_adjustments(
-    df: pd.DataFrame, compliance_year: int, banking_pct: float, cuf_shock_pct: float
+    df: pd.DataFrame,
+    compliance_year: int,
+    banking_pct: float,
+    cuf_shock_pct: float,
+    policy_uplift_pct: float = 0.0,
+    best_case_floor_pct: float = 1.5,
+    sanity_bound_pct: float = 5.0,
+    operating_months_map: Optional[Dict[str, float]] = None,
+    excluded_regs: Optional[set] = None,
 ) -> pd.DataFrame:
     df = df.copy()
-    df["Actual_Production"] = df["Actual_Production"] * (1.0 + cuf_shock_pct / 100.0)
+    df["Actual_Production"] = df["Actual_Production"].astype(float) * (1.0 + cuf_shock_pct / 100.0)
     df["Banking_Pct"] = banking_pct
     df["Compliance_Year"] = compliance_year
+
+    # Partial-year operating months (1-12) and pending-baseline exclusions
+    if operating_months_map:
+        for idx in df.index:
+            rid = str(df.at[idx, "Reg_Number"])
+            if rid in operating_months_map:
+                m = max(0.0, min(12.0, float(operating_months_map[rid])))
+                df.at[idx, "Actual_Production"] = float(df.at[idx, "Actual_Production"]) * (m / 12.0)
+
+    if excluded_regs:
+        mask_ex = df["Reg_Number"].astype(str).isin({str(x) for x in excluded_regs})
+        df.loc[mask_ex, "Actual_Production"] = 0.0
+
+    # Policy effort uplift scaled proportionally to target difficulty + Best-Case safety floor + engineering sanity bounds
+    if "Baseline_GEI" in df.columns and "Target_GEI" in df.columns and "Mode_GEI" in df.columns:
+        b = df["Baseline_GEI"].astype(float).fillna(0.0)
+        t = df["Target_GEI"].astype(float).fillna(0.0)
+        m = df["Mode_GEI"].astype(float).fillna(0.0)
+        lo = df["Min_GEI"].astype(float).fillna(m) if "Min_GEI" in df.columns else m.copy()
+        hi = df["Max_GEI"].astype(float).fillna(m) if "Max_GEI" in df.columns else m.copy()
+
+        unlocked = (lo < hi - 1e-9) & (b > 0)
+        if policy_uplift_pct > 0:
+            # Target difficulty ratio relative to a 3% benchmark cut
+            tgt_cut = np.where(b > 0, np.maximum(0.0, (b - t) / b), 0.0)
+            diff_scale = np.clip(tgt_cut / 0.03, 0.5, 2.0)
+            uplift = (policy_uplift_pct / 100.0) * diff_scale
+            m = np.where(unlocked, m * (1.0 - uplift), m)
+            lo = np.where(unlocked, lo * (1.0 - uplift), lo)
+            hi = np.where(unlocked, hi * (1.0 - uplift * 0.5), hi)
+
+        if best_case_floor_pct > 0:
+            # Prevent flat 0% BRSR trends from freezing Best-Case upside
+            flat_mask = unlocked & (lo >= m * 0.998)
+            lo = np.where(flat_mask, m * (1.0 - best_case_floor_pct / 100.0), lo)
+
+        if sanity_bound_pct > 0:
+            # Engineering sanity bounds around Mode/Baseline
+            ref_gei = np.where(m > 0, m, b)
+            lo = np.where(unlocked, np.maximum(lo, ref_gei * (1.0 - sanity_bound_pct / 100.0)), lo)
+            hi = np.where(unlocked, np.minimum(hi, ref_gei * (1.0 + sanity_bound_pct / 100.0)), hi)
+
+        df["Mode_GEI"] = m
+        df["Min_GEI"] = np.minimum(lo, m)
+        df["Max_GEI"] = np.maximum(hi, m)
     return df
 
 
