@@ -2310,52 +2310,80 @@ Climactio Intelligence for CCTS (Carbon Credit Trading Scheme)
     st.markdown(hero_html, unsafe_allow_html=True)
 
     if portal_view == "menu":
-        st.markdown("### 🔐 Select Access Portal")
-        st.write("Choose your authorized portal to proceed:")
+        # Regulatory Status Strip + Public Top Bar
+        st.markdown("""<div style="background:#090d16; color:#cbd5e1; border-radius:10px; padding:10px 18px; margin-bottom:16px; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+<span><strong style="color:#34d399;">CERC Hearing:</strong> 12 Jan 2027</span>
+<span><strong style="color:#34d399;">First Trading Window:</strong> Mar–Apr 2027</span>
+<span><strong style="color:#34d399;">Notified Units:</strong> 248 → 490+</span>
+<span><strong style="color:#34d399;">Exchange Ticker:</strong> PAT-Modeled Monthly Feed Active</span>
+</div>""", unsafe_allow_html=True)
 
-        col_opt1, col_opt2 = st.columns(2, gap="large")
-
-        # Administrative Login on LEFT (col_opt1)
-        with col_opt1:
-            admin_box_html = f"""<div style="background-color: {card_bg}; border-radius: 12px; padding: 24px; border: 1.5px solid {card_border}; min-height: 190px; display: flex; flex-direction: column; justify-content: space-between;">
-<div>
-<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-<span style="font-size: 26px;">🔐</span>
-<div>
-<div style="font-size: 19px; font-weight: 800; color: {txt_main};">Administrative Login</div>
-<div style="font-size: 12.5px; color: {txt_sub};">Climactio Administrative & Analytical Team</div>
-</div>
-</div>
-<div style="font-size: 13.5px; color: {txt_sub}; line-height: 1.5;">
-Central administration portal for Climactio team to oversee national registry facilities, run market double auctions, and forecast multi-year trajectories.
-</div>
-</div>
-</div>"""
-            st.markdown(admin_box_html, unsafe_allow_html=True)
-            if st.button("Proceed to Administrative Login →", type="primary", use_container_width=True, key="btn_choose_admin"):
+        nav_sp, nav_corp, nav_adm = st.columns([3.0, 1.2, 0.9])
+        with nav_sp:
+            st.markdown("#### 🌐 CLIC Public Portal & Market Intelligence")
+        with nav_corp:
+            if st.button("🏢 Corporate Login →", type="primary", use_container_width=True, key="btn_choose_client"):
+                st.session_state["portal_selection_view"] = "client"
+                st.rerun()
+        with nav_adm:
+            if st.button("🔐 Admin Login", type="secondary", use_container_width=True, key="btn_choose_admin"):
                 st.session_state["portal_selection_view"] = "admin"
                 st.rerun()
 
-        # Obligated Entity Login on RIGHT (col_opt2)
-        with col_opt2:
-            corp_box_html = f"""<div style="background-color: {card_bg}; border-radius: 12px; padding: 24px; border: 1.5px solid {card_border}; min-height: 190px; display: flex; flex-direction: column; justify-content: space-between;">
-<div>
-<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-<span style="font-size: 26px;">🏢</span>
-<div>
-<div style="font-size: 19px; font-weight: 800; color: {txt_main};">Obligated Entity Login</div>
-<div style="font-size: 12.5px; color: {txt_sub};">Corporate Compliance Suite (Designated Consumers)</div>
+        pub_t1, pub_t2, pub_t3, pub_t4 = st.tabs(["📰 Market & Updates", "ℹ️ About CLIC", "🛠️ Services", "📞 Contact Us"])
+        with pub_t1:
+            pc1, pc2 = st.columns([1.8, 1.2], gap="large")
+            with pc1:
+                st.markdown("#### Latest Regulatory & Market Updates")
+                _pub_news = load_market_news()
+                if _pub_news:
+                    for _ni in _pub_news[:4]:
+                        st.info(f"**{_ni.get('title', '')}** *({_ni.get('date', '')} • {_ni.get('category', '')})*\n\n{_ni.get('summary', '')}")
+                else:
+                    st.info("**CCTS Market Watch:** Tracking BEE Final Procedure, Exchange Affidavits, 12 Jan 2027 CERC Hearing & First Auction Window.")
+                _pub_m = load_monthly_auctions()
+                if _pub_m:
+                    st.markdown("#### Monthly Exchange Ticker (PAT-Modeled Sample)")
+                    _pm_df = pd.DataFrame(_pub_m)
+                    st.dataframe(_pm_df[["session_id", "date", "mcp_inr", "sell_bid_qty", "purchase_bid_qty", "mcv_cleared", "participants"]].style.format({"mcp_inr": "₹{:,.0f}", "sell_bid_qty": "{:,.0f}", "purchase_bid_qty": "{:,.0f}", "mcv_cleared": "{:,.0f}"}), use_container_width=True, hide_index=True)
+            with pc2:
+                st.markdown(f"""<div style="background-color:{card_bg}; border-radius:12px; padding:22px; border:1.5px solid {card_border};">
+<div style="font-size:18px; font-weight:800; color:{txt_main}; margin-bottom:8px;">Ready for Day-One CCTS Trading?</div>
+<div style="font-size:13.5px; color:{txt_sub}; line-height:1.55; margin-bottom:14px;">
+Log in to your isolated Corporate Workspace or launch a <strong>Neutral 9-Sector Sandbox</strong> to quantify Reg-ID surplus/deficit, P10–P90 price corridors, and MACC CapEx savings.
 </div>
-</div>
-<div style="font-size: 13.5px; color: {txt_sub}; line-height: 1.5;">
-Access facility-level CCTS compliance standings, evaluate internal MACC decarbonisation investments, and model exchange clearing exposure.
-</div>
-</div>
-</div>"""
-            st.markdown(corp_box_html, unsafe_allow_html=True)
-            if st.button("Proceed to Obligated Entity Login →", type="primary", use_container_width=True, key="btn_choose_client"):
-                st.session_state["portal_selection_view"] = "client"
-                st.rerun()
+</div>""", unsafe_allow_html=True)
+                if st.button("🚀 Launch Corporate Portal / Sector Sandbox →", type="primary", use_container_width=True, key="btn_cta_corp_home"):
+                    st.session_state["portal_selection_view"] = "client"
+                    st.rerun()
+
+        with pub_t2:
+            st.markdown("#### About CLIC — Climactio Services Private Limited")
+            st.write("CLIC is India's CCTS Market Intelligence & CCC Inventory platform covering Cement, Iron & Steel, Aluminium, Refining, Petrochemicals, Textiles, Pulp & Paper, Chlor-Alkali, and Fertiliser.")
+            a1, a2, a3 = st.columns(3)
+            a1.success("**1. Plant Inventory**\n\nLock audited emissions, partial-year operating months (1–12), and per-Reg-ID CCC balances.")
+            a2.info("**2. Market Price Discovery**\n\n10,000 operational scenarios + 5,000 closed double-auction sessions across 248+ facilities.")
+            a3.warning("**3. Monthly Exchange Readiness**\n\nTrack monthly post-trade ticks, tranche signals, and 2030 decarbonisation crossovers.")
+
+        with pub_t3:
+            st.markdown("#### Climactio Services")
+            s_c1, s_c2, s_c3 = st.columns(3)
+            s_c1.info("**CLIC Platform Access**\n\nIsolated Corporate Workspace (Tabs 0–10), MACC optimization, CCC Inventory Ledger & 7-Page Board PDF.")
+            s_c2.success("**Day-One Calibration & Readiness**\n\n15-minute neutral calibration session producing a 2-page Reg-ID exposure & limit-order ceiling brief.")
+            s_c3.warning("**Monthly Market & Exchange Desk**\n\nMonthly retainer covering post-auction ticker updates, tranche signals & Phase-2 execution support.")
+
+        with pub_t4:
+            st.markdown("#### Contact Climactio Advisory")
+            with st.form("pub_contact_form"):
+                cf1, cf2 = st.columns(2)
+                _cn = cf1.text_input("Name")
+                _ce = cf2.text_input("Work Email")
+                cf3, cf4 = st.columns(2)
+                _cc = cf3.text_input("Company & Sector")
+                _cr = cf4.selectbox("Request Type", ["15-Min Day-One Readiness Brief", "Try Neutral Sector Sandbox", "Monthly Advisory Retainer"])
+                if st.form_submit_button("Request Demo →", type="primary"):
+                    st.success("Thank you! Our team (Kaustav Dutta • kaustav@climactio.in • +91 86603 10017) will reach out shortly.")
+            st.caption("Climactio Services Private Limited • 3rd Floor, Raj Pinnacle, Doddanekundi Industrial Area, Bangalore – 560048")
 
     elif portal_view == "client":
         if st.button("← Back to Portal Selection", key="btn_back_to_menu_client", type="secondary"):
