@@ -69,6 +69,13 @@ from engine.v2_features import (
     build_sector_peer_leaderboard,
     generate_day1_readiness_pdf,
 )
+from engine.online_db import (
+    is_cloud_db_configured,
+    load_online_cycle_data,
+    save_online_cycle_data,
+    run_cycle_sanity_checks,
+    run_dummy_plant_sanity_check,
+)
 from engine.macc_cbam import get_marginal_abatement_cap
 from engine.reports import build_market_analysis_sheet, build_company_wise_sheet, build_sector_summary_table
 
@@ -2287,48 +2294,47 @@ if _ss("role") is None:
     logo_b64 = get_logo_base64()
     hero_logo_tag = f'<img src="data:image/png;base64,{logo_b64}" style="height: 44px; object-fit: contain; margin-right: 6px; vertical-align: middle;">' if logo_b64 else ''
 
-    # High-Visibility Header Banner (Zero dark-blue box obscurity)
-    hero_html = f"""<div style="background-color: {card_bg}; border-radius: 14px; padding: 30px 36px; border: 1.5px solid {card_border}; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
-<div>
-<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
-{hero_logo_tag}
-<span style="font-size: 34px; font-weight: 900; letter-spacing: -0.5px; color: #059669;">CLIC</span>
-<span style="background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); color: #059669; font-size: 12.5px; font-weight: 800; padding: 3px 12px; border-radius: 20px;">CCTS Intelligence OS</span>
-</div>
-<div style="font-size: 22px; font-weight: 800; color: {txt_main};">
-Climactio Intelligence for CCTS (Carbon Credit Trading Scheme)
-</div>
-</div>
-<div style="text-align: right;">
-<div style="font-size: 11.5px; font-weight: 700; color: {txt_sub}; text-transform: uppercase; letter-spacing: 0.8px;">DEVELOPED & OPERATED BY</div>
-<div style="font-size: 16px; font-weight: 800; color: {txt_main}; margin-top: 3px;">Climactio Services Private Limited</div>
-<div style="font-size: 12.5px; color: #059669; font-weight: 700; margin-top: 4px;">● Climactio Platform Operational</div>
-</div>
-</div>
-</div>"""
-    st.markdown(hero_html, unsafe_allow_html=True)
+    # climactio.in Branded Top Utility Bar + White Navbar + Dark-Navy Hero Banner
+    st.markdown("""<style>
+    .clim-top-strip { background: linear-gradient(90deg, #166534, #15803d); color: #ffffff; padding: 8px 24px; border-radius: 8px 8px 0 0; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .clim-navbar { background: #ffffff; border: 1px solid #e2e8f0; border-top: none; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .clim-hero-dark { background: radial-gradient(circle at 75% 40%, #0f3a4a 0%, #071426 65%, #040b16 100%); color: #ffffff; padding: 48px 40px; border-radius: 0 0 12px 12px; margin-bottom: 22px; }
+    </style>""", unsafe_allow_html=True)
 
-    if portal_view == "menu":
-        # Regulatory Status Strip + Public Top Bar
-        st.markdown("""<div style="background:#090d16; color:#cbd5e1; border-radius:10px; padding:10px 18px; margin-bottom:16px; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-<span><strong style="color:#34d399;">CERC Hearing:</strong> 12 Jan 2027</span>
-<span><strong style="color:#34d399;">First Trading Window:</strong> Mar–Apr 2027</span>
-<span><strong style="color:#34d399;">Notified Units:</strong> 248 → 490+</span>
-<span><strong style="color:#34d399;">Exchange Ticker:</strong> PAT-Modeled Monthly Feed Active</span>
+    st.markdown("""<div class="clim-top-strip">
+<span>🌍 Leading the transition to a low-carbon future &nbsp;•&nbsp; <strong>CERC Hearing:</strong> 12 Jan 2027 &nbsp;•&nbsp; <strong>First Window:</strong> Mar–Apr 2027</span>
+<span>✉️ kaustav@climactio.in &nbsp;|&nbsp; 📞 +91 86603 10017</span>
 </div>""", unsafe_allow_html=True)
 
-        nav_sp, nav_corp, nav_adm = st.columns([3.0, 1.2, 0.9])
-        with nav_sp:
-            st.markdown("#### 🌐 CLIC Public Portal & Market Intelligence")
+    if portal_view == "menu":
+        st.markdown(f"""<div class="clim-navbar">
+<div style="display:flex; align-items:center; gap:12px;">
+{hero_logo_tag}
+<span style="font-size:20px; font-weight:900; color:#0f172a;">CLIC</span>
+<span style="font-size:13px; color:#64748b; font-weight:600;">by Climactio Services Pvt. Ltd.</span>
+</div>
+<div style="font-size:13px; color:#475569; font-weight:600;">
+Notified Units: <strong style="color:#059669;">248 → 490+</strong> &nbsp;•&nbsp; Monthly Exchange Ticker Active
+</div>
+</div>""", unsafe_allow_html=True)
+
+        nav_sp, nav_corp, nav_adm = st.columns([3.2, 1.3, 0.85])
         with nav_corp:
-            if st.button("🏢 Corporate Login →", type="primary", use_container_width=True, key="btn_choose_client"):
+            if st.button("Corporate Login →", type="primary", use_container_width=True, key="btn_choose_client"):
                 st.session_state["portal_selection_view"] = "client"
                 st.rerun()
         with nav_adm:
-            if st.button("🔐 Admin Login", type="secondary", use_container_width=True, key="btn_choose_admin"):
+            if st.button("Admin Login", type="secondary", use_container_width=True, key="btn_choose_admin"):
                 st.session_state["portal_selection_view"] = "admin"
                 st.rerun()
+
+        st.markdown("""<div class="clim-hero-dark">
+<div style="font-size:12px; font-weight:800; color:#34d399; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:8px;">CLIMACTIO INTELLIGENCE FOR CCTS</div>
+<div style="font-size:34px; font-weight:900; line-height:1.15; margin-bottom:10px;">Market Intelligence &amp; CCC Inventory Platform</div>
+<div style="font-size:15px; color:#cbd5e1; max-width:820px; line-height:1.55;">
+Navigate India’s monthly closed double-sided carbon auctions, zero inter-plant netting, and draft no-resale rules with P10–P90 price corridors, grouped MACC CapEx levers, and per-Reg-ID inventory tracking.
+</div>
+</div>""", unsafe_allow_html=True)
 
         pub_t1, pub_t2, pub_t3, pub_t4 = st.tabs(["📰 Market & Updates", "ℹ️ About CLIC", "🛠️ Services", "📞 Contact Us"])
         with pub_t1:
@@ -2347,9 +2353,10 @@ Climactio Intelligence for CCTS (Carbon Credit Trading Scheme)
                     _pm_df = pd.DataFrame(_pub_m)
                     st.dataframe(_pm_df[["session_id", "date", "mcp_inr", "sell_bid_qty", "purchase_bid_qty", "mcv_cleared", "participants"]].style.format({"mcp_inr": "₹{:,.0f}", "sell_bid_qty": "{:,.0f}", "purchase_bid_qty": "{:,.0f}", "mcv_cleared": "{:,.0f}"}), use_container_width=True, hide_index=True)
             with pc2:
-                st.markdown(f"""<div style="background-color:{card_bg}; border-radius:12px; padding:22px; border:1.5px solid {card_border};">
-<div style="font-size:18px; font-weight:800; color:{txt_main}; margin-bottom:8px;">Ready for Day-One CCTS Trading?</div>
-<div style="font-size:13.5px; color:{txt_sub}; line-height:1.55; margin-bottom:14px;">
+                st.markdown(f"""<div style="background-color:{card_bg}; border-radius:12px; padding:24px; border:1.5px solid #e2e8f0; box-shadow:0 2px 10px rgba(0,0,0,0.03);">
+<div style="font-size:12px; font-weight:800; color:#059669; text-transform:uppercase; margin-bottom:6px;">DAY-ONE READINESS</div>
+<div style="font-size:19px; font-weight:800; color:{txt_main}; margin-bottom:8px;">Ready for CCTS Trading?</div>
+<div style="font-size:13.5px; color:{txt_sub}; line-height:1.55; margin-bottom:16px;">
 Log in to your isolated Corporate Workspace or launch a <strong>Neutral 9-Sector Sandbox</strong> to quantify Reg-ID surplus/deficit, P10–P90 price corridors, and MACC CapEx savings.
 </div>
 </div>""", unsafe_allow_html=True)
@@ -2358,17 +2365,24 @@ Log in to your isolated Corporate Workspace or launch a <strong>Neutral 9-Sector
                     st.rerun()
 
         with pub_t2:
-            st.markdown("#### About CLIC — Climactio Services Private Limited")
-            st.write("CLIC is India's CCTS Market Intelligence & CCC Inventory platform covering Cement, Iron & Steel, Aluminium, Refining, Petrochemicals, Textiles, Pulp & Paper, Chlor-Alkali, and Fertiliser.")
-            a1, a2, a3 = st.columns(3)
-            a1.success("**1. Plant Inventory**\n\nLock audited emissions, partial-year operating months (1–12), and per-Reg-ID CCC balances.")
-            a2.info("**2. Market Price Discovery**\n\n10,000 operational scenarios + 5,000 closed double-auction sessions across 248+ facilities.")
-            a3.warning("**3. Monthly Exchange Readiness**\n\nTrack monthly post-trade ticks, tranche signals, and 2030 decarbonisation crossovers.")
+            a_left, a_right = st.columns([1.2, 1.3], gap="large")
+            with a_left:
+                st.markdown("""<div style="background:linear-gradient(135deg,#064e3b,#0f172a); color:#fff; border-radius:12px; padding:28px; height:100%;">
+<div style="font-size:12px; font-weight:800; color:#34d399; letter-spacing:1px;">CLIMACTIO SERVICES PVT. LTD.</div>
+<h3 style="color:#fff; margin-top:8px;">23+ Years of Financial Audit &amp; ESG Assurance Leadership</h3>
+<p style="color:#cbd5e1; font-size:13.5px; line-height:1.6;">Under the leadership of Kaustav Dutta (FCA), Climactio pairs statutory audit rigor with quantitative carbon market intelligence across CBAM, CCTS, and ESG assurance.</p>
+</div>""", unsafe_allow_html=True)
+            with a_right:
+                st.markdown("### ABOUT CLIC")
+                st.write("CLIC covers all 9 core CCTS sectors (**Cement, Iron & Steel, Aluminium, Refining, Petrochemicals, Textiles, Pulp & Paper, Chlor-Alkali, and Fertiliser**).")
+                st.success("**1. Plant Inventory:** Lock audited emissions, operating months (1–12) & per-Reg-ID CCC balances.")
+                st.info("**2. Market Price Discovery:** 10,000 operational scenarios + 5,000 closed double-auction sessions across 248+ facilities.")
+                st.warning("**3. Monthly Exchange Readiness:** Track monthly clearing ticks, tranche signals & 2030 crossovers.")
 
         with pub_t3:
-            st.markdown("#### Climactio Services")
+            st.markdown("#### Climactio Carbon Market Services")
             s_c1, s_c2, s_c3 = st.columns(3)
-            s_c1.info("**CLIC Platform Access**\n\nIsolated Corporate Workspace (Tabs 0–10), MACC optimization, CCC Inventory Ledger & 7-Page Board PDF.")
+            s_c1.info("**CLIC Platform Access**\n\nIsolated 4-tab Corporate Workspace, grouped MACC optimization, CCC Inventory Ledger & 7-Page Board PDF.")
             s_c2.success("**Day-One Calibration & Readiness**\n\n15-minute neutral calibration session producing a 2-page Reg-ID exposure & limit-order ceiling brief.")
             s_c3.warning("**Monthly Market & Exchange Desk**\n\nMonthly retainer covering post-auction ticker updates, tranche signals & Phase-2 execution support.")
 
@@ -2568,38 +2582,29 @@ if _ss("role") == "corp":
         st.session_state[grid_ver_key] = 0
 
     banking_carry_pct = st.sidebar.slider("Banking Carry-Forward %", 0, 100, 0, step=5, key="corp_banking_slider", help="Percentage of surplus CCCs carried forward into future compliance cycles or used to cover deficits.")
-    cuf_shock_val = st.sidebar.slider("Sector CUF Shock (%)", -20, 20, 0, step=1, key="corp_cuf_shock_slider", help="Capacity Utilisation Factor shock applied to plant production volumes to stress-test capacity swings and fuel shortages.")
-    policy_uplift_pct = st.sidebar.slider("CCTS Policy Effort Uplift (%)", 0.0, 2.0, 1.0, step=0.25, key="corp_policy_uplift_slider", help="Proportional efficiency uplift driven by binding CCTS carbon pricing & 2x penalties (scaled to each plant's target difficulty).")
-
-    st.sidebar.divider()
-    st.sidebar.subheader(
-        "CCTS Statutory Price Corridor",
-        help="Statutory minimum reserve (Floor Price) and maximum ceiling (Forbearance Price) governing sealed double-auction exchange clearing."
-    )
-    corp_price_floor = st.sidebar.number_input("Floor Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_FLOOR, step=25, key="corp_pfloor", help="Minimum reserve clearing price below which surplus sell offers do not execute on power exchanges.")
-    corp_price_cap = st.sidebar.number_input("Forbearance Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_CAP, step=25, key="corp_pcap", help="Statutory CCTS upper ceiling price (Forbearance Price) established under CERC/BEE rules to shield obligated entities from extreme market spikes.")
     corp_price_mode = st.sidebar.radio(
-        "Market Price Mode (3-Way Switch)",
+        "Market Price Mode",
         [PRICE_MODE_DISCOVERY, PRICE_MODE_MANUAL, PRICE_MODE_HYBRID],
         index=0,
         key="corp_price_mode_radio",
-        help="Choose CLIC Auction Discovery, a Manual/Live Clearing Price input, or Hybrid Volatility Anchor (bands centered on your live price)."
+        help="CLIC Forecast (Auction Discovery), Manual ₹/CCC input, or Hybrid Volatility Anchor."
     )
     corp_manual_px = float(DEFAULT_PRICE_CAP)
     if corp_price_mode in (PRICE_MODE_MANUAL, PRICE_MODE_HYBRID):
         corp_manual_px = float(st.sidebar.number_input(
-            "Live / Manual CCC Price (₹/CCC)",
+            "Manual / Anchor Price (₹/CCC)",
             min_value=100.0, max_value=5000.0, value=1000.0, step=25.0,
             key="corp_manual_px_input",
-            help="Enter your internal price estimate (e.g. ₹700) or the latest monthly exchange clearing price."
+            help="Enter your internal estimate (e.g. ₹700) or latest monthly exchange clearing price."
         ))
-    corp_engine = st.sidebar.radio(
-        "Price Discovery Engine",
-        [ENGINE_MACC, ENGINE_RANDOM],
-        index=0,
-        key="corp_engine_selector",
-        help="MACC-Anchored Rational Bidding caps buyer bids at each plant's internal abatement cost; Random Tick Clearing samples bids uniformly across the statutory price band."
-    )
+
+    with st.sidebar.expander("⚙️ Advanced Settings (Optional)", expanded=False):
+        cuf_shock_val = st.slider("Sector CUF Shock (%)", -20, 20, 0, step=1, key="corp_cuf_shock_slider", help="Capacity Utilisation Factor shock applied to plant production volumes.")
+        policy_uplift_pct = st.slider("CCTS Policy Effort Uplift (%)", 0.0, 2.0, 1.0, step=0.25, key="corp_policy_uplift_slider", help="Proportional efficiency uplift driven by binding carbon pricing.")
+        corp_price_floor = st.number_input("Floor Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_FLOOR, step=25, key="corp_pfloor")
+        corp_price_cap = st.number_input("Forbearance Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_CAP, step=25, key="corp_pcap")
+        corp_engine = st.radio("Price Discovery Engine", [ENGINE_MACC, ENGINE_RANDOM], index=0, key="corp_engine_selector")
+        analyst_full_tabs = st.checkbox("Analyst Full 11-Tab View", value=False, key="corp_analyst_full_tabs", help="Expand all 11 diagnostic tabs for internal analyst review.")
 
     st.sidebar.divider()
     is_future_yr = (compliance_yr > 2026)
@@ -2949,7 +2954,13 @@ if _ss("role") == "corp":
 
     decarb_table = _build_decarb_df(my_active_plants)
 
-    # All 11 Dedicated Workspace Tabs (Full Visibility — Unified Glossary & Comprehensive FAQs)
+    # 4 Clean Client Screens by default (with optional Analyst 11-Tab toggle in Advanced Settings)
+    CLIENT_SCREENS = [
+        "📊 1. Overview (Home / Treasury)",
+        "🏭 2. My Plants & What-If Levers",
+        "📈 3. Market & Monthly Tracker",
+        "🌱 4. 2030 Outlook & Report",
+    ]
     NAV_TABS = [
         "🏠 0. Executive Summary",
         "📊 1. Plant Profile & Verified Actuals",
@@ -2963,16 +2974,24 @@ if _ss("role") == "corp":
         "📋 9. Historical & CapEx Intake",
         "❓ 10. Knowledge Base & FAQs",
     ]
-    if "corp_active_tab" not in st.session_state or st.session_state["corp_active_tab"] not in NAV_TABS:
-        st.session_state["corp_active_tab"] = NAV_TABS[0]
-
-    active_tab = st.radio(
-        "Workspace Navigation",
-        NAV_TABS,
-        horizontal=True,
-        label_visibility="collapsed",
-        key="corp_active_tab"
-    )
+    if st.session_state.get("corp_analyst_full_tabs", False):
+        _nav_opts = NAV_TABS
+        if "corp_active_tab" not in st.session_state or st.session_state["corp_active_tab"] not in NAV_TABS:
+            st.session_state["corp_active_tab"] = NAV_TABS[0]
+        active_tab = st.radio("Workspace Navigation", _nav_opts, horizontal=True, label_visibility="collapsed", key="corp_active_tab")
+        _screen_mode = "analyst"
+    else:
+        if "corp_active_screen" not in st.session_state or st.session_state["corp_active_screen"] not in CLIENT_SCREENS:
+            st.session_state["corp_active_screen"] = CLIENT_SCREENS[0]
+        _active_screen = st.radio("Workspace Navigation", CLIENT_SCREENS, horizontal=True, label_visibility="collapsed", key="corp_active_screen")
+        _screen_map = {
+            CLIENT_SCREENS[0]: NAV_TABS[0],
+            CLIENT_SCREENS[1]: NAV_TABS[1],
+            CLIENT_SCREENS[2]: NAV_TABS[5],
+            CLIENT_SCREENS[3]: NAV_TABS[3],
+        }
+        active_tab = _screen_map[_active_screen]
+        _screen_mode = _active_screen
 
     # Shared Portfolio Financial Snapshot (100% synced across Tab 0, Tab 2, Tab 5, Tab 8 & PDF!)
     def _build_exec_audit_df():
@@ -3347,6 +3366,20 @@ India's CCTS regulates **GHG Emission Intensity (GEI = tCO₂e / tonne product)*
                 use_container_width=True, hide_index=True
             )
 
+        if _screen_mode != "analyst" and corp_full_res_df is not None:
+            _ov_sec = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
+            _ov_lb = build_sector_peer_leaderboard(corp_full_res_df, _ov_sec, set(my_active_plants["Reg_Number"].astype(str)))
+            if not _ov_lb.get("empty", True):
+                st.subheader(f"4️⃣ {_ov_sec} Sector Peer Band Position", help="Public BEE Gazette Baseline GEI band (Best ← Median → Worst) with your plants pinned.")
+                fig_ov_b = go.Figure()
+                fig_ov_b.add_trace(go.Bar(y=["Sector GEI Band"], x=[_ov_lb["b_med"] - _ov_lb["b_min"]], base=[_ov_lb["b_min"]], orientation="h", name="Cleanest Half (Best→Med)", marker_color="#a7f3d0"))
+                fig_ov_b.add_trace(go.Bar(y=["Sector GEI Band"], x=[_ov_lb["b_max"] - _ov_lb["b_med"]], base=[_ov_lb["b_med"]], orientation="h", name="Higher-Intensity Half (Med→Worst)", marker_color="#fecaca"))
+                for _, _or in _ov_lb["own_df"].iterrows():
+                    fig_ov_b.add_trace(go.Scatter(x=[float(_or["Baseline_GEI"])], y=["Sector GEI Band"], mode="markers+text", name=str(_or["Reg_Number"]), text=[str(_or["Reg_Number"])], textposition="top center", marker=dict(size=12, color="#0f172a", symbol="diamond")))
+                fig_ov_b.update_layout(barmode="stack", xaxis_title="Baseline GEI (tCO₂e/t)", template=get_plotly_template(), height=210, margin=dict(t=25, b=20))
+                st.plotly_chart(fig_ov_b, use_container_width=True)
+            st.caption("ℹ️ **Market Accuracy Note:** While individual plant estimates from public filings carry a range, over- and under-estimates across all 248 obligated plants tend to cancel out nationally — keeping the Market Clearing Price range reliable until you lock in verified internal numbers.")
+
     # =========================================================================
     # TAB 1: Plant Profile & Verified Actuals (Read-Only Table + Verified Emissions)
     # =========================================================================
@@ -3546,7 +3579,9 @@ Each installation's compliance position compares **Statutory Target GEI** agains
     # =========================================================================
     # TAB 2: Plant MACC Abatement (Exact Full-Width Layout + Zeroing Already-Implemented Levers)
     # =========================================================================
-    elif active_tab == NAV_TABS[2]:
+    if active_tab == NAV_TABS[2] or _screen_mode == CLIENT_SCREENS[1]:
+        if _screen_mode == CLIENT_SCREENS[1]:
+            st.divider()
         render_tab_guide(
             f"🏭 Plant MACC Abatement — {comp}",
             "Internal Decarbonisation vs. Carbon Market Credit Procurement • Single Sealed Order Submission",
@@ -3668,7 +3703,31 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
 
         macc_table = compute_plant_macc_table(sec, base_em, macc_data, sector_emissions)
         mcp_display = float(corp_price_summary["expected_mcp"]) if corp_price_summary else float(DEFAULT_PRICE_CAP)
-        st.caption("📘 **Industry Benchmark Curve (CEEW / NITI Aayog Reference, scaled by plant output):** Customize `0–100%` lever utilization or nested TSR/OPC constraints below, or override any row directly in the table.")
+        st.caption("📘 **Industry Benchmark Curve (CEEW / NITI Aayog Reference, scaled by plant output):** Grouped into Process & Raw Material, Fuel & Thermal, and Power & Waste Heat below.")
+        if not macc_table.empty:
+            _g_proc = macc_table[macc_table["Category"].astype(str).str.contains("process|clinker|feedstock|raw|capture|circular", case=False, na=False)]
+            _g_fuel = macc_table[macc_table["Category"].astype(str).str.contains("fuel|thermal|afr|biomass|heat|furnace", case=False, na=False)]
+            _g_pow = macc_table[~macc_table.index.isin(_g_proc.index) & ~macc_table.index.isin(_g_fuel.index)]
+            _gc1, _gc2, _gc3, _gc4 = st.columns([1.2, 1.2, 1.2, 1.2])
+            with _gc1:
+                with st.expander(f"🧱 Process & Raw Material ({len(_g_proc)})", expanded=False):
+                    for _, _gr in _g_proc.iterrows():
+                        st.caption(f"• **{_gr['Lever']}** — {_gr['Plant_Abatement_Capacity_tCO2']:,.0f} t @ ₹{_gr['Cost_INR_tCO2']:,.0f}/t")
+            with _gc2:
+                with st.expander(f"🔥 Fuel & Thermal ({len(_g_fuel)})", expanded=False):
+                    for _, _gr in _g_fuel.iterrows():
+                        st.caption(f"• **{_gr['Lever']}** — {_gr['Plant_Abatement_Capacity_tCO2']:,.0f} t @ ₹{_gr['Cost_INR_tCO2']:,.0f}/t")
+            with _gc3:
+                with st.expander(f"⚡ Power & Waste Heat ({len(_g_pow)})", expanded=False):
+                    for _, _gr in _g_pow.iterrows():
+                        st.caption(f"• **{_gr['Lever']}** — {_gr['Plant_Abatement_Capacity_tCO2']:,.0f} t @ ₹{_gr['Cost_INR_tCO2']:,.0f}/t")
+            with _gc4:
+                if st.button("🧹 Zero Already-Commissioned Tech", use_container_width=True, key=f"btn_zero_comm_{sel_reg}", help="Turns off all completed/exhausted projects for this plant (Potential = 0, Cost = 0) in 1 click."):
+                    st.session_state["corp_macc_overrides"][sel_reg] = 0.0
+                    st.session_state["corp_macc_cost_overrides"][sel_reg] = 0.0
+                    st.session_state["corp_macc_table_state"].pop(f"{comp}_{compliance_yr}_{sel_reg}", None)
+                    st.session_state["corp_sim2_sig"] = None
+                    st.rerun()
         with st.expander("🎛️ Continuous Utilization (0–100%) & Nested Sub-Factor Controls (TSR Fuel Cost / OPC Mandate Cap)", expanded=False):
             nf1, nf2, nf3 = st.columns(3)
             _tsr_fuel_inr = nf1.number_input("TSR / AFR Fuel Cost Override (₹/t RDF)", min_value=0.0, value=2400.0, step=100.0, key=f"tsr_fuel_{sel_reg}", help="Nested sub-factor: adjusts effective TSR/AFR abatement cost based on local RDF/biomass delivered price.")
@@ -4416,7 +4475,9 @@ CCCs clear across all regulated Indian Designated Consumer sectors combined (`Ce
     # =========================================================================
     # TAB 7: CBAM Export Exposure (Strict Opt-In, Default OFF / 0%)
     # =========================================================================
-    elif active_tab == NAV_TABS[7]:
+    if active_tab == NAV_TABS[7] or _screen_mode == CLIENT_SCREENS[3]:
+        if _screen_mode == CLIENT_SCREENS[3]:
+            st.divider()
         render_tab_guide(
             "🌍 Export Exposure — Carbon Border Adjustment Mechanism (CBAM)",
             "Cross-Border Carbon Liability (EU & UK CBAM) • Opt-In For Exporting Entities Only (Default OFF / 0%)",
@@ -5259,7 +5320,74 @@ if _ss("role") == "admin":
     sim_vols = st.session_state.get("sim_vols")
 
     # ===========================================================================
-    # 12 ADMIN TABS
+    # ONLINE ADMIN CONSOLE (3 Organized Online Tabs — No Local Excel Edits Needed)
+    # ===========================================================================
+    with st.expander("🌐 Online Admin Console (Tab A: Monthly Exchange & Updates | Tab B: Online Cycle Data Entry | Tab C: Workspace & Dummy Sanity Check)", expanded=True):
+        adm_a, adm_b, adm_c = st.tabs([
+            "Tab A • Monthly Exchange & Updates",
+            "Tab B • Online Cycle Data Entry (2026 / 2027 / 2028+)",
+            "Tab C • Workspace Manager & Backend Controls",
+        ])
+        with adm_a:
+            st.caption("Log monthly exchange session stats (PAT-modeled 6 fields) & post 2-line regulatory updates to the public portal.")
+            with st.form("adm_a_ticker_form"):
+                ac1, ac2, ac3, ac4 = st.columns(4)
+                _a_sid = ac1.text_input("Session ID", value=f"CCTS-2027-M{len(load_monthly_auctions())+1:02d}")
+                _a_mcp = ac2.number_input("MCP (₹/CCC)", min_value=100.0, max_value=5000.0, value=1100.0, step=25.0)
+                _a_sell = ac3.number_input("Sell Bid Qty", min_value=0.0, value=4000000.0, step=100000.0)
+                _a_buy = ac4.number_input("Purchase Bid Qty", min_value=0.0, value=3800000.0, step=100000.0)
+                ac5, ac6, ac7 = st.columns(3)
+                _a_mcv = ac5.number_input("MCV Cleared", min_value=0.0, value=3500000.0, step=100000.0)
+                _a_part = ac6.number_input("Participants", min_value=1, value=150, step=5)
+                _a_dt = ac7.text_input("Date", value=datetime.date.today().strftime("%Y-%m-%d"))
+                if st.form_submit_button("💾 Save Monthly Exchange Session", type="primary"):
+                    save_monthly_auction_session({
+                        "session_id": _a_sid, "date": _a_dt, "mcp_inr": float(_a_mcp),
+                        "sell_bid_qty": float(_a_sell), "purchase_bid_qty": float(_a_buy),
+                        "mcv_cleared": float(_a_mcv), "participants": int(_a_part), "status": "Admin Logged"
+                    })
+                    st.success(f"✅ Saved {_a_sid}!")
+            with st.form("adm_a_news_form"):
+                an1, an2 = st.columns([1.5, 2.5])
+                _an_t = an1.text_input("2-Line Update Headline", placeholder="e.g. CERC Hearing Scheduled 12 Jan 2027")
+                _an_s = an2.text_input("2-Line Summary", placeholder="Key regulatory update shown on public Home page...")
+                if st.form_submit_button("📢 Post to Public Home Page"):
+                    if _an_t and _an_s:
+                        _cn = load_market_news()
+                        _cn.insert(0, {"id": f"news_{int(datetime.datetime.now().timestamp())}", "title": _an_t, "category": "Market Watch", "summary": _an_s, "date": datetime.date.today().strftime("%Y-%m-%d"), "active": True})
+                        save_market_news(_cn)
+                        st.success("✅ Posted to public Home page!")
+
+        with adm_b:
+            _db_lbl = "Supabase/PostgreSQL Connected" if is_cloud_db_configured() else "Online JSON Store Active (Supabase/Postgres env hook ready)"
+            st.caption(f"🗄️ **Database Status:** `{_db_lbl}` — edit any cycle online without touching local Excel.")
+            _db_yr = st.selectbox("Select Compliance Cycle to Edit Online", COMPLIANCE_YEARS, index=1, key="adm_b_yr_sel")
+            _db_loaded = load_online_cycle_data(int(_db_yr))
+            _db_base = _db_loaded if _db_loaded is not None else sim_df.copy()
+            _db_checked = run_cycle_sanity_checks(_db_base)
+            _bad_cnt = int((_db_checked["Sanity_Flag"] != "OK").sum()) if "Sanity_Flag" in _db_checked.columns else 0
+            if _bad_cnt > 0:
+                st.error(f"🚩 {_bad_cnt} row(s) flagged with sanity check errors (e.g., Target > Baseline). Review `Sanity_Flag` below.")
+            _db_edited = st.data_editor(
+                _db_checked[["Company", "Plant", "Reg_Number", "Baseline_GEI", "Target_GEI", "Actual_Production", "Mode_GEI", "Sanity_Flag"]].head(50),
+                use_container_width=True, hide_index=True, key=f"adm_b_ed_{_db_yr}"
+            )
+            if st.button(f"💾 Save Cycle {_db_yr} to Online Database", type="primary", key=f"adm_b_save_{_db_yr}"):
+                save_online_cycle_data(int(_db_yr), _db_edited)
+                st.success(f"✅ Saved Cycle {_db_yr} online!")
+
+        with adm_c:
+            st.caption("Backend simulation defaults, 9-Sector Sandbox status & 1-Minute Dummy Plant math verification.")
+            st.write(f"• **Active Defaults:** Policy Uplift = `+1.0%` proportional | Best-Case Floor = `-1.5%` | Sanity Bounds = `±5%` | Seed = `{SEED}` | Sessions = `{N_PRICE_SESSIONS:,}`")
+            if st.button("🧪 Run 1-Minute Dummy Plant Sanity Check", type="primary", key="adm_c_dummy_chk"):
+                _chk = run_dummy_plant_sanity_check()
+                if _chk["passed"]:
+                    st.success(f"✅ **MATH VERIFIED:** Output 1,000,000 t | Target 0.58 | Actual 0.59 | ₹1,000/CCC → **{_chk['net_ccc']:,.0f} CCCs / ₹{_chk['cashflow_cr']:+.2f} Cr** (Matches {_chk['expected']}).")
+                else:
+                    st.error(f"❌ Sanity Check Failed: Got {_chk['net_ccc']:,.0f} CCCs / ₹{_chk['cashflow_cr']:+.2f} Cr (Expected {_chk['expected']}).")
+
+    # ===========================================================================
+    # 12 ADMIN TABS (Full Analyst Diagnostics)
     # ===========================================================================
     (tab_data, tab_ccc, tab_price, tab_install, tab_cbam, tab_predict,
      tab_news, tab_intake, tab_market, tab_company, tab_autoupdate, tab_downloads, tab_faq) = st.tabs([
