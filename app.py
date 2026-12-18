@@ -2602,6 +2602,11 @@ if _ss("role") == "corp":
         st.session_state[ov_storage_key] = {}
     user_ov = st.session_state[ov_storage_key]
 
+    opt3_storage_key = f"corp_opt3_ccc_{compliance_yr}"
+    if opt3_storage_key not in st.session_state:
+        st.session_state[opt3_storage_key] = {}
+    opt3_ov = st.session_state[opt3_storage_key]
+
     grid_ver_key = f"corp_grid_ver_{comp}_{compliance_yr}"
     if grid_ver_key not in st.session_state:
         st.session_state[grid_ver_key] = 0
@@ -2835,12 +2840,24 @@ if _ss("role") == "corp":
             _rid = str(_er["Reg_Number"])
             _ab = float(macc_ov.get(_rid, 0.0) or 0.0)
             _abc = float(macc_cost_ov.get(_rid, 0.0) or 0.0)
-            _d0 = float(_er["Expected_Purchases_Demand"] or 0.0)
-            _s0 = float(_er["Expected_Credits_Surplus"] or 0.0)
             _ap0 = float(_er.get("Actual_Production", 0.0) or 0.0)
             _mg0 = float(_er.get("Mode_GEI", 0.0) or 0.0)
-            _p10_0 = float(_er.get("P10_Net_Position", _s0 - _d0) or 0.0)
-            _p90_0 = float(_er.get("P90_Net_Position", _s0 - _d0) or 0.0)
+            if _rid in opt3_ov:
+                # Option 3 (Price-Taker Mode): Ignore Excel projection for client P&L; apply typed CCC range per Reg-ID
+                _o3e = opt3_ov[_rid]
+                _lo_m = min(float(_o3e.get("min_ccc", 0.0)), float(_o3e.get("max_ccc", 0.0)))
+                _hi_m = max(float(_o3e.get("min_ccc", 0.0)), float(_o3e.get("max_ccc", 0.0)))
+                if _o3e.get("side") == "Surplus":
+                    _p10_0, _p90_0 = _lo_m, _hi_m
+                    _s0, _d0 = (_lo_m + _hi_m) / 2.0, 0.0
+                else:
+                    _p10_0, _p90_0 = -_hi_m, -_lo_m
+                    _d0, _s0 = (_lo_m + _hi_m) / 2.0, 0.0
+            else:
+                _d0 = float(_er["Expected_Purchases_Demand"] or 0.0)
+                _s0 = float(_er["Expected_Credits_Surplus"] or 0.0)
+                _p10_0 = float(_er.get("P10_Net_Position", _s0 - _d0) or 0.0)
+                _p90_0 = float(_er.get("P90_Net_Position", _s0 - _d0) or 0.0)
             if _ab > 0:
                 if _d0 > 0:
                     _rem = _d0 - _ab
@@ -3059,7 +3076,10 @@ if _ss("role") == "corp":
             use_container_width=True, hide_index=True
         )
         if user_ov:
-            st.success(f"✅ Custom Verified / CCC Range active for **{len(user_ov)}** facility/facilities: `{', '.join(list(user_ov.keys()))}`")
+            st.success(f"✅ Option 2 Verified Calibration active for **{len(user_ov)}** facility/facilities: `{', '.join(list(user_ov.keys()))}`")
+        if opt3_ov:
+            _o3_lbls = [f"{k} ({v['side']}: {v['min_ccc']:,.0f}–{v['max_ccc']:,.0f} CCC)" for k, v in opt3_ov.items()]
+            st.success(f"✅ Option 3 Price-Taker Direct CCC Range active for **{len(opt3_ov)}** Reg-ID(s): `{', '.join(_o3_lbls)}` (Market MCP discovered from 248 default Excel plants)")
 
         _s1_mode = st.radio(
             "Choose Operational Input Method",
@@ -3070,15 +3090,17 @@ if _ss("role") == "corp":
             ],
             index=0,
             key=f"wiz_s1_mode_{comp}_{compliance_yr}",
-            help="Option 3 lets you enter an approximate surplus/deficit CCC range per Reg-ID (no inter-plant netting) without sharing exact tonnage or emissions."
+            help="Option 3 lets you enter a Surplus/Deficit CCC range per Reg-ID (Price-Taker mode; no emissions shared, no inter-plant netting)."
         )
 
         if _s1_mode.startswith("Option 1"):
-            st.info("Uses CLIC's empirical 4-year BRSR trajectory + P10–P90 uncertainty range across your facilities (never a single-point guess).")
+            st.info("🏷️ **Public-Data Estimate (Pre-Calibration):** Uses CLIC's empirical 4-year BRSR trajectory + P10–P90 uncertainty range across all 248 plants (never a single-point estimate).")
             if st.button("🔄 Reset to CLIC Projection Range", key=f"wiz_opt1_reset_{comp}_{compliance_yr}"):
                 for _, _r1 in my_base_plants.iterrows():
                     user_ov.pop(str(_r1["Reg_Number"]), None)
+                    opt3_ov.pop(str(_r1["Reg_Number"]), None)
                 st.session_state[ov_storage_key] = user_ov
+                st.session_state[opt3_storage_key] = opt3_ov
                 st.session_state[grid_ver_key] += 1
                 st.rerun()
 
@@ -3095,28 +3117,32 @@ if _ss("role") == "corp":
             _e_ccc = (float(_v_row["Target_GEI"] or 0.0) - _c_gei) * _in_p
             vc4.metric("Achieved GEI", f"{_c_gei:.4f}", f"{_e_ccc:+,.0f} CCC")
             if st.button("✅ Lock Verified Intensity & Output", type="primary", key=f"wiz_opt2_apply_{comp}_{compliance_yr}"):
+                opt3_ov.pop(_v_reg, None)
                 user_ov[_v_reg] = {**user_ov.get(_v_reg, {}), "Actual_Production": float(_in_p), "Mode_GEI": float(_c_gei), "Min_GEI": float(_c_gei), "Max_GEI": float(_c_gei), "Verified_Actual": True}
                 st.session_state[ov_storage_key] = user_ov
+                st.session_state[opt3_storage_key] = opt3_ov
                 st.session_state[grid_ver_key] += 1
                 st.rerun()
 
         else:
-            st.caption("⚠️ **No Inter-Plant Netting:** Enter expected CCCs **per Reg-ID** (negative = deficit/shortfall, e.g. `-70,000` to `-50,000`; positive = surplus).")
-            oc1, oc2, oc3 = st.columns([1.8, 1.1, 1.1])
-            _o3_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:28]} ({r['Reg_Number']})" for _, r in my_active_plants.iterrows()}
+            st.caption("⚠️ **Price-Taker Mode & No Inter-Plant Netting:** Separately flag each Reg-ID as **Deficit (-)** or **Surplus (+)** and enter its CCC range. All 248 default Excel plants discover the national MCP band.")
+            oc1, oc2, oc3, oc4 = st.columns([1.6, 1.0, 1.0, 1.0])
+            _o3_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:24]} ({r['Reg_Number']})" for _, r in my_active_plants.iterrows()}
             _o3_reg = oc1.selectbox("Select Reg-ID", options=list(_o3_map.keys()), format_func=lambda k: _o3_map[k], key=f"wiz_o3_reg_{comp}_{compliance_yr}")
-            _o3_row = my_active_plants[my_active_plants["Reg_Number"].astype(str) == str(_o3_reg)].iloc[0]
-            _o3_ccc_min = oc2.number_input("Min Expected CCCs (Adverse)", value=-70000.0, step=5000.0, format="%.0f", key=f"wiz_o3_min_{comp}_{compliance_yr}_{_o3_reg}")
-            _o3_ccc_max = oc3.number_input("Max Expected CCCs (Favorable)", value=-50000.0, step=5000.0, format="%.0f", key=f"wiz_o3_max_{comp}_{compliance_yr}_{_o3_reg}")
-            if st.button("✅ Apply Credit Range for This Reg-ID", type="primary", key=f"wiz_opt3_apply_{comp}_{compliance_yr}"):
-                _p_o3 = float(_o3_row["Actual_Production"] or 1_000_000.0)
-                _t_o3 = float(_o3_row["Target_GEI"] or 0.50)
-                _lo_c, _hi_c = min(_o3_ccc_min, _o3_ccc_max), max(_o3_ccc_min, _o3_ccc_max)
-                _g_best = max(0.0, _t_o3 - (_hi_c / _p_o3))
-                _g_worst = max(0.0, _t_o3 - (_lo_c / _p_o3))
-                _g_mid = (_g_best + _g_worst) / 2.0
-                user_ov[_o3_reg] = {**user_ov.get(_o3_reg, {}), "Min_GEI": _g_best, "Mode_GEI": _g_mid, "Max_GEI": _g_worst, "Verified_Actual": True}
+            _o3_side = oc2.radio("Position", ["Deficit (-)", "Surplus (+)"], index=0, horizontal=True, key=f"wiz_o3_side_{comp}_{compliance_yr}_{_o3_reg}")
+            _o3_ccc_min = oc3.number_input("Min CCCs (Low)", min_value=0.0, value=50000.0, step=5000.0, format="%.0f", key=f"wiz_o3_min_{comp}_{compliance_yr}_{_o3_reg}")
+            _o3_ccc_max = oc4.number_input("Max CCCs (High)", min_value=0.0, value=70000.0, step=5000.0, format="%.0f", key=f"wiz_o3_max_{comp}_{compliance_yr}_{_o3_reg}")
+            _o3_b1, _o3_b2 = st.columns(2)
+            if _o3_b1.button("✅ Apply Credit Range for This Reg-ID", type="primary", use_container_width=True, key=f"wiz_opt3_apply_{comp}_{compliance_yr}"):
+                user_ov.pop(_o3_reg, None)
+                _lo_c, _hi_c = min(float(_o3_ccc_min), float(_o3_ccc_max)), max(float(_o3_ccc_min), float(_o3_ccc_max))
+                opt3_ov[_o3_reg] = {"side": "Surplus" if "Surplus" in _o3_side else "Deficit", "min_ccc": _lo_c, "max_ccc": _hi_c}
                 st.session_state[ov_storage_key] = user_ov
+                st.session_state[opt3_storage_key] = opt3_ov
+                st.session_state[grid_ver_key] += 1
+                st.rerun()
+            if _o3_b2.button("🧹 Clear Direct CCC Ranges", type="secondary", use_container_width=True, key=f"wiz_opt3_clear_{comp}_{compliance_yr}"):
+                st.session_state[opt3_storage_key] = {}
                 st.session_state[grid_ver_key] += 1
                 st.rerun()
 
@@ -3200,11 +3226,30 @@ if _ss("role") == "corp":
             _cf_high_w = float(_ex_w["Total_Cashflow_High_INR"].sum()) if not _ex_w.empty else 0.0
             _cf_exp_w = float(_ex_w["Total_Cashflow_Expected_INR"].sum()) if not _ex_w.empty else 0.0
 
+            # Range-Only Display & No Inter-Plant Netting: aggregate Deficit Buy range & Surplus Sell range separately
+            _buy_lo_w = _buy_hi_w = _sell_lo_w = _sell_hi_w = 0.0
+            if not _ex_w.empty:
+                _def_rows = _ex_w[_ex_w["Mean_Net_Position_CCC"] < 0]
+                _sup_rows = _ex_w[_ex_w["Mean_Net_Position_CCC"] >= 0]
+                _buy_lo_w = float(np.maximum(0.0, -_def_rows["P90_Net_Position"]).sum())
+                _buy_hi_w = float(np.maximum(0.0, -_def_rows["P10_Net_Position"]).sum())
+                _sell_lo_w = float(np.maximum(0.0, _sup_rows["P10_Net_Position"]).sum())
+                _sell_hi_w = float(np.maximum(0.0, _sup_rows["P90_Net_Position"]).sum())
+            _pen_lo_w = _buy_lo_w * (_p10_w if _p10_w > 0 else float(corp_price_cap)) * 2.0
+            _pen_hi_w = _buy_hi_w * (_p90_w if _p90_w > 0 else float(corp_price_cap)) * 2.0
+
+            if abs(_buy_hi_w - _buy_lo_w) < 1.0 and abs(_sell_hi_w - _sell_lo_w) < 1.0 and (_buy_lo_w > 0 or _sell_lo_w > 0):
+                _ccc_val_str = f"Buy {_buy_lo_w:,.0f} | Sell {_sell_lo_w:,.0f}"
+                _ccc_sub_str = f"Verified Position • MCP Band ₹{_p10_w:,.0f}–₹{_p90_w:,.0f}"
+            else:
+                _ccc_val_str = f"Buy {_buy_lo_w:,.0f}–{_buy_hi_w:,.0f} | Sell {_sell_lo_w:,.0f}–{_sell_hi_w:,.0f}"
+                _ccc_sub_str = f"Net Range: {_p10_net_w:+,.0f} to {_p90_net_w:+,.0f} CCC"
+
             w1, w2, w3, w4 = st.columns(4)
-            w1.metric("CCC Demand / Supply (P10–P90)", f"Buy {_dem_w:,.0f} | Sell {_sup_w:,.0f}", f"Net Range: {_p10_net_w:+,.0f} to {_p90_net_w:+,.0f}")
-            w2.metric("Market Clearing Price (P10–P90)", f"₹{_emcp_w:,.0f}/CCC", f"Range: ₹{_p10_w:,.0f} – ₹{_p90_w:,.0f}")
+            w1.metric("CCC Demand / Supply Range (No Netting)", _ccc_val_str, _ccc_sub_str)
+            w2.metric("Market Clearing Price (P10–P90)", f"₹{_p10_w:,.0f} – ₹{_p90_w:,.0f}/CCC", f"Expected MCP: ₹{_emcp_w:,.0f}/CCC")
             w3.metric("Financial Exposure (P10–P90)", f"₹{_cf_low_w/1e7:+,.2f} to ₹{_cf_high_w/1e7:+,.2f} Cr", f"Expected: ₹{_cf_exp_w/1e7:+,.2f} Cr")
-            w4.metric("2× Penalty Risk (Sec. 14A)", f"₹{_pen_tot_w/1e7:,.2f} Cr", f"Market Fill: {_fill_w*100:.1f}%")
+            w4.metric("2× Penalty Risk (Sec. 14A)", f"₹{_pen_lo_w/1e7:,.2f}–₹{_pen_hi_w/1e7:,.2f} Cr", f"Market Fill: {_fill_w*100:.1f}%")
 
             st.caption(f"ℹ️ Seller Banking: **{seller_banking_pct:.0f}%** • Market Peer Banking: **{banking_carry_pct}%** • Unfilled shortfall risk: **₹{_unfilled_pen_w/1e7:,.2f} Cr** at **2× penalty** • Over/under-estimates across 248 peers tend to cancel out nationally.")
 
@@ -3219,8 +3264,10 @@ if _ss("role") == "corp":
                 st.plotly_chart(fig_w, use_container_width=True)
 
             if not _ex_w.empty:
+                _ex_w_disp = _ex_w.copy()
+                _ex_w_disp["Position"] = np.where(_ex_w_disp["Mean_Net_Position_CCC"] < 0, "Deficit (-)", "Surplus (+)")
                 st.dataframe(
-                    _ex_w[["Reg_Number", "Plant", "Baseline_GEI", "Target_GEI", "Mode_GEI", "CCC_Range_Str", "Cashflow_Range_Str", "Statutory_Penalty_Cr"]].rename(columns={
+                    _ex_w_disp[["Reg_Number", "Plant", "Position", "Baseline_GEI", "Target_GEI", "Mode_GEI", "CCC_Range_Str", "Cashflow_Range_Str", "Statutory_Penalty_Cr"]].rename(columns={
                         "Reg_Number": "Reg ID", "Baseline_GEI": "Base GEI", "Target_GEI": "Target GEI", "Mode_GEI": "Mode GEI",
                         "CCC_Range_Str": "CCC Range (P10–P90)", "Cashflow_Range_Str": "Cashflow Range (P10–P90)", "Statutory_Penalty_Cr": "2× Penalty (₹ Cr)"
                     }).style.format({"Base GEI": "{:.4f}", "Target GEI": "{:.4f}", "Mode GEI": "{:.4f}", "2× Penalty (₹ Cr)": "₹{:,.2f} Cr"}),
