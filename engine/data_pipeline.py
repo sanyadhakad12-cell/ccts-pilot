@@ -357,6 +357,9 @@ def apply_sidebar_adjustments(
         hi = df["Max_GEI"].astype(float).fillna(m) if "Max_GEI" in df.columns else m.copy()
 
         unlocked = (lo < hi - 1e-9) & (b > 0)
+        if "Verified_Actual" in df.columns:
+            verified_mask = df["Verified_Actual"].fillna(False).astype(bool).to_numpy()
+            unlocked = unlocked & (~verified_mask)
         if policy_uplift_pct > 0:
             # Target difficulty ratio relative to a 3% benchmark cut
             tgt_cut = np.where(b > 0, np.maximum(0.0, (b - t) / b), 0.0)

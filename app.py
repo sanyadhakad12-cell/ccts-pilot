@@ -2636,6 +2636,8 @@ if _ss("role") == "corp":
     is_future_yr = (compliance_yr > 2026)
 
     sim_market_df = all_plants.copy()
+    if "Verified_Actual" not in sim_market_df.columns:
+        sim_market_df["Verified_Actual"] = False
     blank_cols_corp = ["Baseline_GEI", "Target_GEI", "Base_Production", "Actual_Production", "Min_GEI", "Mode_GEI", "Max_GEI"]
     if is_future_yr:
         for idx in range(len(sim_market_df)):
@@ -2706,8 +2708,9 @@ if _ss("role") == "corp":
     if st.session_state.pop("corp_trigger_full_run", False):
         run_both = True
 
+    seller_banking_pct = float(st.session_state.get("corp_seller_banking_pct", 0.0) or 0.0)
     sim1_sig = (comp, int(compliance_yr), float(cuf_shock_val), float(policy_uplift_pct), bool(st.session_state.get("corp_neutral_mode", False)), json.dumps(op_months_map, sort_keys=True), sorted(list(excluded_regs_set)), bool(sbx_add_p2), json.dumps(user_ov, sort_keys=True, default=str))
-    sim2_sig = (sim1_sig, float(banking_carry_pct), float(corp_price_floor), float(corp_price_cap), str(corp_engine), str(corp_price_mode), float(corp_manual_px), float(fy27_demand_shock_pct), json.dumps(macc_ov, sort_keys=True, default=str), json.dumps(auction_bid_ov, sort_keys=True, default=str))
+    sim2_sig = (sim1_sig, float(banking_carry_pct), float(seller_banking_pct), float(corp_price_floor), float(corp_price_cap), str(corp_engine), str(corp_price_mode), float(corp_manual_px), float(fy27_demand_shock_pct), json.dumps(macc_ov, sort_keys=True, default=str), json.dumps(auction_bid_ov, sort_keys=True, default=str))
 
     _has_s1 = _ss("corp_full_res_df") is not None
     _has_s2 = _ss("corp_price_summary") is not None
@@ -2739,7 +2742,9 @@ if _ss("role") == "corp":
 
     if need_sim2:
         full_res_df = _ss("corp_full_res_df")
-        bank_factor = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
+        peer_bank_factor = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
+        seller_bank_factor = max(0.0, 1.0 - float(seller_banking_pct) / 100.0)
+        my_regs_sim2 = set(my_active_plants["Reg_Number"].astype(str))
         demand_vols = full_res_df["Expected_Purchases_Demand"].to_numpy(dtype=float).copy()
         if is_sandbox and fy27_demand_shock_pct > 0:
             demand_vols = demand_vols * (1.0 + fy27_demand_shock_pct / 100.0)
@@ -2760,8 +2765,9 @@ if _ss("role") == "corp":
                         surplus_vols[idx_p] += abs(rem_def)
                 else:
                     surplus_vols[idx_p] += abated
-            # Apply banking withhold AFTER post-MACC surplus so 100% banking holds back ALL surplus (incl. MACC surplus)
-            surplus_vols[idx_p] *= bank_factor
+            # Apply plant-level seller banking for client plants, market peer banking for competitors
+            _bf = seller_bank_factor if str(r_id) in my_regs_sim2 else peer_bank_factor
+            surplus_vols[idx_p] *= _bf
             if r_id in auction_bid_ov:
                 ov_entry = auction_bid_ov[r_id]
                 if ov_entry.get("side") == "buy" and demand_vols[idx_p] > 0:
@@ -2921,7 +2927,7 @@ if _ss("role") == "corp":
     # Guided 4-Step Wizard by default (with optional Analyst 11-Tab toggle in Advanced Settings)
     WIZARD_STEPS = [
         "1️⃣ Plants",
-        "2️⃣ MACC & Bid",
+        "2️⃣ MACC Levers",
         "3️⃣ Execute & Results",
         "4️⃣ 2030 & Report",
     ]
@@ -2965,7 +2971,7 @@ if _ss("role") == "corp":
         _p10_mcp_s = float(corp_price_summary.get("p10", _emcp_s)) if corp_price_summary else _emcp_s
         _p90_mcp_s = float(corp_price_summary.get("p90", _emcp_s)) if corp_price_summary else _emcp_s
         _fill_s = float(corp_price_summary.get("mkt_fill_rate", 1.0)) if corp_price_summary else 1.0
-        _sell_f = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
+        _sell_f = max(0.0, 1.0 - float(seller_banking_pct) / 100.0)
         _pen_px_s = _emcp_s if _emcp_s > 0 else float(corp_price_cap)
         if corp_effective_res is None or corp_effective_res.empty:
             return pd.DataFrame()
@@ -3039,7 +3045,7 @@ if _ss("role") == "corp":
         st.subheader(f"1️⃣ Step 1: Plant Data & Calibration ({display_comp} • Cycle {compliance_yr})")
         st.caption("Review your fixed BEE baselines & targets, then choose how to enter your current operational position.")
 
-        _s1_tbl = my_base_plants[["Plant", "Reg_Number", "Baseline_GEI", "Target_GEI", "Base_Production", "Actual_Production", "Min_GEI", "Max_GEI"]].copy()
+        _s1_tbl = my_active_plants[["Plant", "Reg_Number", "Baseline_GEI", "Target_GEI", "Base_Production", "Actual_Production", "Min_GEI", "Max_GEI"]].copy()
         _s1_tbl["CLIC GEI Range (Best ↔ Worst)"] = [f"{mn:.4f} – {mx:.4f}" for mn, mx in zip(_s1_tbl["Min_GEI"], _s1_tbl["Max_GEI"])]
         st.dataframe(
             _s1_tbl[["Plant", "Reg_Number", "Baseline_GEI", "Target_GEI", "Base_Production", "Actual_Production", "CLIC GEI Range (Best ↔ Worst)"]].rename(columns={
@@ -3052,6 +3058,8 @@ if _ss("role") == "corp":
             }),
             use_container_width=True, hide_index=True
         )
+        if user_ov:
+            st.success(f"✅ Custom Verified / CCC Range active for **{len(user_ov)}** facility/facilities: `{', '.join(list(user_ov.keys()))}`")
 
         _s1_mode = st.radio(
             "Choose Operational Input Method",
@@ -3076,9 +3084,9 @@ if _ss("role") == "corp":
 
         elif _s1_mode.startswith("Option 2"):
             vc1, vc2, vc3, vc4 = st.columns([1.8, 1.2, 1.2, 1.0])
-            _v_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:28]} ({r['Reg_Number']})" for _, r in my_base_plants.iterrows()}
+            _v_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:28]} ({r['Reg_Number']})" for _, r in my_active_plants.iterrows()}
             _v_reg = vc1.selectbox("Select Facility", options=list(_v_map.keys()), format_func=lambda k: _v_map[k], key=f"wiz_v_reg_{comp}_{compliance_yr}")
-            _v_row = my_base_plants[my_base_plants["Reg_Number"].astype(str) == str(_v_reg)].iloc[0]
+            _v_row = my_active_plants[my_active_plants["Reg_Number"].astype(str) == str(_v_reg)].iloc[0]
             _def_p = float(_v_row["Actual_Production"] or 0.0)
             _def_e = float((_v_row["Mode_GEI"] or 0.0) * _def_p)
             _in_p = vc2.number_input("Audited Output (t)", min_value=0.0, value=_def_p, step=1000.0, format="%.0f", key=f"wiz_vp_{comp}_{compliance_yr}_{_v_reg}_{st.session_state[grid_ver_key]}")
@@ -3087,7 +3095,7 @@ if _ss("role") == "corp":
             _e_ccc = (float(_v_row["Target_GEI"] or 0.0) - _c_gei) * _in_p
             vc4.metric("Achieved GEI", f"{_c_gei:.4f}", f"{_e_ccc:+,.0f} CCC")
             if st.button("✅ Lock Verified Intensity & Output", type="primary", key=f"wiz_opt2_apply_{comp}_{compliance_yr}"):
-                user_ov[_v_reg] = {**user_ov.get(_v_reg, {}), "Actual_Production": float(_in_p), "Mode_GEI": float(_c_gei), "Min_GEI": float(_c_gei), "Max_GEI": float(_c_gei)}
+                user_ov[_v_reg] = {**user_ov.get(_v_reg, {}), "Actual_Production": float(_in_p), "Mode_GEI": float(_c_gei), "Min_GEI": float(_c_gei), "Max_GEI": float(_c_gei), "Verified_Actual": True}
                 st.session_state[ov_storage_key] = user_ov
                 st.session_state[grid_ver_key] += 1
                 st.rerun()
@@ -3095,9 +3103,9 @@ if _ss("role") == "corp":
         else:
             st.caption("⚠️ **No Inter-Plant Netting:** Enter expected CCCs **per Reg-ID** (negative = deficit/shortfall, e.g. `-70,000` to `-50,000`; positive = surplus).")
             oc1, oc2, oc3 = st.columns([1.8, 1.1, 1.1])
-            _o3_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:28]} ({r['Reg_Number']})" for _, r in my_base_plants.iterrows()}
+            _o3_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:28]} ({r['Reg_Number']})" for _, r in my_active_plants.iterrows()}
             _o3_reg = oc1.selectbox("Select Reg-ID", options=list(_o3_map.keys()), format_func=lambda k: _o3_map[k], key=f"wiz_o3_reg_{comp}_{compliance_yr}")
-            _o3_row = my_base_plants[my_base_plants["Reg_Number"].astype(str) == str(_o3_reg)].iloc[0]
+            _o3_row = my_active_plants[my_active_plants["Reg_Number"].astype(str) == str(_o3_reg)].iloc[0]
             _o3_ccc_min = oc2.number_input("Min Expected CCCs (Adverse)", value=-70000.0, step=5000.0, format="%.0f", key=f"wiz_o3_min_{comp}_{compliance_yr}_{_o3_reg}")
             _o3_ccc_max = oc3.number_input("Max Expected CCCs (Favorable)", value=-50000.0, step=5000.0, format="%.0f", key=f"wiz_o3_max_{comp}_{compliance_yr}_{_o3_reg}")
             if st.button("✅ Apply Credit Range for This Reg-ID", type="primary", key=f"wiz_opt3_apply_{comp}_{compliance_yr}"):
@@ -3107,7 +3115,7 @@ if _ss("role") == "corp":
                 _g_best = max(0.0, _t_o3 - (_hi_c / _p_o3))
                 _g_worst = max(0.0, _t_o3 - (_lo_c / _p_o3))
                 _g_mid = (_g_best + _g_worst) / 2.0
-                user_ov[_o3_reg] = {**user_ov.get(_o3_reg, {}), "Min_GEI": _g_best, "Mode_GEI": _g_mid, "Max_GEI": _g_worst}
+                user_ov[_o3_reg] = {**user_ov.get(_o3_reg, {}), "Min_GEI": _g_best, "Mode_GEI": _g_mid, "Max_GEI": _g_worst, "Verified_Actual": True}
                 st.session_state[ov_storage_key] = user_ov
                 st.session_state[grid_ver_key] += 1
                 st.rerun()
@@ -3126,12 +3134,49 @@ if _ss("role") == "corp":
                 st.rerun()
 
         st.divider()
-        if st.button("Next: 2️⃣ MACC & Bid →", type="primary", use_container_width=True, key="wiz_s1_next"):
-            st.session_state["_wiz_nav_next"] = WIZARD_STEPS[1]
-            st.rerun()
+        _s1_b1, _s1_b2 = st.columns(2)
+        with _s1_b1:
+            if st.button("Next: 2️⃣ MACC Levers →", type="primary", use_container_width=True, key="wiz_s1_next"):
+                st.session_state["_wiz_nav_next"] = WIZARD_STEPS[1]
+                st.rerun()
+        with _s1_b2:
+            if st.button("⏭️ Skip MACC → Go to Step 3 (Execute & Bid)", type="secondary", use_container_width=True, key="wiz_s1_skip_macc"):
+                st.session_state["corp_macc_overrides"] = {}
+                st.session_state["corp_macc_cost_overrides"] = {}
+                st.session_state["_wiz_nav_next"] = WIZARD_STEPS[2]
+                st.rerun()
 
     elif _screen_mode == WIZARD_STEPS[2]:
         st.subheader(f"3️⃣ Step 3: Execute Market Simulation & Financial Exposure ({display_comp})")
+
+        with st.expander("🎯 Optional: Seller Banking Holdback % & Sealed Auction Bid/Ask", expanded=False):
+            _sb_col1, _sb_col2 = st.columns([1.2, 1.8])
+            with _sb_col1:
+                st.slider(
+                    "Seller Banking Holdback % (Your Surplus Plants)",
+                    0, 100, int(seller_banking_pct), step=5,
+                    key="corp_seller_banking_pct",
+                    help="Decreases the % of your surplus CCCs offered for trading (held back for future compliance). Separate from Market Peer Banking in Advanced Settings."
+                )
+            with _sb_col2:
+                _b_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:26]} ({r['Reg_Number']})" for _, r in my_active_plants.iterrows()}
+                _b_reg = st.selectbox("Select Facility for Sealed Bid/Ask", options=list(_b_map.keys()), format_func=lambda k: _b_map[k], key=f"s3_bid_reg_{comp}_{compliance_yr}")
+                _bc1, _bc2 = st.columns(2)
+                _b_side = _bc1.radio("Order Direction", ["Buy Credits (Deficit)", "Sell Credits (Surplus)"], index=0, horizontal=True, key=f"s3_bid_side_{_b_reg}")
+                _b_px = _bc2.number_input("Sealed Order Price (₹/CCC)", min_value=float(corp_price_floor), max_value=float(corp_price_cap), value=float(min(max(1000.0, corp_price_floor), corp_price_cap)), step=25.0, key=f"s3_bid_px_{_b_reg}")
+                _bb1, _bb2 = st.columns(2)
+                if _bb1.button("📌 Lock Sealed Bid/Ask", use_container_width=True, key=f"s3_lock_bid_{_b_reg}"):
+                    st.session_state["corp_auction_overrides"][_b_reg] = {"side": "buy" if "Buy" in _b_side else "sell", "price": float(_b_px)}
+                    st.session_state["corp_sim2_sig"] = None
+                    st.rerun()
+                if _bb2.button("🧹 Clear Sealed Bids", use_container_width=True, key=f"s3_clear_bid_{_b_reg}"):
+                    st.session_state["corp_auction_overrides"] = {}
+                    st.session_state["corp_sim2_sig"] = None
+                    st.rerun()
+                if auction_bid_ov:
+                    _ord_strs = [f"{k}: {str(v.get('side', '')).upper()} @ ₹{float(v.get('price', 0)):,.0f}" for k, v in auction_bid_ov.items()]
+                    st.caption("Active Sealed Orders: " + ", ".join(_ord_strs))
+
         if st.button("🚀 Execute Simulation", type="primary", use_container_width=True, key="wiz_exec_btn"):
             st.session_state["corp_trigger_full_run"] = True
             st.rerun()
@@ -3161,13 +3206,13 @@ if _ss("role") == "corp":
             w3.metric("Financial Exposure (P10–P90)", f"₹{_cf_low_w/1e7:+,.2f} to ₹{_cf_high_w/1e7:+,.2f} Cr", f"Expected: ₹{_cf_exp_w/1e7:+,.2f} Cr")
             w4.metric("2× Penalty Risk (Sec. 14A)", f"₹{_pen_tot_w/1e7:,.2f} Cr", f"Market Fill: {_fill_w*100:.1f}%")
 
-            st.caption(f"ℹ️ Assumes **{banking_carry_pct}% banking holdback** • Unfilled shortfall risk: **₹{_unfilled_pen_w/1e7:,.2f} Cr** at **2× penalty** • Over/under-estimates across 248 peers tend to cancel out nationally.")
+            st.caption(f"ℹ️ Seller Banking: **{seller_banking_pct:.0f}%** • Market Peer Banking: **{banking_carry_pct}%** • Unfilled shortfall risk: **₹{_unfilled_pen_w/1e7:,.2f} Cr** at **2× penalty** • Over/under-estimates across 248 peers tend to cancel out nationally.")
 
             # 1 Main Chart: Supply vs Demand Equilibrium X-Curve
             if corp_curves_df is not None and not corp_curves_df.empty:
                 fig_w = go.Figure()
-                fig_w.add_trace(go.Scatter(x=corp_curves_df["Price_INR"], y=corp_curves_df["Mean_Demand_CCC"], mode="lines", name="Market Buy Demand", line=dict(color="#0284c7", width=3)))
-                fig_w.add_trace(go.Scatter(x=corp_curves_df["Price_INR"], y=corp_curves_df["Mean_Supply_CCC"], mode="lines", name="Market Sell Supply", line=dict(color="#dc2626", width=3)))
+                fig_w.add_trace(go.Scatter(x=corp_curves_df["Price_Tick_INR"], y=corp_curves_df["Avg_Demand"], mode="lines", name="Market Buy Demand", line=dict(color="#0284c7", width=3)))
+                fig_w.add_trace(go.Scatter(x=corp_curves_df["Price_Tick_INR"], y=corp_curves_df["Avg_Supply"], mode="lines", name="Market Sell Supply", line=dict(color="#dc2626", width=3)))
                 fig_w.add_vline(x=_emcp_w, line=dict(color="#059669", width=2, dash="dash"), annotation_text=f"Expected MCP ₹{_emcp_w:,.0f}")
                 fig_w.add_vline(x=_p90_w, line=dict(color="#b91c1c", width=1.5, dash="dot"), annotation_text=f"P90 ₹{_p90_w:,.0f}")
                 fig_w.update_layout(title="National CCC Supply vs. Demand Equilibrium", xaxis_title="Price (₹/CCC)", yaxis_title="Volume (CCCs)", template=get_plotly_template(), height=360, margin=dict(t=40, b=25))
@@ -3205,7 +3250,8 @@ if _ss("role") == "corp":
 
         # Conditional Dynamic PDF scope detection
         _active_extras = []
-        if float(banking_carry_pct) > 0: _active_extras.append(f"Banking ({banking_carry_pct}%)")
+        if float(seller_banking_pct) > 0: _active_extras.append(f"Seller Banking ({seller_banking_pct:.0f}%)")
+        if float(banking_carry_pct) > 0: _active_extras.append(f"Peer Banking ({banking_carry_pct}%)")
         if float(cuf_shock_val) != 0: _active_extras.append(f"CUF Shock ({cuf_shock_val:+}%)")
         if bool(st.session_state.get("corp_cbam_enabled", False)): _active_extras.append("EU/UK CBAM Shield")
         if corp_price_mode != PRICE_MODE_DISCOVERY: _active_extras.append(corp_price_mode)
@@ -3863,7 +3909,9 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
                         _ab_c = float((_ad["Plant_Abatement_Capacity_tCO2"].fillna(0) * _ad["Cost_INR_tCO2"].fillna(0)).sum())
                         st.session_state["corp_macc_overrides"][_p_reg] = _ab_t
                         st.session_state["corp_macc_cost_overrides"][_p_reg] = _ab_c
-                        st.session_state["corp_macc_table_state"][_st_k] = _pm_s[["Adopt", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]].to_dict("records")
+                        if "Utilization_Pct" not in _pm_s.columns:
+                            _pm_s["Utilization_Pct"] = 100.0
+                        st.session_state["corp_macc_table_state"][_st_k] = _pm_s[["Adopt", "Utilization_Pct", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]].to_dict("records")
                 st.rerun()
 
         macc_table = compute_plant_macc_table(sec, base_em, macc_data, sector_emissions)
@@ -3893,7 +3941,7 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
                     st.session_state["corp_macc_table_state"].pop(f"{comp}_{compliance_yr}_{sel_reg}", None)
                     st.session_state["corp_sim2_sig"] = None
                     st.rerun()
-        with st.expander("🎛️ Continuous Utilization (0–100%) & Nested Sub-Factor Controls (TSR Fuel Cost / OPC Mandate Cap)", expanded=False):
+        with st.expander("🎛️ Continuous Utilization (0–100%) & Nested Sub-Factor Controls (TSR Fuel Cost / OPC Mandate Cap)", expanded=True):
             nf1, nf2, nf3 = st.columns(3)
             _tsr_fuel_inr = nf1.number_input("TSR / AFR Fuel Cost Override (₹/t RDF)", min_value=0.0, value=2400.0, step=100.0, key=f"tsr_fuel_{sel_reg}", help="Nested sub-factor: adjusts effective TSR/AFR abatement cost based on local RDF/biomass delivered price.")
             _opc_cap_pct = nf2.slider("Govt / Tender OPC-to-LC3 Mandate Cap (%)", 0, 100, 100, step=5, key=f"opc_cap_{sel_reg}", help="Nested sub-factor: caps clinker substitution levers so mandatory tender OPC limits are never exceeded.")
@@ -3923,6 +3971,12 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
             for dc in dcols:
                 if dc not in ms.columns:
                     ms[dc] = 100.0 if dc == "Utilization_Pct" else 0.0
+            # Apply live sub-factor & overall utilization sliders consistently even when rows are cached
+            if _util_pct < 100:
+                ms["Utilization_Pct"] = np.minimum(ms["Utilization_Pct"].fillna(100.0), float(_util_pct))
+            if _opc_cap_pct < 100:
+                _ms_clink = ms["Lever"].astype(str).str.contains("clinker|opc|lc3|blend|slag|fly ash", case=False, na=False)
+                ms.loc[_ms_clink, "Utilization_Pct"] = np.minimum(ms.loc[_ms_clink, "Utilization_Pct"].fillna(100.0), float(_opc_cap_pct))
 
             macc_ed_key = f"corp_macc_ed_{macc_state_key}_{st.session_state[macc_ver_key]}"
             edited_macc = st.data_editor(
@@ -4030,46 +4084,28 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
             sel_abated, abate_cost, net_def, net_sur, marg_px = 0.0, 0.0, plant_purch, plant_cred, float(mcp_display)
 
         st.divider()
-        st.subheader(
-            "Step 2: Confirm Plant MACC & Sealed Order Price",
-            help="Locks both your selected MACC abatement and custom auction bid into Simulation 2 & Executive Summary."
-        )
-        auc_side = st.radio("Order Direction", ["Buy Credits (Deficit)", "Sell Credits (Surplus)"], index=0 if net_def > 0 else 1, horizontal=True, key=f"corp_auc_side_{sel_reg}")
-        def_px = float(min(max(round(marg_px / 25) * 25, corp_price_floor), corp_price_cap))
-        sealed_px = st.number_input("Sealed Order Price (₹/CCC)", min_value=float(corp_price_floor), max_value=float(corp_price_cap), value=def_px, step=25.0, key=f"corp_sealed_single_px_{sel_reg}", help="Maximum bid or minimum offer price placed in sealed double-auction clearing.")
-
         b1, b2 = st.columns(2)
         with b1:
-            if st.button("📌 Lock MACC Abatement & Sealed Order", type="primary", use_container_width=True, key=f"corp_lock_auc_{sel_reg}"):
+            if st.button("📌 Lock MACC Abatement", type="primary", use_container_width=True, key=f"corp_lock_auc_{sel_reg}"):
                 st.session_state["corp_macc_overrides"][sel_reg] = sel_abated
                 st.session_state["corp_macc_cost_overrides"][sel_reg] = abate_cost
                 if not macc_table.empty:
                     st.session_state["corp_macc_table_state"][macc_state_key] = edited_macc[dcols].to_dict("records")
-                st.session_state["corp_auction_overrides"][sel_reg] = {"side": "buy" if "Buy" in auc_side else "sell", "price": float(sealed_px), "abated_tco2": sel_abated}
                 st.session_state["corp_sim2_sig"] = None
                 st.rerun()
         with b2:
-            if st.button("🧹 Clear All MACC & Order Overrides", use_container_width=True, key=f"corp_clear_auc_{sel_reg}"):
+            if st.button("🧹 Clear All MACC Overrides", use_container_width=True, key=f"corp_clear_auc_{sel_reg}"):
                 st.session_state["corp_macc_overrides"] = {}
                 st.session_state["corp_macc_cost_overrides"] = {}
                 st.session_state["corp_macc_table_state"] = {}
-                st.session_state["corp_auction_overrides"] = {}
                 st.session_state["corp_sim2_sig"] = None
                 st.rerun()
 
         if _screen_mode == WIZARD_STEPS[1]:
             st.divider()
-            _wn1, _wn2 = st.columns(2)
-            with _wn1:
-                if st.button("⏭️ Skip MACC / Go Straight to Simulation →", type="secondary", use_container_width=True, key="wiz_s2_skip"):
-                    st.session_state["corp_macc_overrides"] = {}
-                    st.session_state["corp_macc_cost_overrides"] = {}
-                    st.session_state["_wiz_nav_next"] = WIZARD_STEPS[2]
-                    st.rerun()
-            with _wn2:
-                if st.button("Next: 3️⃣ Execute & Results →", type="primary", use_container_width=True, key="wiz_s2_next"):
-                    st.session_state["_wiz_nav_next"] = WIZARD_STEPS[2]
-                    st.rerun()
+            if st.button("Next: 3️⃣ Execute, Bid & Results →", type="primary", use_container_width=True, key="wiz_s2_next"):
+                st.session_state["_wiz_nav_next"] = WIZARD_STEPS[2]
+                st.rerun()
 
     # =========================================================================
     # TAB 3: 2030 Decarbonisation Roadmap
