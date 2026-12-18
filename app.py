@@ -2292,13 +2292,13 @@ if _ss("role") is None:
     txt_main = "#ffffff" if dark else "#0f172a"
     txt_sub = "#94a3b8" if dark else "#475569"
     logo_b64 = get_logo_base64()
-    hero_logo_tag = f'<img src="data:image/png;base64,{logo_b64}" style="height: 44px; object-fit: contain; margin-right: 6px; vertical-align: middle;">' if logo_b64 else ''
+    hero_logo_tag = f'<img src="data:image/png;base64,{logo_b64}" style="height: 68px; object-fit: contain; margin-right: 10px; vertical-align: middle;">' if logo_b64 else ''
 
     # climactio.in Branded Top Utility Bar + White Navbar + Dark-Navy Hero Banner
     st.markdown("""<style>
-    .clim-top-strip { background: linear-gradient(90deg, #166534, #15803d); color: #ffffff; padding: 8px 24px; border-radius: 8px 8px 0 0; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .clim-navbar { background: #ffffff; border: 1px solid #e2e8f0; border-top: none; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-    .clim-hero-dark { background: radial-gradient(circle at 75% 40%, #0f3a4a 0%, #071426 65%, #040b16 100%); color: #ffffff; padding: 48px 40px; border-radius: 0 0 12px 12px; margin-bottom: 22px; }
+    .clim-top-strip { background: linear-gradient(90deg, #065f46, #047857); color: #ffffff; padding: 9px 24px; border-radius: 10px 10px 0 0; font-size: 13px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .clim-navbar { background: #ffffff; border: 1.5px solid #cbd5e1; border-top: none; border-radius: 0 0 12px 12px; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); }
+    .clim-hero-dark { background: radial-gradient(circle at 75% 40%, #0f3a4a 0%, #071426 65%, #040b16 100%); color: #ffffff; padding: 40px 36px; border-radius: 14px; margin: 12px 0 22px 0; border: 1px solid #1e293b; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14); }
     </style>""", unsafe_allow_html=True)
 
     st.markdown("""<div class="clim-top-strip">
@@ -2307,37 +2307,62 @@ if _ss("role") is None:
 </div>""", unsafe_allow_html=True)
 
     if portal_view == "menu":
+        if "pub_nav_tab" not in st.session_state:
+            st.session_state["pub_nav_tab"] = "Market & Updates"
+
         st.markdown(f"""<div class="clim-navbar">
-<div style="display:flex; align-items:center; gap:12px;">
+<div style="display:flex; align-items:center; gap:14px;">
 {hero_logo_tag}
-<span style="font-size:20px; font-weight:900; color:#0f172a;">CLIC</span>
-<span style="font-size:13px; color:#64748b; font-weight:600;">by Climactio Services Pvt. Ltd.</span>
+<div>
+<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+<span style="font-size:34px; font-weight:900; color:#0f172a; letter-spacing:-0.6px; line-height:1;">CLIC</span>
+<span style="font-size:12.5px; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; padding:3px 10px; border-radius:999px; font-weight:700;">CCTS Market Intelligence</span>
 </div>
-<div style="font-size:13px; color:#475569; font-weight:600;">
-Notified Units: <strong style="color:#059669;">248 → 490+</strong> &nbsp;•&nbsp; Monthly Exchange Ticker Active
+<div style="font-size:14px; color:#334155; font-weight:600; margin-top:4px;">by Climactio Services Pvt. Ltd.</div>
+</div>
+</div>
+<div style="font-size:13.5px; color:#1e293b; font-weight:600; background:#f8fafc; border:1px solid #cbd5e1; padding:8px 14px; border-radius:10px;">
+Notified Units: <strong style="color:#047857;">248 → 490+</strong> &nbsp;•&nbsp; Monthly Exchange Ticker Active
 </div>
 </div>""", unsafe_allow_html=True)
 
-        nav_sp, nav_corp, nav_adm = st.columns([3.2, 1.3, 0.85])
-        with nav_corp:
+        _active_pub = st.session_state["pub_nav_tab"]
+        n1, n2, n3, n4, n5, n6 = st.columns([1.35, 1.05, 0.95, 1.05, 1.35, 1.05], gap="small")
+        with n1:
+            if st.button("📰 Market & Updates", type="primary" if _active_pub == "Market & Updates" else "secondary", use_container_width=True, key="pub_nav_market"):
+                st.session_state["pub_nav_tab"] = "Market & Updates"
+                st.rerun()
+        with n2:
+            if st.button("ℹ️ About CLIC", type="primary" if _active_pub == "About CLIC" else "secondary", use_container_width=True, key="pub_nav_about"):
+                st.session_state["pub_nav_tab"] = "About CLIC"
+                st.rerun()
+        with n3:
+            if st.button("🛠️ Services", type="primary" if _active_pub == "Services" else "secondary", use_container_width=True, key="pub_nav_services"):
+                st.session_state["pub_nav_tab"] = "Services"
+                st.rerun()
+        with n4:
+            if st.button("📞 Contact Us", type="primary" if _active_pub == "Contact Us" else "secondary", use_container_width=True, key="pub_nav_contact"):
+                st.session_state["pub_nav_tab"] = "Contact Us"
+                st.rerun()
+        with n5:
             if st.button("Corporate Login →", type="primary", use_container_width=True, key="btn_choose_client"):
                 st.session_state["portal_selection_view"] = "client"
                 st.rerun()
-        with nav_adm:
+        with n6:
             if st.button("Admin Login", type="secondary", use_container_width=True, key="btn_choose_admin"):
                 st.session_state["portal_selection_view"] = "admin"
                 st.rerun()
 
         st.markdown("""<div class="clim-hero-dark">
-<div style="font-size:12px; font-weight:800; color:#34d399; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:8px;">CLIMACTIO INTELLIGENCE FOR CCTS</div>
-<div style="font-size:34px; font-weight:900; line-height:1.15; margin-bottom:10px;">Market Intelligence &amp; CCC Inventory Platform</div>
-<div style="font-size:15px; color:#cbd5e1; max-width:820px; line-height:1.55;">
+<div style="font-size:12.5px; font-weight:800; color:#6ee7b7; letter-spacing:1.3px; text-transform:uppercase; margin-bottom:8px;">CLIMACTIO INTELLIGENCE FOR CCTS</div>
+<div style="font-size:34px; font-weight:900; color:#ffffff; line-height:1.18; margin-bottom:10px;">Market Intelligence &amp; CCC Inventory Platform</div>
+<div style="font-size:15.5px; color:#e2e8f0; max-width:840px; line-height:1.6;">
 Navigate India’s monthly closed double-sided carbon auctions, zero inter-plant netting, and draft no-resale rules with P10–P90 price corridors, grouped MACC CapEx levers, and per-Reg-ID inventory tracking.
 </div>
 </div>""", unsafe_allow_html=True)
 
-        pub_t1, pub_t2, pub_t3, pub_t4 = st.tabs(["📰 Market & Updates", "ℹ️ About CLIC", "🛠️ Services", "📞 Contact Us"])
-        with pub_t1:
+        _pub_tab = st.session_state["pub_nav_tab"]
+        if _pub_tab == "Market & Updates":
             pc1, pc2 = st.columns([1.8, 1.2], gap="large")
             with pc1:
                 st.markdown("#### Latest Regulatory & Market Updates")
@@ -2353,40 +2378,40 @@ Navigate India’s monthly closed double-sided carbon auctions, zero inter-plant
                     _pm_df = pd.DataFrame(_pub_m)
                     st.dataframe(_pm_df[["session_id", "date", "mcp_inr", "sell_bid_qty", "purchase_bid_qty", "mcv_cleared", "participants"]].style.format({"mcp_inr": "₹{:,.0f}", "sell_bid_qty": "{:,.0f}", "purchase_bid_qty": "{:,.0f}", "mcv_cleared": "{:,.0f}"}), use_container_width=True, hide_index=True)
             with pc2:
-                st.markdown(f"""<div style="background-color:{card_bg}; border-radius:12px; padding:24px; border:1.5px solid #e2e8f0; box-shadow:0 2px 10px rgba(0,0,0,0.03);">
-<div style="font-size:12px; font-weight:800; color:#059669; text-transform:uppercase; margin-bottom:6px;">DAY-ONE READINESS</div>
-<div style="font-size:19px; font-weight:800; color:{txt_main}; margin-bottom:8px;">Ready for CCTS Trading?</div>
-<div style="font-size:13.5px; color:{txt_sub}; line-height:1.55; margin-bottom:16px;">
-Log in to your isolated Corporate Workspace or launch a <strong>Neutral 9-Sector Sandbox</strong> to quantify Reg-ID surplus/deficit, P10–P90 price corridors, and MACC CapEx savings.
+                st.markdown("""<div style="background-color:#ffffff; border-radius:12px; padding:24px; border:1.5px solid #cbd5e1; box-shadow:0 4px 12px rgba(15,23,42,0.05); margin-bottom:12px;">
+<div style="font-size:12px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px;">DAY-ONE READINESS</div>
+<div style="font-size:20px; font-weight:800; color:#0f172a; margin-bottom:8px;">Ready for CCTS Trading?</div>
+<div style="font-size:14px; color:#334155; line-height:1.6;">
+Log in to your isolated Corporate Workspace or launch a <strong style="color:#0f172a;">Neutral 9-Sector Sandbox</strong> to quantify Reg-ID surplus/deficit, P10–P90 price corridors, and MACC CapEx savings.
 </div>
 </div>""", unsafe_allow_html=True)
                 if st.button("🚀 Launch Corporate Portal / Sector Sandbox →", type="primary", use_container_width=True, key="btn_cta_corp_home"):
                     st.session_state["portal_selection_view"] = "client"
                     st.rerun()
 
-        with pub_t2:
+        elif _pub_tab == "About CLIC":
             a_left, a_right = st.columns([1.2, 1.3], gap="large")
             with a_left:
-                st.markdown("""<div style="background:linear-gradient(135deg,#064e3b,#0f172a); color:#fff; border-radius:12px; padding:28px; height:100%;">
-<div style="font-size:12px; font-weight:800; color:#34d399; letter-spacing:1px;">CLIMACTIO SERVICES PVT. LTD.</div>
-<h3 style="color:#fff; margin-top:8px;">23+ Years of Financial Audit &amp; ESG Assurance Leadership</h3>
-<p style="color:#cbd5e1; font-size:13.5px; line-height:1.6;">Under the leadership of Kaustav Dutta (FCA), Climactio pairs statutory audit rigor with quantitative carbon market intelligence across CBAM, CCTS, and ESG assurance.</p>
+                st.markdown("""<div style="background:linear-gradient(135deg,#064e3b,#0f172a); color:#ffffff; border-radius:12px; padding:28px; height:100%; border:1px solid #047857;">
+<div style="font-size:12px; font-weight:800; color:#6ee7b7; letter-spacing:1px;">CLIMACTIO SERVICES PVT. LTD.</div>
+<h3 style="color:#ffffff; margin-top:8px;">23+ Years of Financial Audit &amp; ESG Assurance Leadership</h3>
+<p style="color:#e2e8f0; font-size:14px; line-height:1.65;">Under the leadership of Kaustav Dutta (FCA), Climactio pairs statutory audit rigor with quantitative carbon market intelligence across CBAM, CCTS, and ESG assurance.</p>
 </div>""", unsafe_allow_html=True)
             with a_right:
                 st.markdown("### ABOUT CLIC")
                 st.write("CLIC covers all 9 core CCTS sectors (**Cement, Iron & Steel, Aluminium, Refining, Petrochemicals, Textiles, Pulp & Paper, Chlor-Alkali, and Fertiliser**).")
                 st.success("**1. Plant Inventory:** Lock audited emissions, operating months (1–12) & per-Reg-ID CCC balances.")
-                st.info("**2. Market Price Discovery:** 10,000 operational scenarios + 5,000 closed double-auction sessions across 248+ facilities.")
+                st.info("**2. Market Price Discovery:** Models national market clearing dynamics and P10–P90 price corridors across 248+ obligated facilities.")
                 st.warning("**3. Monthly Exchange Readiness:** Track monthly clearing ticks, tranche signals & 2030 crossovers.")
 
-        with pub_t3:
+        elif _pub_tab == "Services":
             st.markdown("#### Climactio Carbon Market Services")
             s_c1, s_c2, s_c3 = st.columns(3)
             s_c1.info("**CLIC Platform Access**\n\nIsolated 4-tab Corporate Workspace, grouped MACC optimization, CCC Inventory Ledger & 7-Page Board PDF.")
             s_c2.success("**Day-One Calibration & Readiness**\n\n15-minute neutral calibration session producing a 2-page Reg-ID exposure & limit-order ceiling brief.")
             s_c3.warning("**Monthly Market & Exchange Desk**\n\nMonthly retainer covering post-auction ticker updates, tranche signals & Phase-2 execution support.")
 
-        with pub_t4:
+        elif _pub_tab == "Contact Us":
             st.markdown("#### Contact Climactio Advisory")
             with st.form("pub_contact_form"):
                 cf1, cf2 = st.columns(2)
@@ -2479,16 +2504,17 @@ if _ss("role") == "corp":
         for key in list(st.session_state.keys()): del st.session_state[key]
         st.rerun()
 
-    # Dedicated Regulatory Box (Remains Prominently as Requested)
-    render_news_banner()
-
-    # Executive Wavy Textured Green Hero Banner & Grounded Black Ticker
+    # Executive Wavy Textured Green Hero Banner & Grounded Black Ticker (Company Header First)
     is_sandbox = is_sandbox_company(comp)
     sbx_display_name = st.session_state.get("sbx_prospect_name", "").strip() if is_sandbox else ""
     display_comp = sbx_display_name if (is_sandbox and sbx_display_name) else comp
     compliance_yr_curr = st.session_state.get("corp_compliance_yr", 2026)
     render_company_header(display_comp, compliance_year=compliance_yr_curr)
     corp_ticker_slot = st.empty()
+
+    # Dedicated Regulatory Box (Hidden by default; visible only when Advanced Tabs are opened)
+    if st.session_state.get("corp_analyst_full_tabs", False):
+        render_news_banner()
 
     from engine.data_pipeline import load_main_sheet_from_excel, add_sector_column, apply_sidebar_adjustments
     from engine.macc_cbam import load_macc, get_sector_emissions_mtco2, compute_plant_macc_table, get_marginal_abatement_cap, compute_cbam_liability
@@ -2522,7 +2548,6 @@ if _ss("role") == "corp":
     if "corp_auction_overrides" not in st.session_state: st.session_state["corp_auction_overrides"] = {}
 
     # --- Sidebar Controls ---
-    st.sidebar.header("⚙️ Macro Policy & Market Levers")
     compliance_yr = st.sidebar.selectbox("Compliance Year", COMPLIANCE_YEARS, index=0, key="corp_compliance_yr")
 
     fy27_demand_shock_pct = 0.0
@@ -2581,11 +2606,11 @@ if _ss("role") == "corp":
     if grid_ver_key not in st.session_state:
         st.session_state[grid_ver_key] = 0
 
-    corp_price_mode = st.sidebar.radio(
+    corp_price_mode = st.sidebar.selectbox(
         "Market Price Mode",
         [PRICE_MODE_DISCOVERY, PRICE_MODE_MANUAL, PRICE_MODE_HYBRID],
         index=0,
-        key="corp_price_mode_radio",
+        key="corp_price_mode_select",
         help="CLIC Forecast (Auction Discovery), Manual ₹/CCC input, or Hybrid Volatility Anchor."
     )
     corp_manual_px = float(DEFAULT_PRICE_CAP)
@@ -2597,86 +2622,18 @@ if _ss("role") == "corp":
             help="Enter your internal estimate (e.g. ₹700) or latest monthly exchange clearing price."
         ))
 
+    corp_price_floor = float(DEFAULT_PRICE_FLOOR)
+    corp_price_cap = float(DEFAULT_PRICE_CAP)
+    corp_engine = ENGINE_MACC
+
     with st.sidebar.expander("⚙️ Advanced Settings & Market Tools (Optional)", expanded=False):
         banking_carry_pct = st.slider("Banking Carry-Forward %", 0, 100, 0, step=5, key="corp_banking_slider", help="Percentage of surplus CCCs carried forward into future cycles.")
         cuf_shock_val = st.slider("Sector CUF Shock (%)", -20, 20, 0, step=1, key="corp_cuf_shock_slider", help="Capacity Utilisation Factor shock applied to plant production volumes.")
         policy_uplift_pct = st.slider("CCTS Policy Effort Uplift (%)", 0.0, 2.0, 1.0, step=0.25, key="corp_policy_uplift_slider", help="Proportional efficiency uplift driven by binding carbon pricing.")
-        corp_price_floor = st.number_input("Floor Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_FLOOR, step=25, key="corp_pfloor")
-        corp_price_cap = st.number_input("Forbearance Price (₹/CCC)", min_value=100, max_value=5000, value=DEFAULT_PRICE_CAP, step=25, key="corp_pcap")
-        corp_engine = st.radio("Price Discovery Engine", [ENGINE_MACC, ENGINE_RANDOM], index=0, key="corp_engine_selector")
         st.toggle("Opt-In CBAM Export Shield (EU/UK)", value=bool(st.session_state.get("corp_cbam_enabled", False)), key="corp_cbam_sb_toggle", on_change=lambda: st.session_state.update({"corp_cbam_enabled": st.session_state.get("corp_cbam_sb_toggle", False)}))
-        _sb_m = load_monthly_auctions()
-        if _sb_m:
-            _sb_sig = compute_monthly_tranche_signal(_sb_m)
-            st.caption(f"📈 **Monthly Ticker:** Latest MCP `₹{_sb_sig['latest_mcp']:,.0f}` • `{_sb_sig['signal']}`")
         analyst_full_tabs = st.checkbox("Analyst Full 11-Tab View", value=False, key="corp_analyst_full_tabs", help="Expand all 11 diagnostic tabs for internal analyst review.")
 
-    st.sidebar.divider()
     is_future_yr = (compliance_yr > 2026)
-    with st.sidebar.expander(f"🏭 Quick-Tweak Plant Inputs ({len(my_indices)} facilities)", expanded=False):
-        plant_options = {i: f"{all_plants.loc[i].get('Plant', f'Plant {i}')[:32]} ({all_plants.loc[i].get('Reg_Number', '')})" for i in my_indices}
-        chosen_idx = st.selectbox(
-            "Select Installation to Tweak",
-            options=my_indices,
-            format_func=lambda i: plant_options[i],
-            key=f"sb_chosen_plant_{compliance_yr}",
-            help="Choose an installation to tweak its operational output or emissions intensity."
-        )
-
-        idx = chosen_idx
-        plant_row = all_plants.loc[idx]
-        reg_id = str(plant_row.get("Reg_Number", f"Reg_{idx}"))
-        plant_name = str(plant_row.get("Plant", reg_id))
-
-        if is_future_yr and not is_sandbox and reg_id not in user_ov:
-            cur_bgei = cur_tgei = cur_bprod = cur_aprod = cur_agei = 0.0
-        else:
-            cur_bgei = float(user_ov.get(reg_id, {}).get("Baseline_GEI", plant_row["Baseline_GEI"]))
-            cur_tgei = float(user_ov.get(reg_id, {}).get("Target_GEI", plant_row["Target_GEI"]))
-            cur_bprod = float(user_ov.get(reg_id, {}).get("Base_Production", plant_row["Base_Production"]))
-            cur_aprod = float(user_ov.get(reg_id, {}).get("Actual_Production", plant_row["Actual_Production"]))
-            cur_agei = float(user_ov.get(reg_id, {}).get("Mode_GEI", plant_row.get("Mode_GEI", cur_tgei)))
-
-        # Only initialize sidebar widget values once per (company, year, plant, grid_ver) so user edits NEVER revert!
-        sb_sync_key = f"sb_init_{comp}_{compliance_yr}_{idx}_{st.session_state[grid_ver_key]}"
-        k_aprod = f"sb_aprod_{compliance_yr}_{idx}"
-        k_agei = f"sb_agei_{compliance_yr}_{idx}"
-        k_tgei = f"sb_tgei_{compliance_yr}_{idx}"
-        k_bgei = f"sb_bgei_{compliance_yr}_{idx}"
-        k_bprod = f"sb_bprod_{compliance_yr}_{idx}"
-
-        if sb_sync_key not in st.session_state:
-            st.session_state[k_aprod] = cur_aprod
-            st.session_state[k_agei] = cur_agei
-            st.session_state[k_tgei] = cur_tgei
-            st.session_state[k_bgei] = cur_bgei
-            st.session_state[k_bprod] = cur_bprod
-            st.session_state[sb_sync_key] = True
-
-        st.caption(f"Reg ID: **{reg_id}** • {plant_name}")
-        sb_aprod = st.number_input(f"Achieved Output {compliance_yr} (t)", min_value=0.0, step=1.0, key=k_aprod, format="%.0f", help="Plant annual production output in tonnes")
-        sb_agei = st.number_input(f"Achieved Intensity {compliance_yr} (GEI)", min_value=0.0, step=0.001, key=k_agei, format="%.4f", help="Achieved GHG emissions intensity (tCO2/t)")
-        sb_tgei = st.number_input(f"Target Intensity {compliance_yr} (GEI)", min_value=0.0, step=0.001, key=k_tgei, format="%.4f", help="Statutory compliance target GHG intensity")
-        sb_bgei = st.number_input("Baseline Intensity (Fixed) (GEI)", min_value=0.0, step=0.001, key=k_bgei, format="%.4f", disabled=True)
-        sb_bprod = st.number_input("Baseline Output (Fixed) (t)", min_value=0.0, step=1.0, key=k_bprod, format="%.0f", disabled=True)
-
-        if st.button("✅ Apply Sidebar Plant Changes", key=f"sb_apply_{compliance_yr}_{idx}", use_container_width=True):
-            if reg_id not in user_ov: user_ov[reg_id] = {}
-            user_ov[reg_id]["Actual_Production"] = float(sb_aprod)
-            user_ov[reg_id]["Mode_GEI"] = float(sb_agei)
-            user_ov[reg_id]["Min_GEI"] = float(sb_agei) * 0.98 if sb_agei > 0 else 0.0
-            user_ov[reg_id]["Max_GEI"] = float(sb_agei) * 1.02 if sb_agei > 0 else 0.0
-            user_ov[reg_id]["Target_GEI"] = float(sb_tgei)
-            user_ov[reg_id]["Baseline_GEI"] = float(sb_bgei)
-            user_ov[reg_id]["Base_Production"] = float(sb_bprod)
-            st.session_state[ov_storage_key] = user_ov
-            st.session_state[grid_ver_key] += 1
-            st.rerun()
-
-        if st.sidebar.button(f"🔄 Reset {compliance_yr} Inputs to Master", type="secondary", key="reset_all_ov"):
-            st.session_state[ov_storage_key] = {}
-            st.session_state[grid_ver_key] += 1
-            st.rerun()
 
     sim_market_df = all_plants.copy()
     blank_cols_corp = ["Baseline_GEI", "Target_GEI", "Base_Production", "Actual_Production", "Min_GEI", "Mode_GEI", "Max_GEI"]
