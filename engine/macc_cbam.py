@@ -118,6 +118,7 @@ def compute_cbam_liability(
     uk_export_pct: float = 0.0,
     eu_ets_price_eur: Optional[float] = None,
     uk_cbam_rate_gbp: Optional[float] = None,
+    india_carbon_price_inr: Optional[float] = None,
 ) -> dict:
     """Combined domestic + cross-border carbon exposure per installation.
 
@@ -151,14 +152,16 @@ def compute_cbam_liability(
     # EU CBAM
     eu_emissions = emissions_tco2 * (eu_export_pct / 100.0)
     eu_cost_inr = eu_emissions * eu_ets_price_eur * inr_per_eur
-    eu_cbam_net_inr = max(0.0, eu_cost_inr - domestic_cost_inr * (eu_export_pct / 100.0))
+    eu_deduction_inr = (eu_emissions * float(india_carbon_price_inr)) if india_carbon_price_inr is not None else (domestic_cost_inr * (eu_export_pct / 100.0))
+    eu_cbam_net_inr = max(0.0, eu_cost_inr - eu_deduction_inr)
 
     # UK CBAM (sector-restricted, effective 2027)
     uk_cbam_sectors = year_rules.get("2027", {}).get("uk_cbam_sectors", [])
     uk_applicable = sector in uk_cbam_sectors
     uk_emissions = emissions_tco2 * (uk_export_pct / 100.0) if uk_applicable else 0.0
     uk_cost_inr = uk_emissions * uk_cbam_rate_gbp * inr_per_gbp
-    uk_cbam_net_inr = max(0.0, uk_cost_inr - domestic_cost_inr * (uk_export_pct / 100.0)) if uk_applicable else 0.0
+    uk_deduction_inr = (uk_emissions * float(india_carbon_price_inr)) if india_carbon_price_inr is not None else (domestic_cost_inr * (uk_export_pct / 100.0))
+    uk_cbam_net_inr = max(0.0, uk_cost_inr - uk_deduction_inr) if uk_applicable else 0.0
 
     total_cbam_inr = eu_cbam_net_inr + uk_cbam_net_inr
     total_exposure_inr = domestic_cost_inr + total_cbam_inr
@@ -171,12 +174,14 @@ def compute_cbam_liability(
         "EU_Emissions_tCO2": eu_emissions,
         "EU_ETS_Price_EUR": eu_ets_price_eur,
         "EU_CBAM_Cost_INR": eu_cost_inr,
+        "EU_Deduction_INR": min(eu_cost_inr, eu_deduction_inr),
         "EU_CBAM_Net_INR": eu_cbam_net_inr,
         "UK_Export_Pct": uk_export_pct,
         "UK_Applicable": uk_applicable,
         "UK_Emissions_tCO2": uk_emissions,
         "UK_CBAM_Rate_GBP": uk_cbam_rate_gbp,
         "UK_CBAM_Cost_INR": uk_cost_inr,
+        "UK_Deduction_INR": min(uk_cost_inr, uk_deduction_inr) if uk_applicable else 0.0,
         "UK_CBAM_Net_INR": uk_cbam_net_inr,
         "Total_CBAM_Net_INR": total_cbam_inr,
         "Total_Exposure_INR": total_exposure_inr,

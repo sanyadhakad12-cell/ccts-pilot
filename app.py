@@ -3315,6 +3315,41 @@ if _ss("role") == "corp":
                     use_container_width=True, hide_index=True
                 )
 
+            if _cbam_opt_in:
+                st.divider()
+                st.subheader("🌍 Opt-In EU / UK CBAM Export Tax Calculator (Article 9 Deduction)")
+                _cb_c1, _cb_c2, _cb_c3, _cb_c4 = st.columns(4)
+                _w_cb_reg = _cb_c1.selectbox("CBAM Regime", ["🇪🇺 EU CBAM", "🇬🇧 UK CBAM"], key="wiz_cbam_regime")
+                _w_is_eu = "EU CBAM" in _w_cb_reg
+                _w_ets = _cb_c2.number_input("EU ETS (€/tCO₂)" if _w_is_eu else "UK CBAM (£/tCO₂)", min_value=5.0, max_value=250.0, value=85.0 if _w_is_eu else 45.0, step=1.0, key="wiz_cbam_ets")
+                _w_fx = _cb_c3.number_input("EUR/INR (₹/€)" if _w_is_eu else "GBP/INR (₹/£)", min_value=50.0, max_value=180.0, value=90.0 if _w_is_eu else 106.0, step=0.5, key="wiz_cbam_fx")
+                _w_exp = _cb_c4.slider("Export Share (%)", 0, 100, int(st.session_state.get("corp_cbam_eu_exp" if _w_is_eu else "corp_cbam_uk_exp", 10)), step=1, key="wiz_cbam_exp")
+                _ind_c1, _ind_c2 = st.columns([1.4, 1.0])
+                _ind_mode = _ind_c1.radio(
+                    "Indian Carbon Price Paid (Article 9 Deduction)",
+                    ["Auto (CLIC CCTS Shortfall Cost)", "₹0 / tCO₂ (Surplus / No Cash Paid)", "Manual Input (₹/tCO₂)"],
+                    horizontal=True, key="wiz_cbam_ind_mode"
+                )
+                _ind_px = None
+                if _ind_mode.startswith("₹0"):
+                    _ind_px = 0.0
+                elif _ind_mode.startswith("Manual"):
+                    _ind_px = float(_ind_c2.number_input("Indian Carbon Price Paid (₹/tCO₂)", min_value=0.0, max_value=5000.0, value=float(_emcp_w), step=25.0, key="wiz_cbam_ind_px"))
+                _w_rules = {
+                    "currency": {"inr_per_eur": _w_fx, "inr_per_gbp": _w_fx, "eu_ets_price_eur_per_tco2": _w_ets, "uk_cbam_rate_gbp_per_tco2": _w_ets},
+                    "2027": {"uk_cbam_sectors": ["Aluminium", "Cement", "Steel", "Fertiliser", "Hydrogen", "Pulp & Paper", "Chlor-Alkali", "Petrochemicals", "Textile"]}
+                }
+                _g_cb = _d_cb = _n_cb = 0.0
+                for _, _rcb in corp_effective_res.iterrows():
+                    _cbr = compute_cbam_liability(_rcb, _emcp_w, _w_rules, eu_export_pct=_w_exp if _w_is_eu else 0.0, uk_export_pct=0.0 if _w_is_eu else _w_exp, eu_ets_price_eur=_w_ets, uk_cbam_rate_gbp=_w_ets, india_carbon_price_inr=_ind_px)
+                    _g_cb += _cbr["EU_CBAM_Cost_INR" if _w_is_eu else "UK_CBAM_Cost_INR"]
+                    _d_cb += _cbr["EU_Deduction_INR" if _w_is_eu else "UK_Deduction_INR"]
+                    _n_cb += _cbr["EU_CBAM_Net_INR" if _w_is_eu else "UK_CBAM_Net_INR"]
+                _cm1, _cm2, _cm3 = st.columns(3)
+                _cm1.metric("Gross Border CBAM Tax", f"₹{_g_cb/1e7:,.2f} Cr", f"{_w_exp}% exports")
+                _cm2.metric("Article 9 India Deduction", f"₹{_d_cb/1e7:,.2f} Cr", _ind_mode.split(" ")[0])
+                _cm3.metric("Net CBAM Payable", f"₹{_n_cb/1e7:,.2f} Cr", f"Combined CCTS + CBAM: ₹{(abs(_cf_exp_w) + _n_cb)/1e7:,.2f} Cr" if _cf_exp_w < 0 else f"Net of Surplus")
+
             st.divider()
             if st.button("Next: 4️⃣ 2030 & Report →", type="primary", use_container_width=True, key="wiz_s3_next"):
                 st.session_state["_wiz_nav_next"] = WIZARD_STEPS[3]
@@ -3524,16 +3559,20 @@ India's CCTS regulates **GHG Emission Intensity (GEI = tCO₂e / tonne product)*
             help="Core executive standing: (1) CCC Demand & Supply, (2) Expected Price/CCC, (3) Net Cashflow Exposure (including 2x penalty on unfulfilled shortfall despite trading), and (4) Section 14A 2x Penalty Exposure."
         )
         e1, e2, e3, e4 = st.columns(4)
+        _t0_def = _ex_tbl[_ex_tbl["Mean_Net_Position_CCC"] < 0] if not _ex_tbl.empty else pd.DataFrame()
+        _t0_sup = _ex_tbl[_ex_tbl["Mean_Net_Position_CCC"] >= 0] if not _ex_tbl.empty else pd.DataFrame()
+        _t0_p50_buy = float(np.maximum(0.0, -_t0_def["Median_Net_Position"]).sum()) if not _t0_def.empty else 0.0
+        _t0_p50_sell = float(np.maximum(0.0, _t0_sup["Median_Net_Position"]).sum()) if not _t0_sup.empty else 0.0
         _ds_delta = (
             f"Net: {_net:+,.0f} CCC | Spot: {_sellable_sup:,.0f} | Banked ({banking_carry_pct}%): {_bank_held_t0:,.0f} | P10–P90: {_p10_net_tot:+,.0f} to {_p90_net_tot:+,.0f}"
             if _bank_held_t0 > 0
-            else f"Net: {_net:+,.0f} CCC (P10–P90: {_p10_net_tot:+,.0f} to {_p90_net_tot:+,.0f})"
+            else f"Mean Buy: {_dem:,.0f} | P10–P90: {_p10_net_tot:+,.0f} to {_p90_net_tot:+,.0f}"
         )
         e1.metric(
-            "CCC Demand & Supply",
-            f"Buy {_dem:,.0f} | Surplus {_sup:,.0f}",
+            "CCC Demand & Supply (P50 Base)",
+            f"Buy {_t0_p50_buy:,.0f} | Sell {_t0_p50_sell:,.0f}",
             _ds_delta,
-            help="Post-MACC deficit buy obligations vs. surplus CCCs generated across installations. Banking carry-forward splits earned surplus into Banked Reserve vs Sellable Spot."
+            help="P50 Median Post-MACC deficit buy obligations vs. surplus CCCs (synced with Step 3). Banking carry-forward splits earned surplus into Banked Reserve vs Sellable Spot."
         )
         _px_delta = (
             f"P10: ₹{_p10_px:,.0f} | P50: ₹{_p50:,.0f} | P90: ₹{_p90:,.0f}"
@@ -4789,19 +4828,30 @@ Under **EU Regulation 2023/956 (EU CBAM)** and **UK CBAM (2027)**, border carbon
                     uk_exp = c3.slider("UK Export Share of Production (%)", min_value=0, max_value=100, value=int(st.session_state.get("corp_cbam_uk_exp", 0)), step=1, key="corp_cbam_uk_exp", help="Percentage of facility output exported to UK ports (defaults to 0%).")
                     eu_exp, eu_ets_px, eur_inr = 0.0, 0.0, 90.0
 
+                _t7_ind_mode = st.radio(
+                    "Indian Carbon Price Paid (Article 9 Deduction)",
+                    ["Auto (CLIC CCTS Shortfall Cost)", "₹0 / tCO₂ (Surplus / No Cash Paid)", "Manual Input (₹/tCO₂)"],
+                    horizontal=True, key="t7_cbam_ind_mode"
+                )
+                _t7_ind_px = None
+                if _t7_ind_mode.startswith("₹0"):
+                    _t7_ind_px = 0.0
+                elif _t7_ind_mode.startswith("Manual"):
+                    _t7_ind_px = float(st.number_input("Manual Indian Carbon Price Paid (₹/tCO₂)", min_value=0.0, max_value=5000.0, value=float(mcp_val), step=25.0, key="t7_cbam_ind_px"))
+
                 cbam_records = []
                 active_yr_rules = {
                     "currency": {"inr_per_eur": eur_inr, "inr_per_gbp": gbp_inr, "eu_ets_price_eur_per_tco2": eu_ets_px, "uk_cbam_rate_gbp_per_tco2": uk_cbam_rt},
                     "2027": {"uk_cbam_sectors": ["Aluminium", "Cement", "Steel", "Fertiliser", "Hydrogen", "Pulp & Paper", "Chlor-Alkali", "Petrochemicals", "Textile"]}
                 }
                 for _, r in corp_effective_res.iterrows():
-                    cb = compute_cbam_liability(r, mcp_val, active_yr_rules, eu_export_pct=eu_exp, uk_export_pct=uk_exp, eu_ets_price_eur=eu_ets_px, uk_cbam_rate_gbp=uk_cbam_rt)
+                    cb = compute_cbam_liability(r, mcp_val, active_yr_rules, eu_export_pct=eu_exp, uk_export_pct=uk_exp, eu_ets_price_eur=eu_ets_px, uk_cbam_rate_gbp=uk_cbam_rt, india_carbon_price_inr=_t7_ind_px)
                     if is_eu:
                         cbam_records.append({
                             "Plant": r["Plant"], "Sector": r.get("Sector", ""), "Total Emissions (tCO₂)": cb["Emissions_tCO2"],
                             "EU Export Share (%)": eu_exp, "EU Export Emissions (tCO₂)": cb["EU_Emissions_tCO2"],
                             "Domestic CCTS Cost (₹)": cb["Domestic_CCTS_Cost_INR"], "Gross EU CBAM (€)": cb["EU_Emissions_tCO2"] * eu_ets_px,
-                            "Gross EU CBAM (₹)": cb["EU_CBAM_Cost_INR"], "Art. 9 CCTS Deduction (₹)": cb["Domestic_CCTS_Cost_INR"] * (eu_exp / 100.0),
+                            "Gross EU CBAM (₹)": cb["EU_CBAM_Cost_INR"], "Art. 9 CCTS Deduction (₹)": cb["EU_Deduction_INR"],
                             "Net Payable EU CBAM (₹)": cb["EU_CBAM_Net_INR"], "Combined Exposure (₹)": cb["Domestic_CCTS_Cost_INR"] + cb["EU_CBAM_Net_INR"],
                         })
                     else:
@@ -4809,7 +4859,7 @@ Under **EU Regulation 2023/956 (EU CBAM)** and **UK CBAM (2027)**, border carbon
                             "Plant": r["Plant"], "Sector": r.get("Sector", ""), "Total Emissions (tCO₂)": cb["Emissions_tCO2"],
                             "UK Export Share (%)": uk_exp, "UK Export Emissions (tCO₂)": cb["UK_Emissions_tCO2"],
                             "Domestic CCTS Cost (₹)": cb["Domestic_CCTS_Cost_INR"], "Gross UK CBAM (£)": cb["UK_Emissions_tCO2"] * uk_cbam_rt,
-                            "Gross UK CBAM (₹)": cb["UK_CBAM_Cost_INR"], "Domestic CCTS Relief (₹)": cb["Domestic_CCTS_Cost_INR"] * (uk_exp / 100.0),
+                            "Gross UK CBAM (₹)": cb["UK_CBAM_Cost_INR"], "Domestic CCTS Relief (₹)": cb["UK_Deduction_INR"],
                             "Net Payable UK CBAM (₹)": cb["UK_CBAM_Net_INR"], "Combined Exposure (₹)": cb["Domestic_CCTS_Cost_INR"] + cb["UK_CBAM_Net_INR"],
                         })
                 cbam_df = pd.DataFrame(cbam_records)

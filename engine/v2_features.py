@@ -361,7 +361,7 @@ def generate_dynamic_wizard_pdf(
         ax.set_xlim(0, 100)
         ax.set_ylim(0, 100)
 
-        ax.add_patch(patches.Rectangle((0, 88), 100, 12, facecolor="#064E3B"))
+        ax.add_patch(plt.Rectangle((0, 88), 100, 12, facecolor="#064E3B"))
         ax.text(4, 95, f"CLIC COMPLIANCE & EXPOSURE REPORT  •  {company_name.upper()}", color="#FFFFFF", fontsize=14.5, fontweight="bold")
         scope_txt = "Core Steps 1-4" + (f" + {', '.join(extras_list)}" if has_extras else " (Clean Core Only)")
         ax.text(4, 90.5, f"Cycle {compliance_year}  |  Scope: {scope_txt}  |  Page 1 of {total_pages}", color="#A7F3D0", fontsize=9)
@@ -374,14 +374,14 @@ def generate_dynamic_wizard_pdf(
         ]
         for i, (t, v, s) in enumerate(cards):
             x = 4 + i * 23.5
-            ax.add_patch(patches.Rectangle((x, 72), 22, 13, facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=1))
+            ax.add_patch(plt.Rectangle((x, 72), 22, 13, facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=1))
             ax.text(x + 1.1, 82, t, color="#64748B", fontsize=7.5, fontweight="bold")
             ax.text(x + 1.1, 77.5, v, color="#0F172A", fontsize=10.5, fontweight="bold")
             ax.text(x + 1.1, 73.8, s, color="#059669", fontsize=7.5)
 
         ax.text(4, 67, "FACILITY REG-ID STANDING (RANGE-ONLY • NO INTER-PLANT NETTING)", color="#0F172A", fontsize=10, fontweight="bold")
         y = 63
-        ax.add_patch(patches.Rectangle((4, y - 1), 92, 4, facecolor="#0F172A"))
+        ax.add_patch(plt.Rectangle((4, y - 1), 92, 4, facecolor="#0F172A"))
         for cx, h in [(5, "Reg ID"), (20, "Plant"), (46, "Mode vs Target"), (61, "CCC Range (P10-P90)"), (81, "Cashflow Range")]:
             ax.text(cx, y + 0.5, h, color="#FFFFFF", fontsize=8, fontweight="bold")
         y -= 4.2
@@ -394,7 +394,7 @@ def generate_dynamic_wizard_pdf(
                 ax.text(81, y, str(r.get("Cashflow_Range_Str", "")), color="#0F172A", fontsize=7.8, fontweight="bold")
                 y -= 3.8
 
-        ax.add_patch(patches.Rectangle((4, 5), 92, 7, facecolor="#ECFDF5", edgecolor="#A7F3D0", lw=1))
+        ax.add_patch(plt.Rectangle((4, 5), 92, 7, facecolor="#ECFDF5", edgecolor="#A7F3D0", lw=1))
         ax.text(6, 8.5, f"Assumptions: Seller Banking {seller_banking_pct:.0f}% | Peer Banking {peer_banking_pct:.0f}% | Price Mode: {price_mode} | Contact: kaustav@climactio.in", color="#064E3B", fontsize=8.2, fontweight="bold")
         pdf.savefig(fig1)
         plt.close(fig1)
@@ -442,7 +442,7 @@ def generate_dynamic_wizard_pdf(
             ax3.axis("off")
             ax3.set_xlim(0, 100)
             ax3.set_ylim(0, 100)
-            ax3.add_patch(patches.Rectangle((0, 88), 100, 12, facecolor="#0F172A"))
+            ax3.add_patch(plt.Rectangle((0, 88), 100, 12, facecolor="#0F172A"))
             ax3.text(4, 95, f"ACTIVE OPTIONAL MODULES & STRESS TESTS  •  {company_name.upper()}", color="#FFFFFF", fontsize=14, fontweight="bold")
             ax3.text(4, 90.5, f"Conditionally Appended Sections  |  Page 3 of {total_pages}", color="#94A3B8", fontsize=9)
             yy = 78
