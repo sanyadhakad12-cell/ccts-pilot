@@ -2952,6 +2952,7 @@ if _ss("role") == "corp":
         "2️⃣ MACC Levers",
         "3️⃣ Execute & Results",
         "4️⃣ 2030 & Report",
+        "5️⃣ Sector Peers",
     ]
     NAV_TABS = [
         "🏠 0. Executive Summary",
@@ -2983,6 +2984,7 @@ if _ss("role") == "corp":
             WIZARD_STEPS[1]: NAV_TABS[2],
             WIZARD_STEPS[2]: NAV_TABS[0],
             WIZARD_STEPS[3]: NAV_TABS[3],
+            WIZARD_STEPS[4]: NAV_TABS[6],
         }
         active_tab = _wiz_map[_active_step]
         _screen_mode = _active_step
@@ -4235,7 +4237,7 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
     # =========================================================================
     # TAB 3: 2030 Decarbonisation Roadmap
     # =========================================================================
-    elif active_tab == NAV_TABS[3]:
+    elif _screen_mode == "analyst" and active_tab == NAV_TABS[3]:
         render_tab_guide(
             f"🌱 2030 Decarbonisation Roadmap (2024–2030) — {comp}",
             "Multi-Year GEI Trajectory • Interactive Tightening & Growth Controls • ICP Hurdle Simulator",
@@ -4764,14 +4766,16 @@ CCCs clear across all regulated Indian Designated Consumer sectors combined (`Ce
                 t_c1, t_c2 = st.columns(2)
                 with t_c1:
                     st.markdown("**🟢 Top 5 Cleanest Performers (No Competitor Numbers)**")
-                    _t5_disp = _lb["top5_cleanest"][["Facility (Anonymized)"]].copy()
-                    _t5_disp.insert(0, "Sector Rank", [f"#{i}" for i in range(1, len(_t5_disp) + 1)])
-                    st.dataframe(_t5_disp, use_container_width=True, hide_index=True)
+                    _t5_raw = _sec_rank_df.head(5)[["Company", "Plant", "Reg_Number"]].copy()
+                    _t5_raw.insert(0, "Sector Rank", [f"#{i}" for i in range(1, len(_t5_raw) + 1)])
+                    _t5_raw.rename(columns={"Reg_Number": "Reg ID"}, inplace=True)
+                    st.dataframe(_t5_raw, use_container_width=True, hide_index=True)
                 with t_c2:
                     st.markdown("**🔴 Bottom 5 Highest-Intensity Performers (No Competitor Numbers)**")
-                    _b5_disp = _lb["bottom5_highest"][["Facility (Anonymized)"]].copy()
-                    _b5_disp.insert(0, "Sector Rank", [f"#{max(1, _n_sec_tot - i)}" for i in range(len(_b5_disp))])
-                    st.dataframe(_b5_disp, use_container_width=True, hide_index=True)
+                    _b5_raw = _sec_rank_df.tail(5).iloc[::-1][["Company", "Plant", "Reg_Number"]].copy()
+                    _b5_raw.insert(0, "Sector Rank", [f"#{max(1, _n_sec_tot - i)}" for i in range(len(_b5_raw))])
+                    _b5_raw.rename(columns={"Reg_Number": "Reg ID"}, inplace=True)
+                    st.dataframe(_b5_raw, use_container_width=True, hide_index=True)
         else:
             _render_sim_pending_prompt("tab6")
 
