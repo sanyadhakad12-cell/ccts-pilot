@@ -4446,15 +4446,9 @@ If you enter audited **Verified Emissions (tCO₂)** in **Tab 1**, CLIC locks `M
             if _macc_ab_t4 > 0:
                 _eff_net_t4 = float(corp_effective_summary.get("total_mean_net", 0.0))
                 st.info(f"ℹ️ **Pre-MACC Baseline Shown Below:** Note that **{_macc_ab_t4:,.0f} tCO₂** internal MACC abatement is locked in Tab 2, shifting effective portfolio balance from **{corp_my_summary['total_mean_net']:+,.0f} CCC** to **{_eff_net_t4:+,.0f} CCC** in Executive Summary.")
-            c1, c2, c3, c4 = st.columns(4)
-            c1.metric("Obligated Installations", f"{corp_my_summary['n_plants']}", help="Total corporate facilities simulated.")
-            c2.metric("Credits Needed (Pre-MACC Deficit)", f"{corp_my_summary['total_gross_demand']:,.0f} CCC", help="Pre-MACC expected compliance shortfall across deficit installations.")
-            c3.metric("Credits Earned (Pre-MACC Surplus)", f"{corp_my_summary['total_gross_supply']:,.0f} CCC", help="Pre-MACC expected surplus certificates earned by over-performing installations.")
-            net_pos = corp_my_summary['total_mean_net']
-            c4.metric("Net Portfolio Balance", f"{net_pos:+,.0f} CCC", delta="Net Seller" if net_pos >= 0 else "Net Buyer", help="Aggregate Pre-MACC surplus minus demand across portfolio installations.")
 
             st.subheader(
-                "Facility-Level Monte Carlo Distribution Ledger (10,000 Draws)",
+                "Facility-Level Monte Carlo Distribution & Shortfall Odds (10,000 Draws)",
                 help="Stochastic compliance position by plant showing P10, Median (P50), P90, and probability of finishing in deficit prior to MACC project offsets."
             )
             st.dataframe(
