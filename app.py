@@ -3252,42 +3252,44 @@ if _ss("role") == "corp":
             _pen_hi_w = _buy_hi_w * (_p90_w if _p90_w > 0 else float(corp_price_cap)) * 2.0
 
             if abs(_buy_hi_w - _buy_lo_w) < 1.0 and abs(_sell_hi_w - _sell_lo_w) < 1.0 and (_buy_lo_w > 0 or _sell_lo_w > 0):
-                _ccc_p50_html = f'<div style="font-size:18px; font-weight:900; color:#047857; margin-top:4px;">Buy: {_buy_lo_w:,.0f} &nbsp;|&nbsp; Sell: {_sell_lo_w:,.0f}</div>'
-                _ccc_band_html = f'<div style="font-size:12px; font-weight:600; color:#475569; margin-top:4px;">Verified • MCP P10 ₹{_p10_w:,.0f} | P90 ₹{_p90_w:,.0f}</div>'
+                _ccc_p50_html = f'<div style="font-size:21px; font-weight:900; color:#047857; margin-top:6px;">Buy: {_buy_lo_w:,.0f} &nbsp;|&nbsp; Sell: {_sell_lo_w:,.0f}</div>'
+                _ccc_band_html = f'<div style="font-size:13.5px; font-weight:600; color:#475569; margin-top:6px;">Verified • MCP P10 ₹{_p10_w:,.0f} | P90 ₹{_p90_w:,.0f}</div>'
             else:
                 _ccc_p50_html = (
-                    f'<div style="font-size:16.5px; font-weight:900; color:#047857; margin-top:5px; line-height:1.35;">'
-                    f'P50 Buy: <span style="background:#ecfdf5; padding:1px 6px; border-radius:5px;">{_buy_p50_w:,.0f}</span><br>'
-                    f'P50 Sell: <span style="background:#ecfdf5; padding:1px 6px; border-radius:5px;">{_sell_p50_w:,.0f}</span></div>'
+                    f'<div style="font-size:19px; font-weight:900; color:#047857; margin-top:6px; line-height:1.45;">'
+                    f'P50 Buy: <span style="background:#ecfdf5; padding:2px 8px; border-radius:6px;">{_buy_p50_w:,.0f}</span><br>'
+                    f'P50 Sell: <span style="background:#ecfdf5; padding:2px 8px; border-radius:6px;">{_sell_p50_w:,.0f}</span></div>'
                 )
                 _ccc_band_html = (
-                    f'<div style="font-size:11.5px; font-weight:600; color:#475569; margin-top:5px; line-height:1.35;">'
+                    f'<div style="font-size:13px; font-weight:600; color:#475569; margin-top:6px; line-height:1.45;">'
                     f'Buy P10–P90: {_buy_lo_w:,.0f} – {_buy_hi_w:,.0f}<br>'
                     f'Sell P10–P90: {_sell_lo_w:,.0f} – {_sell_hi_w:,.0f}</div>'
                 )
 
-            _k_style = "background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:14px 16px; min-height:132px; box-shadow:0 2px 6px rgba(15,23,42,0.04);"
+            _k_style = "background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:16px 18px; min-height:152px; box-shadow:0 2px 6px rgba(15,23,42,0.04);"
             w1, w2, w3, w4 = st.columns(4)
             w1.markdown(f"""<div style="{_k_style}">
-<div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">CCC Position (P50 Base • No Netting)</div>
+<div style="font-size:12.5px; font-weight:800; color:#475569; text-transform:uppercase;">CCC Position (No Netting)</div>
 {_ccc_p50_html}
 {_ccc_band_html}
 </div>""", unsafe_allow_html=True)
             w2.markdown(f"""<div style="{_k_style}">
-<div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">Market Clearing Price (₹/CCC)</div>
-<div style="font-size:21px; font-weight:900; color:#047857; margin-top:6px;">P50: <span style="background:#ecfdf5; padding:1px 7px; border-radius:6px;">₹{_p50_w:,.0f}</span></div>
-<div style="font-size:12px; font-weight:600; color:#475569; margin-top:6px;">P10: ₹{_p10_w:,.0f} &nbsp;|&nbsp; P90: ₹{_p90_w:,.0f}</div>
-<div style="font-size:11.5px; font-weight:600; color:#0284c7; margin-top:3px;">Expected MCP: ₹{_emcp_w:,.0f}/CCC</div>
+<div style="font-size:12.5px; font-weight:800; color:#475569; text-transform:uppercase;">Market Clearing Price</div>
+<div style="font-size:23px; font-weight:900; color:#047857; margin-top:8px;">P50: <span style="background:#ecfdf5; padding:2px 8px; border-radius:6px;">₹{_p50_w:,.0f}</span></div>
+<div style="font-size:13.5px; font-weight:700; color:#334155; margin-top:8px;">P10: ₹{_p10_w:,.0f} &nbsp;|&nbsp; P90: ₹{_p90_w:,.0f}</div>
+<div style="font-size:13px; font-weight:600; color:#0284c7; margin-top:4px;">Expected MCP: ₹{_emcp_w:,.0f}/CCC</div>
 </div>""", unsafe_allow_html=True)
             w3.markdown(f"""<div style="{_k_style}">
-<div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">Financial Exposure (P10 | P50 | P90)</div>
-<div style="font-size:14.5px; font-weight:800; color:#0f172a; margin-top:8px;">P10: ₹{_cf_low_w/1e7:+,.2f} | P50: ₹{_cf_exp_w/1e7:+,.2f} | P90: ₹{_cf_high_w/1e7:+,.2f} Cr</div>
-<div style="font-size:12px; font-weight:600; color:#0284c7; margin-top:8px;">Expected Base: ₹{_cf_exp_w/1e7:+,.2f} Cr</div>
+<div style="font-size:12.5px; font-weight:800; color:#475569; text-transform:uppercase;">Financial Exposure</div>
+<div style="font-size:23px; font-weight:900; color:#047857; margin-top:8px;">P50: <span style="background:#ecfdf5; padding:2px 8px; border-radius:6px;">₹{_cf_exp_w/1e7:+,.2f} Cr</span></div>
+<div style="font-size:13.5px; font-weight:700; color:#334155; margin-top:8px;">P10: ₹{_cf_low_w/1e7:+,.2f} | P90: ₹{_cf_high_w/1e7:+,.2f} Cr</div>
+<div style="font-size:13px; font-weight:600; color:#0284c7; margin-top:4px;">Market + MACC Net Outlay</div>
 </div>""", unsafe_allow_html=True)
             w4.markdown(f"""<div style="{_k_style}">
-<div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">2× Penalty Risk (P10 | P50 | P90)</div>
-<div style="font-size:14.5px; font-weight:800; color:#b91c1c; margin-top:8px;">P10: ₹{_pen_lo_w/1e7:,.2f} | P50: ₹{_pen_tot_w/1e7:,.2f} | P90: ₹{_pen_hi_w/1e7:,.2f} Cr</div>
-<div style="font-size:12px; font-weight:600; color:#475569; margin-top:8px;">Market Fill Rate: {_fill_w*100:.1f}%</div>
+<div style="font-size:12.5px; font-weight:800; color:#475569; text-transform:uppercase;">2× Penalty Risk (Sec. 14A)</div>
+<div style="font-size:23px; font-weight:900; color:#b91c1c; margin-top:8px;">P50: <span style="background:#fef2f2; padding:2px 8px; border-radius:6px;">₹{_pen_tot_w/1e7:,.2f} Cr</span></div>
+<div style="font-size:13.5px; font-weight:700; color:#334155; margin-top:8px;">P10: ₹{_pen_lo_w/1e7:,.2f} | P90: ₹{_pen_hi_w/1e7:,.2f} Cr</div>
+<div style="font-size:13px; font-weight:600; color:#475569; margin-top:4px;">Market Fill Rate: {_fill_w*100:.1f}%</div>
 </div>""", unsafe_allow_html=True)
 
             st.caption(f"ℹ️ Seller Banking: **{seller_banking_pct:.0f}%** • Market Peer Banking: **{banking_carry_pct}%** • Unfilled shortfall risk: **₹{_unfilled_pen_w/1e7:,.2f} Cr** at **2× penalty** • Over/under-estimates across 248 peers tend to cancel out nationally.")
