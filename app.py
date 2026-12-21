@@ -3388,16 +3388,19 @@ if _ss("role") == "corp":
             _comp_s4 = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
             _em_s4 = float((my_active_plants["Actual_Production"].fillna(0) * my_active_plants["Baseline_GEI"].fillna(0)).sum())
             _macc_s4 = compute_plant_macc_table(_comp_s4, _em_s4, macc_data, sector_emissions)
-            _pdf_dyn = generate_dynamic_wizard_pdf(
-                display_comp, int(compliance_yr), _ex_r, corp_price_summary,
-                corp_curves_df, decarb_table, active_extras=_active_extras,
-                seller_banking_pct=float(seller_banking_pct), peer_banking_pct=float(banking_carry_pct),
-                cuf_shock_pct=float(cuf_shock_val), cbam_enabled=_cbam_opt_in, price_mode=corp_price_mode,
+            _pdf7 = generate_commercial_advisory_pdf(
+                display_comp, my_active_plants, corp_effective_res, corp_effective_summary,
+                corp_price_summary, corp_price_tick_df, corp_curves_df,
+                corp_sim_mcps, decarb_table, _macc_s4,
+                include_cbam=_cbam_opt_in, cbam_export_pct=_cbam_active_pct
             )
-            _pdf2 = generate_day1_readiness_pdf(display_comp, int(compliance_yr), _ex_r, corp_price_summary)
+            _pdf2 = generate_day1_readiness_pdf(
+                display_comp, int(compliance_yr), _ex_r, corp_price_summary,
+                macc_savings_inr=max(0.0, (float(corp_effective_summary.get("total_gross_demand", 0.0)) * float(corp_price_summary.get("expected_mcp", 0.0))) - float(corp_effective_summary.get("total_macc_cost", 0.0))) if float(corp_effective_summary.get("total_macc_abated", 0.0)) > 0 else 0.0
+            )
             d1, d2 = st.columns(2)
-            d1.download_button("📥 Download Dynamic Board Report (PDF)", _pdf_dyn, f"{comp}_CLIC_Dynamic_Report.pdf", "application/pdf", type="primary", use_container_width=True, key="wiz_dl_pdf7")
-            d2.download_button("📥 Download 2-Page Day-One Brief (PDF)", _pdf2, f"{comp}_DayOne_Brief.pdf", "application/pdf", type="secondary", use_container_width=True, key="wiz_dl_pdf2")
+            d1.download_button("📥 2-Page Executive Summary (PDF)", _pdf2, f"{comp}_CLIC_2Page_Summary.pdf", "application/pdf", type="secondary", use_container_width=True, key="wiz_dl_pdf2")
+            d2.download_button("📥 7-Page Complete Board Report (PDF)", _pdf7, f"{comp}_CLIC_7Page_Board_Report.pdf", "application/pdf", type="primary", use_container_width=True, key="wiz_dl_pdf7")
         else:
             st.warning("Run **🚀 Execute Simulation** in Step 3 first to enable PDF downloads.")
 

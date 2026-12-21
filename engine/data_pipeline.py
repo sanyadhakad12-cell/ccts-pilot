@@ -222,7 +222,11 @@ def extract_sector_medians(wb: openpyxl.workbook.Workbook) -> Dict[str, dict]:
 
 def _detect_sector(reg_number: str = "", company_name: str = "") -> str:
     reg = str(reg_number or "").strip().upper()
-    if reg.startswith("CNA"):
+    c = (company_name or "").lower()
+    # Explicit chemical / chlor-alkali / aluminium / paper keywords take precedence unless explicitly labeled cement
+    if any(kw in c for kw in ("chemical", "chemicals", "alkali", "alkalies", "caustic", "soda", "chlor", "vinyl", "pvc")) and "cement" not in c:
+        return "Chlor-Alkali"
+    if reg.startswith("CNA") or reg.startswith("CA"):
         return "Chlor-Alkali"
     if reg.startswith("PNP"):
         return "Pulp & Paper"
@@ -230,7 +234,6 @@ def _detect_sector(reg_number: str = "", company_name: str = "") -> str:
         return "Aluminium"
     if reg.startswith("CM"):
         return "Cement"
-    c = (company_name or "").lower()
     for sector, keywords in SECTOR_KEYWORDS.items():
         for kw in keywords:
             if kw in c:
