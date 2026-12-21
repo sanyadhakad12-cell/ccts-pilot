@@ -68,6 +68,7 @@ from engine.v2_features import (
     build_ccc_inventory_df,
     build_sector_peer_leaderboard,
     generate_day1_readiness_pdf,
+    generate_dynamic_wizard_pdf,
 )
 from engine.online_db import (
     is_cloud_db_configured,
@@ -1579,7 +1580,7 @@ def generate_commercial_advisory_pdf(
     buf = io.BytesIO()
     has_export_cbam = bool(include_cbam) and float(cbam_export_pct or 0.0) > 0.0
     comp_yr = int((my_sum or {}).get('compliance_year', 2026) or 2026)
-    bank_pct_ref = float((my_sum or {}).get('banking_carry_pct', 0.0) or 0.0)
+    bank_pct_ref = float((my_sum or {}).get('seller_banking_pct', (my_sum or {}).get('banking_carry_pct', 0.0)) or 0.0)
     emcp = float(price_sum['expected_mcp']) if price_sum else float(DEFAULT_PRICE_CAP)
     p10_val = float((price_sum or {}).get('p10', emcp)) if price_sum else emcp
     p50_val = float(price_sum['p50']) if price_sum else emcp
@@ -2354,35 +2355,36 @@ Notified Units: <strong style="color:#047857;">248 → 490+</strong> &nbsp;•&n
                 st.rerun()
 
         st.markdown("""<div class="clim-hero-dark">
-<div style="font-size:12.5px; font-weight:800; color:#6ee7b7; letter-spacing:1.3px; text-transform:uppercase; margin-bottom:8px;">CLIMACTIO INTELLIGENCE FOR CCTS</div>
-<div style="font-size:34px; font-weight:900; color:#ffffff; line-height:1.18; margin-bottom:10px;">Market Intelligence &amp; CCC Inventory Platform</div>
-<div style="font-size:15.5px; color:#e2e8f0; max-width:840px; line-height:1.6;">
-Navigate India’s monthly closed double-sided carbon auctions, zero inter-plant netting, and draft no-resale rules with P10–P90 price corridors, grouped MACC CapEx levers, and per-Reg-ID inventory tracking.
+<div style="display:inline-block; background:rgba(52,211,153,0.16); border:1px solid rgba(52,211,153,0.4); color:#6ee7b7; font-size:11.5px; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; padding:4px 12px; border-radius:999px; margin-bottom:12px;">CLIMACTIO INTELLIGENCE FOR CCTS</div>
+<div style="font-size:36px; font-weight:900; color:#ffffff; line-height:1.15; margin-bottom:12px;">India’s Carbon Compliance &amp; CCC Treasury OS</div>
+<div style="font-size:15.5px; color:#cbd5e1; max-width:820px; line-height:1.6; margin-bottom:18px;">
+Quantify statutory CCTS exposure, manage your Carbon Credit Certificate (CCC) inventory, and prepare for exchange auctions with institutional audit rigor.
+</div>
+<div style="display:flex; gap:18px; flex-wrap:wrap; font-size:12.5px; color:#a7f3d0; font-weight:700;">
+<span>✓ 9 Core CCTS Sectors</span>
+<span>✓ Isolated Corporate Workspaces</span>
+<span>✓ Board-Ready Advisory Reports</span>
 </div>
 </div>""", unsafe_allow_html=True)
 
         _pub_tab = st.session_state["pub_nav_tab"]
         if _pub_tab == "Market & Updates":
-            pc1, pc2 = st.columns([1.8, 1.2], gap="large")
+            pc1, pc2 = st.columns([1.7, 1.3], gap="large")
             with pc1:
-                st.markdown("#### Latest Regulatory & Market Updates")
+                st.markdown("#### Regulatory Watch & Market Pulse")
                 _pub_news = load_market_news()
                 if _pub_news:
-                    for _ni in _pub_news[:4]:
+                    for _ni in _pub_news[:2]:
                         st.info(f"**{_ni.get('title', '')}** *({_ni.get('date', '')} • {_ni.get('category', '')})*\n\n{_ni.get('summary', '')}")
                 else:
                     st.info("**CCTS Market Watch:** Tracking BEE Final Procedure, Exchange Affidavits, 12 Jan 2027 CERC Hearing & First Auction Window.")
-                _pub_m = load_monthly_auctions()
-                if _pub_m:
-                    st.markdown("#### Monthly Exchange Ticker (PAT-Modeled Sample)")
-                    _pm_df = pd.DataFrame(_pub_m)
-                    st.dataframe(_pm_df[["session_id", "date", "mcp_inr", "sell_bid_qty", "purchase_bid_qty", "mcv_cleared", "participants"]].style.format({"mcp_inr": "₹{:,.0f}", "sell_bid_qty": "{:,.0f}", "purchase_bid_qty": "{:,.0f}", "mcv_cleared": "{:,.0f}"}), use_container_width=True, hide_index=True)
+                st.caption("🔒 Detailed market clearing analytics, sector peer rankings, and plant-level exposure tools are available inside Corporate Login.")
             with pc2:
-                st.markdown("""<div style="background-color:#ffffff; border-radius:12px; padding:24px; border:1.5px solid #cbd5e1; box-shadow:0 4px 12px rgba(15,23,42,0.05); margin-bottom:12px;">
-<div style="font-size:12px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px;">DAY-ONE READINESS</div>
-<div style="font-size:20px; font-weight:800; color:#0f172a; margin-bottom:8px;">Ready for CCTS Trading?</div>
+                st.markdown("""<div style="background:linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); border-radius:14px; padding:26px; border:1.5px solid #a7f3d0; box-shadow:0 6px 18px rgba(4,120,87,0.08); margin-bottom:12px;">
+<div style="font-size:11.5px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.9px; margin-bottom:6px;">DAY-ONE READINESS</div>
+<div style="font-size:21px; font-weight:900; color:#0f172a; margin-bottom:8px;">Access Your Compliance Workspace</div>
 <div style="font-size:14px; color:#334155; line-height:1.6;">
-Log in to your isolated Corporate Workspace or launch a <strong style="color:#0f172a;">Neutral 9-Sector Sandbox</strong> to quantify Reg-ID surplus/deficit, P10–P90 price corridors, and MACC CapEx savings.
+Sign in to your isolated <strong style="color:#0f172a;">Corporate Portal</strong> or test a neutral <strong style="color:#0f172a;">Sector Sandbox</strong> to evaluate your compliance standing.
 </div>
 </div>""", unsafe_allow_html=True)
                 if st.button("🚀 Launch Corporate Portal / Sector Sandbox →", type="primary", use_container_width=True, key="btn_cta_corp_home"):
@@ -2392,17 +2394,17 @@ Log in to your isolated Corporate Workspace or launch a <strong style="color:#0f
         elif _pub_tab == "About CLIC":
             a_left, a_right = st.columns([1.2, 1.3], gap="large")
             with a_left:
-                st.markdown("""<div style="background:linear-gradient(135deg,#064e3b,#0f172a); color:#ffffff; border-radius:12px; padding:28px; height:100%; border:1px solid #047857;">
+                st.markdown("""<div style="background:linear-gradient(135deg,#064e3b,#0f172a); color:#ffffff; border-radius:14px; padding:28px; height:100%; border:1px solid #047857;">
 <div style="font-size:12px; font-weight:800; color:#6ee7b7; letter-spacing:1px;">CLIMACTIO SERVICES PVT. LTD.</div>
 <h3 style="color:#ffffff; margin-top:8px;">23+ Years of Financial Audit &amp; ESG Assurance Leadership</h3>
-<p style="color:#e2e8f0; font-size:14px; line-height:1.65;">Under the leadership of Kaustav Dutta (FCA), Climactio pairs statutory audit rigor with quantitative carbon market intelligence across CBAM, CCTS, and ESG assurance.</p>
+<p style="color:#e2e8f0; font-size:14px; line-height:1.65;">Under the leadership of Kaustav Dutta (FCA), Climactio pairs statutory audit rigor with enterprise carbon compliance intelligence across CBAM, CCTS, and ESG assurance.</p>
 </div>""", unsafe_allow_html=True)
             with a_right:
                 st.markdown("### ABOUT CLIC")
-                st.write("CLIC covers all 9 core CCTS sectors (**Cement, Iron & Steel, Aluminium, Refining, Petrochemicals, Textiles, Pulp & Paper, Chlor-Alkali, and Fertiliser**).")
-                st.success("**1. Plant Inventory:** Lock audited emissions, operating months (1–12) & per-Reg-ID CCC balances.")
-                st.info("**2. Market Price Discovery:** Models national market clearing dynamics and P10–P90 price corridors across 248+ obligated facilities.")
-                st.warning("**3. Monthly Exchange Readiness:** Track monthly clearing ticks, tranche signals & 2030 crossovers.")
+                st.write("CLIC supports obligated entities across all **9 core CCTS sectors** (Cement, Iron & Steel, Aluminium, Refining, Petrochemicals, Textiles, Pulp & Paper, Chlor-Alkali, and Fertiliser).")
+                st.success("**1. Compliance Clarity:** Translate verified plant performance into clear financial exposure ranges.")
+                st.info("**2. Abatement & Treasury Planning:** Prioritize internal decarbonization options before entering exchange auctions.")
+                st.warning("**3. Exchange Readiness:** Track monthly market signals and 2030 compliance pathways in one workspace.")
 
         elif _pub_tab == "Services":
             st.markdown("#### Climactio Carbon Market Services")
@@ -2552,13 +2554,14 @@ if _ss("role") == "corp":
 
     fy27_demand_shock_pct = 0.0
     if is_sandbox:
+        _sbx_sec_lbl = str(my_base_plants["Sector"].iloc[0]) if ("Sector" in my_base_plants.columns and not my_base_plants.empty) else "Industrial"
         with st.sidebar.expander("🧪 Demo Sandbox Settings", expanded=True):
             st.text_input(
                 "Prospect Display Name (Optional)",
                 value=st.session_state.get("sbx_prospect_name", ""),
-                placeholder="e.g. ArcelorMittal Nippon Steel India",
+                placeholder=f"e.g. Sample {_sbx_sec_lbl} Entity",
                 key="sbx_prospect_name",
-                help="Customizes header & 7-Page PDF title for live client demos without altering data."
+                help="Customizes header & PDF title for live client demos without altering data."
             )
             st.checkbox(
                 "Add 2nd Surplus Plant (Demo No-Netting)",
@@ -2748,7 +2751,8 @@ if _ss("role") == "corp":
     if need_sim2:
         full_res_df = _ss("corp_full_res_df")
         peer_bank_factor = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
-        seller_bank_factor = max(0.0, 1.0 - float(seller_banking_pct) / 100.0)
+        eff_seller_bank_pct = 100.0 if float(banking_carry_pct) >= 100.0 else float(seller_banking_pct)
+        seller_bank_factor = max(0.0, 1.0 - eff_seller_bank_pct / 100.0)
         my_regs_sim2 = set(my_active_plants["Reg_Number"].astype(str))
         demand_vols = full_res_df["Expected_Purchases_Demand"].to_numpy(dtype=float).copy()
         if is_sandbox and fy27_demand_shock_pct > 0:
@@ -2882,6 +2886,7 @@ if _ss("role") == "corp":
             "n_plants": len(corp_effective_res),
             "compliance_year": int(compliance_yr),
             "banking_carry_pct": float(banking_carry_pct),
+            "seller_banking_pct": 100.0 if float(banking_carry_pct) >= 100.0 else float(seller_banking_pct),
             "raw_gross_demand": float(corp_my_summary.get("total_gross_demand", 0.0)) if corp_my_summary else 0.0,
             "raw_gross_supply": float(corp_my_summary.get("total_gross_supply", 0.0)) if corp_my_summary else 0.0,
             "total_gross_demand": float(corp_effective_res["Expected_Purchases_Demand"].sum()),
@@ -2955,7 +2960,7 @@ if _ss("role") == "corp":
         "🌱 3. 2030 Decarbonisation Roadmap",
         "⚡ 4. CCC Monte Carlo",
         "💰 5. Price Discovery & Exposure",
-        "📈 6. Market & Sector Analytics",
+        "📈 6. Sector Peer Ranking & Analytics",
         "🌍 7. CBAM Export Exposure",
         "📄 8. Commercial Advisory Report",
         "📋 9. Historical & CapEx Intake",
@@ -2988,7 +2993,8 @@ if _ss("role") == "corp":
         _p10_mcp_s = float(corp_price_summary.get("p10", _emcp_s)) if corp_price_summary else _emcp_s
         _p90_mcp_s = float(corp_price_summary.get("p90", _emcp_s)) if corp_price_summary else _emcp_s
         _fill_s = float(corp_price_summary.get("mkt_fill_rate", 1.0)) if corp_price_summary else 1.0
-        _sell_f = max(0.0, 1.0 - float(seller_banking_pct) / 100.0)
+        _eff_sb_s = 100.0 if float(banking_carry_pct) >= 100.0 else float(seller_banking_pct)
+        _sell_f = max(0.0, 1.0 - _eff_sb_s / 100.0)
         _pen_px_s = _emcp_s if _emcp_s > 0 else float(corp_price_cap)
         if corp_effective_res is None or corp_effective_res.empty:
             return pd.DataFrame()
@@ -3239,17 +3245,36 @@ if _ss("role") == "corp":
             _pen_hi_w = _buy_hi_w * (_p90_w if _p90_w > 0 else float(corp_price_cap)) * 2.0
 
             if abs(_buy_hi_w - _buy_lo_w) < 1.0 and abs(_sell_hi_w - _sell_lo_w) < 1.0 and (_buy_lo_w > 0 or _sell_lo_w > 0):
-                _ccc_val_str = f"Buy {_buy_lo_w:,.0f} | Sell {_sell_lo_w:,.0f}"
-                _ccc_sub_str = f"Verified Position • MCP Band ₹{_p10_w:,.0f}–₹{_p90_w:,.0f}"
+                _ccc_line1 = f"Buy: {_buy_lo_w:,.0f} CCC"
+                _ccc_line2 = f"Sell: {_sell_lo_w:,.0f} CCC"
+                _ccc_sub_str = f"Verified • MCP ₹{_p10_w:,.0f}–₹{_p90_w:,.0f}"
             else:
-                _ccc_val_str = f"Buy {_buy_lo_w:,.0f}–{_buy_hi_w:,.0f} | Sell {_sell_lo_w:,.0f}–{_sell_hi_w:,.0f}"
-                _ccc_sub_str = f"Net Range: {_p10_net_w:+,.0f} to {_p90_net_w:+,.0f} CCC"
+                _ccc_line1 = f"Buy: {_buy_lo_w:,.0f} – {_buy_hi_w:,.0f}"
+                _ccc_line2 = f"Sell: {_sell_lo_w:,.0f} – {_sell_hi_w:,.0f}"
+                _ccc_sub_str = f"Net: {_p10_net_w:+,.0f} to {_p90_net_w:+,.0f} CCC"
 
+            _k_style = "background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:14px 16px; min-height:118px; box-shadow:0 2px 6px rgba(15,23,42,0.04);"
             w1, w2, w3, w4 = st.columns(4)
-            w1.metric("CCC Demand / Supply Range (No Netting)", _ccc_val_str, _ccc_sub_str)
-            w2.metric("Market Clearing Price (P10–P90)", f"₹{_p10_w:,.0f} – ₹{_p90_w:,.0f}/CCC", f"Expected MCP: ₹{_emcp_w:,.0f}/CCC")
-            w3.metric("Financial Exposure (P10–P90)", f"₹{_cf_low_w/1e7:+,.2f} to ₹{_cf_high_w/1e7:+,.2f} Cr", f"Expected: ₹{_cf_exp_w/1e7:+,.2f} Cr")
-            w4.metric("2× Penalty Risk (Sec. 14A)", f"₹{_pen_lo_w/1e7:,.2f}–₹{_pen_hi_w/1e7:,.2f} Cr", f"Market Fill: {_fill_w*100:.1f}%")
+            w1.markdown(f"""<div style="{_k_style}">
+<div style="font-size:11.5px; font-weight:700; color:#475569; text-transform:uppercase;">CCC Range (No Netting)</div>
+<div style="font-size:16px; font-weight:800; color:#0f172a; margin-top:4px; line-height:1.3;">{_ccc_line1}<br>{_ccc_line2}</div>
+<div style="font-size:12px; font-weight:600; color:#047857; margin-top:4px;">{_ccc_sub_str}</div>
+</div>""", unsafe_allow_html=True)
+            w2.markdown(f"""<div style="{_k_style}">
+<div style="font-size:11.5px; font-weight:700; color:#475569; text-transform:uppercase;">Market Clearing Price</div>
+<div style="font-size:18px; font-weight:800; color:#0f172a; margin-top:6px;">₹{_p10_w:,.0f} – ₹{_p90_w:,.0f}</div>
+<div style="font-size:12px; font-weight:600; color:#047857; margin-top:6px;">Expected MCP: ₹{_emcp_w:,.0f}/CCC</div>
+</div>""", unsafe_allow_html=True)
+            w3.markdown(f"""<div style="{_k_style}">
+<div style="font-size:11.5px; font-weight:700; color:#475569; text-transform:uppercase;">Financial Exposure (P10–P90)</div>
+<div style="font-size:17px; font-weight:800; color:#0f172a; margin-top:6px;">₹{_cf_low_w/1e7:+,.2f} to ₹{_cf_high_w/1e7:+,.2f} Cr</div>
+<div style="font-size:12px; font-weight:600; color:#0284c7; margin-top:6px;">Expected: ₹{_cf_exp_w/1e7:+,.2f} Cr</div>
+</div>""", unsafe_allow_html=True)
+            w4.markdown(f"""<div style="{_k_style}">
+<div style="font-size:11.5px; font-weight:700; color:#475569; text-transform:uppercase;">2× Penalty Risk (Sec. 14A)</div>
+<div style="font-size:17px; font-weight:800; color:#b91c1c; margin-top:6px;">₹{_pen_lo_w/1e7:,.2f}–₹{_pen_hi_w/1e7:,.2f} Cr</div>
+<div style="font-size:12px; font-weight:600; color:#475569; margin-top:6px;">Market Fill Rate: {_fill_w*100:.1f}%</div>
+</div>""", unsafe_allow_html=True)
 
             st.caption(f"ℹ️ Seller Banking: **{seller_banking_pct:.0f}%** • Market Peer Banking: **{banking_carry_pct}%** • Unfilled shortfall risk: **₹{_unfilled_pen_w/1e7:,.2f} Cr** at **2× penalty** • Over/under-estimates across 248 peers tend to cancel out nationally.")
 
@@ -3310,15 +3335,15 @@ if _ss("role") == "corp":
             _comp_s4 = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
             _em_s4 = float((my_active_plants["Actual_Production"].fillna(0) * my_active_plants["Baseline_GEI"].fillna(0)).sum())
             _macc_s4 = compute_plant_macc_table(_comp_s4, _em_s4, macc_data, sector_emissions)
-            _pdf7 = generate_commercial_advisory_pdf(
-                display_comp, my_active_plants, corp_effective_res, corp_effective_summary,
-                corp_price_summary, corp_price_tick_df, corp_curves_df,
-                corp_sim_mcps, decarb_table, _macc_s4,
-                include_cbam=_cbam_opt_in, cbam_export_pct=_cbam_active_pct
+            _pdf_dyn = generate_dynamic_wizard_pdf(
+                display_comp, int(compliance_yr), _ex_r, corp_price_summary,
+                corp_curves_df, decarb_table, active_extras=_active_extras,
+                seller_banking_pct=float(seller_banking_pct), peer_banking_pct=float(banking_carry_pct),
+                cuf_shock_pct=float(cuf_shock_val), cbam_enabled=_cbam_opt_in, price_mode=corp_price_mode,
             )
             _pdf2 = generate_day1_readiness_pdf(display_comp, int(compliance_yr), _ex_r, corp_price_summary)
             d1, d2 = st.columns(2)
-            d1.download_button("📥 Download Board Report (PDF)", _pdf7, f"{comp}_CLIC_Board_Report.pdf", "application/pdf", type="primary", use_container_width=True, key="wiz_dl_pdf7")
+            d1.download_button("📥 Download Dynamic Board Report (PDF)", _pdf_dyn, f"{comp}_CLIC_Dynamic_Report.pdf", "application/pdf", type="primary", use_container_width=True, key="wiz_dl_pdf7")
             d2.download_button("📥 Download 2-Page Day-One Brief (PDF)", _pdf2, f"{comp}_DayOne_Brief.pdf", "application/pdf", type="secondary", use_container_width=True, key="wiz_dl_pdf2")
         else:
             st.warning("Run **🚀 Execute Simulation** in Step 3 first to enable PDF downloads.")
@@ -3988,11 +4013,17 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
                     st.session_state["corp_macc_table_state"].pop(f"{comp}_{compliance_yr}_{sel_reg}", None)
                     st.session_state["corp_sim2_sig"] = None
                     st.rerun()
-        with st.expander("🎛️ Continuous Utilization (0–100%) & Nested Sub-Factor Controls (TSR Fuel Cost / OPC Mandate Cap)", expanded=True):
-            nf1, nf2, nf3 = st.columns(3)
-            _tsr_fuel_inr = nf1.number_input("TSR / AFR Fuel Cost Override (₹/t RDF)", min_value=0.0, value=2400.0, step=100.0, key=f"tsr_fuel_{sel_reg}", help="Nested sub-factor: adjusts effective TSR/AFR abatement cost based on local RDF/biomass delivered price.")
-            _opc_cap_pct = nf2.slider("Govt / Tender OPC-to-LC3 Mandate Cap (%)", 0, 100, 100, step=5, key=f"opc_cap_{sel_reg}", help="Nested sub-factor: caps clinker substitution levers so mandatory tender OPC limits are never exceeded.")
-            _util_pct = nf3.slider("Overall Sub-MCP Lever Utilization (%)", 0, 100, 100, step=5, key=f"macc_util_{sel_reg}", help="Continuous 0–Max% adoption slider across selected levers for partial-year or phased CapEx.")
+        with st.expander("🎛️ Continuous Utilization (0–100%) & Sector Controls", expanded=True):
+            if str(sec).strip().lower() == "cement":
+                nf1, nf2, nf3 = st.columns(3)
+                _tsr_fuel_inr = nf1.number_input("TSR / AFR Fuel Cost Override (₹/t RDF)", min_value=0.0, value=2400.0, step=100.0, key=f"tsr_fuel_{sel_reg}", help="Nested sub-factor: adjusts effective TSR/AFR abatement cost based on local RDF/biomass delivered price.")
+                _opc_cap_pct = nf2.slider("Govt / Tender OPC-to-LC3 Mandate Cap (%)", 0, 100, 100, step=5, key=f"opc_cap_{sel_reg}", help="Nested sub-factor: caps clinker substitution levers so mandatory tender OPC limits are never exceeded.")
+                _util_pct = nf3.slider("Overall Sub-MCP Lever Utilization (%)", 0, 100, 100, step=5, key=f"macc_util_{sel_reg}", help="Continuous 0–Max% adoption slider across selected levers for partial-year or phased CapEx.")
+            else:
+                nf1, nf3 = st.columns(2)
+                _tsr_fuel_inr = nf1.number_input("Alternative Fuel / Energy Cost Override (₹/t)", min_value=0.0, value=2400.0, step=100.0, key=f"tsr_fuel_{sel_reg}", help="Adjusts fuel-switching abatement cost based on local delivered fuel price.")
+                _opc_cap_pct = 100
+                _util_pct = nf3.slider("Overall Sub-MCP Lever Utilization (%)", 0, 100, 100, step=5, key=f"macc_util_{sel_reg}", help="Continuous 0–Max% adoption slider across selected levers for partial-year or phased CapEx.")
             if not macc_table.empty and _util_pct < 100:
                 macc_table["Plant_Abatement_Capacity_tCO2"] = macc_table["Plant_Abatement_Capacity_tCO2"] * (_util_pct / 100.0)
             if not macc_table.empty and _opc_cap_pct < 100:
@@ -4009,6 +4040,7 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
 
         if not macc_table.empty:
             dcols = ["Adopt", "Utilization_Pct", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]
+            disp_cols = ["Adopt", "Utilization_Pct", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Effective_Potential_tCO2", "Cost_INR_tCO2", "Effective_Cost_INR"]
             if macc_state_key in macc_tbl_state and macc_tbl_state[macc_state_key]:
                 ms = pd.DataFrame(macc_tbl_state[macc_state_key])
             else:
@@ -4018,31 +4050,40 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
             for dc in dcols:
                 if dc not in ms.columns:
                     ms[dc] = 100.0 if dc == "Utilization_Pct" else 0.0
-            # Apply live sub-factor & overall utilization sliders consistently even when rows are cached
             if _util_pct < 100:
                 ms["Utilization_Pct"] = np.minimum(ms["Utilization_Pct"].fillna(100.0), float(_util_pct))
             if _opc_cap_pct < 100:
                 _ms_clink = ms["Lever"].astype(str).str.contains("clinker|opc|lc3|blend|slag|fly ash", case=False, na=False)
                 ms.loc[_ms_clink, "Utilization_Pct"] = np.minimum(ms.loc[_ms_clink, "Utilization_Pct"].fillna(100.0), float(_opc_cap_pct))
 
+            ms["Effective_Potential_tCO2"] = ms["Plant_Abatement_Capacity_tCO2"].fillna(0.0) * (ms["Utilization_Pct"].fillna(100.0).clip(0.0, 100.0) / 100.0)
+            ms["Effective_Cost_INR"] = ms["Effective_Potential_tCO2"] * ms["Cost_INR_tCO2"].fillna(0.0)
+
+            st.caption("💡 Edit **Adoption % (0–100%)** on any lever to scale its **Effective Potential** & **Effective Outlay** live (applies automatically—no Sealed Bid required).")
             macc_ed_key = f"corp_macc_ed_{macc_state_key}_{st.session_state[macc_ver_key]}"
             edited_macc = st.data_editor(
-                ms[dcols],
+                ms[disp_cols],
                 column_config={
                     "Adopt": st.column_config.CheckboxColumn("Adopt?", default=False),
-                    "Utilization_Pct": st.column_config.NumberColumn("Adoption % (0–100%)", min_value=0.0, max_value=100.0, step=5.0, format="%.0f%%", help="Continuous 0–100% slider/input for partial lever deployment."),
+                    "Utilization_Pct": st.column_config.NumberColumn("Adoption % (0–100%)", min_value=0.0, max_value=100.0, step=5.0, format="%.0f%%", help="Change % on any lever to immediately update Effective Potential, Effective Cost, and MACC Curve."),
                     "Lever": st.column_config.TextColumn("Abatement Technology / Action", disabled=True),
                     "Category": st.column_config.TextColumn("Category", disabled=True),
-                    "Plant_Abatement_Capacity_tCO2": st.column_config.NumberColumn("Max Potential (tCO₂)", min_value=0.0, format="%,.0f", step=1, help="Set to 0 if this technology is already exhausted so it does not impact projections."),
-                    "Cost_INR_tCO2": st.column_config.NumberColumn("Abatement Cost (₹/tCO₂)", format="₹%,.0f", step=10, help="Set to 0 if already expensed; negative costs indicate OpEx savings."),
+                    "Plant_Abatement_Capacity_tCO2": st.column_config.NumberColumn("Max Potential (tCO₂)", min_value=0.0, format="%,.0f", step=1, help="Set to 0 if already exhausted."),
+                    "Effective_Potential_tCO2": st.column_config.NumberColumn("Effective Potential (tCO₂)", format="%,.0f", disabled=True, help="Live scaled abatement = Max Potential × Adoption %."),
+                    "Cost_INR_tCO2": st.column_config.NumberColumn("Unit Cost (₹/tCO₂)", format="₹%,.0f", step=10),
+                    "Effective_Cost_INR": st.column_config.NumberColumn("Effective Cost (₹)", format="₹%,.0f", disabled=True, help="Live total cost = Effective Potential × Unit Cost."),
                 },
                 use_container_width=True, hide_index=True, key=macc_ed_key
             )
 
-            # Auto-persist live edits & auto-uncheck zero-potential exhausted rows so projections stay clean
+            # Auto-persist live edits: changing Utilization_Pct > 0 auto-adopts; 0 unchecks
             m_ed_state = st.session_state.get(macc_ed_key)
             if isinstance(m_ed_state, dict) and m_ed_state.get("edited_rows"):
                 edited_clean = edited_macc[dcols].copy()
+                for _ridx, _rchg in m_ed_state["edited_rows"].items():
+                    if "Utilization_Pct" in _rchg and "Adopt" not in _rchg:
+                        _uval = float(_rchg["Utilization_Pct"] or 0.0)
+                        edited_clean.at[int(_ridx), "Adopt"] = (_uval > 0.0)
                 zero_cap_mask = (edited_clean["Plant_Abatement_Capacity_tCO2"].fillna(0.0) <= 0.0) | (edited_clean["Utilization_Pct"].fillna(0.0) <= 0.0)
                 edited_clean.loc[edited_clean["Plant_Abatement_Capacity_tCO2"].fillna(0.0) <= 0.0, "Plant_Abatement_Capacity_tCO2"] = 0.0
                 edited_clean.loc[zero_cap_mask, "Adopt"] = False
@@ -4059,10 +4100,10 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
 
             st.subheader(
                 f"Marginal Abatement Cost Curve (MACC) — {sel_plant_name}",
-                help="Steps ordered from lowest to highest marginal cost (left to right). Width = annual CO2 abatement capacity (tCO2); height = marginal cost (₹/tCO2). Levers below the dashed orange Expected MCP line are economically cheaper than buying market credits."
+                help="Steps ordered from lowest to highest marginal cost (left to right). Width = Effective CO2 abatement capacity (tCO2 × Adoption %); height = marginal cost (₹/tCO2)."
             )
             cdf = edited_macc.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy()
-            widths = cdf["Plant_Abatement_Capacity_tCO2"].fillna(0).clip(lower=0).to_numpy(dtype=float)
+            widths = (cdf["Plant_Abatement_Capacity_tCO2"].fillna(0).clip(lower=0) * (cdf["Utilization_Pct"].fillna(100.0).clip(0.0, 100.0) / 100.0)).to_numpy(dtype=float)
             costs = cdf["Cost_INR_tCO2"].fillna(0).to_numpy(dtype=float)
             cum_r = np.cumsum(widths); cum_l = np.concatenate([[0.0], cum_r[:-1]])
             centers = (cum_l + cum_r) / 2.0
@@ -4151,6 +4192,11 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
         if _screen_mode == WIZARD_STEPS[1]:
             st.divider()
             if st.button("Next: 3️⃣ Execute, Bid & Results →", type="primary", use_container_width=True, key="wiz_s2_next"):
+                if not macc_table.empty and sel_abated > 0:
+                    st.session_state["corp_macc_overrides"][sel_reg] = sel_abated
+                    st.session_state["corp_macc_cost_overrides"][sel_reg] = abate_cost
+                    st.session_state["corp_macc_table_state"][macc_state_key] = edited_macc[dcols].to_dict("records")
+                    st.session_state["corp_sim2_sig"] = None
                 st.session_state["_wiz_nav_next"] = WIZARD_STEPS[2]
                 st.rerun()
 
@@ -4552,43 +4598,8 @@ Power exchanges (`PXIL / IEX`) aggregate sell offers (ascending) and buy bids (d
                 )
 
             st.subheader(
-                "2️⃣ Plant-Level Cashflow & Financial Exposure Ledger",
-                help="Facility-by-facility breakdown of Baseline/Target/Projected GEI, internal MACC abatement & cost/savings, CCC Range (P10–P90), Total Cashflow (Market + MACC), and Section 14A 2x Penalty."
-            )
-            _t5_tbl = _build_exec_audit_df()
-            if not _t5_tbl.empty:
-                st.dataframe(
-                    _t5_tbl[[
-                        "Reg_Number", "Plant", "Baseline_GEI", "Target_GEI", "Mode_GEI",
-                        "Expected_Purchases_Demand", "Expected_Credits_Surplus",
-                        "MACC_Abated_tCO2", "MACC_Cost_INR", "CCC_Range_Str",
-                        "Total_Cashflow_Cr", "Cashflow_Range_Str", "Statutory_Penalty_Cr"
-                    ]].rename(columns={
-                        "Reg_Number": "Reg ID",
-                        "Plant": "Installation",
-                        "Baseline_GEI": "Baseline Intensity (2024)",
-                        "Target_GEI": f"Target Intensity ({compliance_yr})",
-                        "Mode_GEI": f"Mode GEI ({compliance_yr})",
-                        "Expected_Purchases_Demand": "Buy CCCs",
-                        "Expected_Credits_Surplus": "Surplus CCCs",
-                        "MACC_Abated_tCO2": "MACC Abated (t)",
-                        "MACC_Cost_INR": "MACC Cost / (OpEx Gain) (₹)",
-                        "CCC_Range_Str": "CCC Range (P10 to P90)",
-                        "Total_Cashflow_Cr": "Net Cashflow incl. MACC (₹ Cr)",
-                        "Cashflow_Range_Str": "Cashflow Range (P10 to P90)",
-                        "Statutory_Penalty_Cr": "2x Penalty (₹ Cr)",
-                    }).style.format({
-                        "Baseline Intensity (2024)": "{:.4f}", f"Target Intensity ({compliance_yr})": "{:.4f}", f"Mode GEI ({compliance_yr})": "{:.4f}",
-                        "Buy CCCs": "{:,.0f}", "Surplus CCCs": "{:,.0f}",
-                        "MACC Abated (t)": "{:,.0f}", "MACC Cost / (OpEx Gain) (₹)": "₹{:,.0f}",
-                        "Net Cashflow incl. MACC (₹ Cr)": "₹{:+,.2f} Cr", "2x Penalty (₹ Cr)": "₹{:,.2f} Cr",
-                    }),
-                    use_container_width=True, hide_index=True
-                )
-
-            st.subheader(
-                "3️⃣ Market Clearing & Treasury Execution Charts",
-                help="Interactive exchange clearing curves, confidence intervals, variance drivers, and procurement execution windows. Click (?) on any chart header for explanation."
+                "2️⃣ Market Clearing & Treasury Execution Charts",
+                help="Interactive exchange clearing curves, confidence intervals, variance drivers, and procurement execution windows. (Full plant-level ledger is in Tab 0 Executive Summary.)"
             )
 
             if corp_curves_df is not None:
@@ -4705,32 +4716,36 @@ CCCs clear across all regulated Indian Designated Consumer sectors combined (`Ce
                       delta="Cleaner than peers" if avg_my_bgei < avg_sec_bgei else "Higher intensity than peers", delta_color="inverse",
                       help="Negative (-) percentage indicates your fleet operates at lower carbon intensity than sector peers.")
 
-            # Sector Peer Leaderboard & Bullet Chart (Public BEE Gazette + Anonymized Outside-In Projections)
+            # Sector Peer Leaderboard (Privacy-Safe: Ranks & Top/Bottom 5 WITHOUT Competitor Numbers)
             _lb = build_sector_peer_leaderboard(corp_full_res_df, comp_sec, set(my_active_plants["Reg_Number"].astype(str)))
             if not _lb.get("empty", True):
                 st.divider()
-                st.subheader(f"🏆 {comp_sec} Sector Peer Leaderboard & Band Position", help="Compares your facilities against public BEE Gazette sector ranges (Min/Median/Max) without exposing private competitor inputs.")
-                lc1, lc2, lc3 = st.columns(3)
-                lc1.metric("Baseline GEI Range (Best ↔ Worst)", f"{_lb['b_min']:.4f} ↔ {_lb['b_max']:.4f}", f"Sector Median: {_lb['b_med']:.4f}")
-                lc2.metric("BEE Target Cut % (Lightest ↔ Toughest)", f"{_lb['cut_min']:.2f}% ↔ {_lb['cut_max']:.2f}%", f"Median Cut: {_lb['cut_med']:.2f}%")
-                lc3.metric("Sector Facilities Benchmarked", f"{_lb['n_peers']}", "Public Gazette + CLIC Outside-In")
+                st.subheader(f"🏆 {comp_sec} Sector Peer Ranking & Band Position", help="Shows your plant's rank within the sector and Top 5 / Bottom 5 performers without exposing any competitor numbers.")
 
-                # Bullet Chart (Worst Red -> Median Grey -> Best Green)
-                fig_b = go.Figure()
-                fig_b.add_trace(go.Bar(y=["Sector GEI Band"], x=[_lb["b_med"] - _lb["b_min"]], base=[_lb["b_min"]], orientation="h", name="Cleanest Half (Best→Med)", marker_color="#a7f3d0"))
-                fig_b.add_trace(go.Bar(y=["Sector GEI Band"], x=[_lb["b_max"] - _lb["b_med"]], base=[_lb["b_med"]], orientation="h", name="Higher-Intensity Half (Med→Worst)", marker_color="#fecaca"))
-                for _, _or in _lb["own_df"].iterrows():
-                    fig_b.add_trace(go.Scatter(x=[float(_or["Baseline_GEI"])], y=["Sector GEI Band"], mode="markers+text", name=str(_or["Reg_Number"]), text=[str(_or["Reg_Number"])], textposition="top center", marker=dict(size=12, color="#0f172a", symbol="diamond")))
-                fig_b.update_layout(barmode="stack", title=f"{comp_sec} Baseline GEI Position (Best ← Median → Worst)", xaxis_title="Baseline GEI (tCO₂e/t)", template=get_plotly_template(), height=220, margin=dict(t=40, b=25))
-                st.plotly_chart(fig_b, use_container_width=True)
+                # Compute exact sector rank of user's own plants by Baseline GEI (lowest GEI = Rank #1)
+                _sec_rank_df = corp_full_res_df[
+                    (corp_full_res_df["Sector"].astype(str).str.lower() == str(comp_sec).lower()) &
+                    (corp_full_res_df["Baseline_GEI"].fillna(0) > 0)
+                ].sort_values("Baseline_GEI", ascending=True).reset_index(drop=True)
+                _n_sec_tot = len(_sec_rank_df)
+                _own_ranks = []
+                for _ri, _rr in _sec_rank_df.iterrows():
+                    if str(_rr["Reg_Number"]) in set(my_active_plants["Reg_Number"].astype(str)):
+                        _own_ranks.append(f"{_rr['Plant']} ({_rr['Reg_Number']}): **Rank #{_ri + 1} of {_n_sec_tot}**")
+                if _own_ranks:
+                    st.success("🏅 **Your Facility Sector Rankings (1 = Cleanest Intensity):** " + " • ".join(_own_ranks))
 
                 t_c1, t_c2 = st.columns(2)
                 with t_c1:
-                    st.markdown("**🟢 Top 5 Cleanest Plants (Lowest Baseline GEI)**")
-                    st.dataframe(_lb["top5_cleanest"].style.format({"Baseline GEI (BEE)": "{:.4f}", "Target GEI (BEE)": "{:.4f}", "Required Cut %": "{:.2f}%", "CLIC Outside-In Net CCC": "{:+,.0f}"}), use_container_width=True, hide_index=True)
+                    st.markdown("**🟢 Top 5 Cleanest Performers (No Competitor Numbers)**")
+                    _t5_disp = _lb["top5_cleanest"][["Facility (Anonymized)"]].copy()
+                    _t5_disp.insert(0, "Sector Rank", [f"#{i}" for i in range(1, len(_t5_disp) + 1)])
+                    st.dataframe(_t5_disp, use_container_width=True, hide_index=True)
                 with t_c2:
-                    st.markdown("**🔴 Bottom 5 Highest-Intensity Plants**")
-                    st.dataframe(_lb["bottom5_highest"].style.format({"Baseline GEI (BEE)": "{:.4f}", "Target GEI (BEE)": "{:.4f}", "Required Cut %": "{:.2f}%", "CLIC Outside-In Net CCC": "{:+,.0f}"}), use_container_width=True, hide_index=True)
+                    st.markdown("**🔴 Bottom 5 Highest-Intensity Performers (No Competitor Numbers)**")
+                    _b5_disp = _lb["bottom5_highest"][["Facility (Anonymized)"]].copy()
+                    _b5_disp.insert(0, "Sector Rank", [f"#{max(1, _n_sec_tot - i)}" for i in range(len(_b5_disp))])
+                    st.dataframe(_b5_disp, use_container_width=True, hide_index=True)
         else:
             _render_sim_pending_prompt("tab6")
 

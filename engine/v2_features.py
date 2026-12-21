@@ -96,6 +96,10 @@ def apply_price_mode_override(
         ps["price_mode"] = PRICE_MODE_MANUAL
         return ps, price_tick_df
     if price_mode == PRICE_MODE_HYBRID:
+        if float(ps.get("total_base_supply", 0.0) or 0.0) <= 0.0 or float(ps.get("expected_mcp", 0.0) or 0.0) <= 0.0:
+            ps["expected_mcp"] = ps["p10"] = ps["p50"] = ps["p90"] = 0.0
+            ps["price_mode"] = PRICE_MODE_HYBRID
+            return ps, price_tick_df
         anchor = float(max(price_floor, min(price_cap, manual_price_inr)))
         orig_mcp = float(ps.get("expected_mcp", anchor) or anchor)
         shift = anchor - orig_mcp
@@ -302,5 +306,157 @@ def generate_day1_readiness_pdf(
         ax2.text(6, 14.5, "Contact: Kaustav Dutta | kaustav@climactio.in | +91 86603 10017 | Climactio Services Pvt. Ltd.", color="#0F172A", fontsize=8.5, fontweight="bold")
         pdf.savefig(fig2)
         plt.close(fig2)
+
+    return buf.getvalue()
+
+
+def generate_dynamic_wizard_pdf(
+    company_name: str,
+    compliance_year: int,
+    audit_df: pd.DataFrame,
+    price_summary: dict,
+    curves_df: Optional[pd.DataFrame],
+    decarb_df: Optional[pd.DataFrame],
+    active_extras: Optional[List[str]] = None,
+    seller_banking_pct: float = 0.0,
+    peer_banking_pct: float = 0.0,
+    cuf_shock_pct: float = 0.0,
+    cbam_enabled: bool = False,
+    price_mode: str = PRICE_MODE_DISCOVERY,
+) -> bytes:
+    """Dynamic Step 1-4 Board Report: prints Core Steps 1-4 by default and appends optional module pages only when active."""
+    buf = io.BytesIO()
+    emcp = float((price_summary or {}).get("expected_mcp", 0.0) or 0.0)
+    p10_px = float((price_summary or {}).get("p10", emcp) or emcp)
+    p90_px = float((price_summary or {}).get("p90", emcp) or emcp)
+    fill_r = float((price_summary or {}).get("mkt_fill_rate", 1.0) or 1.0)
+
+    buy_lo = buy_hi = sell_lo = sell_hi = 0.0
+    if audit_df is not None and not audit_df.empty:
+        _def = audit_df[audit_df["Mean_Net_Position_CCC"] < 0]
+        _sup = audit_df[audit_df["Mean_Net_Position_CCC"] >= 0]
+        buy_lo = float(np.maximum(0.0, -_def["P90_Net_Position"]).sum())
+        buy_hi = float(np.maximum(0.0, -_def["P10_Net_Position"]).sum())
+        sell_lo = float(np.maximum(0.0, _sup["P10_Net_Position"]).sum())
+        sell_hi = float(np.maximum(0.0, _sup["P90_Net_Position"]).sum())
+
+    tot_cf = float(audit_df["Total_Cashflow_Expected_INR"].sum()) if (audit_df is not None and not audit_df.empty) else 0.0
+    tot_low = float(audit_df["Total_Cashflow_Low_INR"].sum()) if (audit_df is not None and not audit_df.empty) else tot_cf
+    tot_high = float(audit_df["Total_Cashflow_High_INR"].sum()) if (audit_df is not None and not audit_df.empty) else tot_cf
+    tot_pen = float(audit_df["Statutory_Penalty_INR"].sum()) if (audit_df is not None and not audit_df.empty) else 0.0
+
+    extras_list = list(active_extras or [])
+    has_extras = len(extras_list) > 0
+    total_pages = 3 if has_extras else 2
+
+    with PdfPages(buf) as pdf:
+        # PAGE 1: Core Executive Summary & Per-Reg-ID Range Table
+        fig1 = plt.figure(figsize=(11.69, 8.27))
+        ax = fig1.add_axes([0, 0, 1, 1])
+        ax.axis("off")
+        ax.set_xlim(0, 100)
+        ax.set_ylim(0, 100)
+
+        ax.add_patch(patches.Rectangle((0, 88), 100, 12, facecolor="#064E3B"))
+        ax.text(4, 95, f"CLIC COMPLIANCE & EXPOSURE REPORT  •  {company_name.upper()}", color="#FFFFFF", fontsize=14.5, fontweight="bold")
+        scope_txt = "Core Steps 1-4" + (f" + {', '.join(extras_list)}" if has_extras else " (Clean Core Only)")
+        ax.text(4, 90.5, f"Cycle {compliance_year}  |  Scope: {scope_txt}  |  Page 1 of {total_pages}", color="#A7F3D0", fontsize=9)
+
+        cards = [
+            ("CCC RANGE (NO NETTING)", f"Buy {buy_lo:,.0f}-{buy_hi:,.0f}", f"Sell {sell_lo:,.0f}-{sell_hi:,.0f} CCC"),
+            ("MARKET CLEARING PRICE", f"Rs {p10_px:,.0f} - Rs {p90_px:,.0f}", f"Expected MCP: Rs {emcp:,.0f}/CCC"),
+            ("FINANCIAL EXPOSURE (P10-P90)", f"Rs {tot_low/1e7:+,.2f} to {tot_high/1e7:+,.2f} Cr", f"Expected: Rs {tot_cf/1e7:+,.2f} Cr"),
+            ("2x PENALTY RISK (SEC. 14A)", f"Rs {tot_pen/1e7:,.2f} Cr", f"Market Fill Rate: {fill_r*100:.1f}%"),
+        ]
+        for i, (t, v, s) in enumerate(cards):
+            x = 4 + i * 23.5
+            ax.add_patch(patches.Rectangle((x, 72), 22, 13, facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=1))
+            ax.text(x + 1.1, 82, t, color="#64748B", fontsize=7.5, fontweight="bold")
+            ax.text(x + 1.1, 77.5, v, color="#0F172A", fontsize=10.5, fontweight="bold")
+            ax.text(x + 1.1, 73.8, s, color="#059669", fontsize=7.5)
+
+        ax.text(4, 67, "FACILITY REG-ID STANDING (RANGE-ONLY • NO INTER-PLANT NETTING)", color="#0F172A", fontsize=10, fontweight="bold")
+        y = 63
+        ax.add_patch(patches.Rectangle((4, y - 1), 92, 4, facecolor="#0F172A"))
+        for cx, h in [(5, "Reg ID"), (20, "Plant"), (46, "Mode vs Target"), (61, "CCC Range (P10-P90)"), (81, "Cashflow Range")]:
+            ax.text(cx, y + 0.5, h, color="#FFFFFF", fontsize=8, fontweight="bold")
+        y -= 4.2
+        if audit_df is not None and not audit_df.empty:
+            for _, r in audit_df.head(10).iterrows():
+                ax.text(5, y, str(r.get("Reg_Number", "")), color="#0F172A", fontsize=8)
+                ax.text(20, y, str(r.get("Plant", ""))[:26], color="#334155", fontsize=8)
+                ax.text(46, y, f"{float(r.get('Mode_GEI', 0)):.4f} vs {float(r.get('Target_GEI', 0)):.4f}", color="#334155", fontsize=8)
+                ax.text(61, y, str(r.get("CCC_Range_Str", "")), color="#0F172A", fontsize=7.8, fontweight="bold")
+                ax.text(81, y, str(r.get("Cashflow_Range_Str", "")), color="#0F172A", fontsize=7.8, fontweight="bold")
+                y -= 3.8
+
+        ax.add_patch(patches.Rectangle((4, 5), 92, 7, facecolor="#ECFDF5", edgecolor="#A7F3D0", lw=1))
+        ax.text(6, 8.5, f"Assumptions: Seller Banking {seller_banking_pct:.0f}% | Peer Banking {peer_banking_pct:.0f}% | Price Mode: {price_mode} | Contact: kaustav@climactio.in", color="#064E3B", fontsize=8.2, fontweight="bold")
+        pdf.savefig(fig1)
+        plt.close(fig1)
+
+        # PAGE 2: Equilibrium Curve & 2030 Two-Line Trajectory
+        fig2 = plt.figure(figsize=(11.69, 8.27))
+        fig2.suptitle(f"MARKET EQUILIBRIUM & 2030 OUTLOOK  •  {company_name.upper()}  (Page 2 of {total_pages})", fontsize=12, fontweight="bold", color="#064E3B", y=0.96)
+        ax_l = fig2.add_axes([0.07, 0.14, 0.40, 0.72])
+        if curves_df is not None and not curves_df.empty and "Price_Tick_INR" in curves_df.columns:
+            ax_l.plot(curves_df["Price_Tick_INR"], curves_df["Avg_Demand"], color="#0284c7", lw=2.5, label="Market Buy Demand")
+            ax_l.plot(curves_df["Price_Tick_INR"], curves_df["Avg_Supply"], color="#dc2626", lw=2.5, label="Market Sell Supply")
+            ax_l.axvline(emcp, color="#059669", ls="--", lw=1.8, label=f"Expected MCP Rs {emcp:,.0f}")
+            ax_l.legend(fontsize=8)
+        ax_l.set_title("National CCC Supply vs. Demand", fontsize=10, fontweight="bold")
+        ax_l.set_xlabel("Price (Rs / CCC)", fontsize=8.5)
+        ax_l.set_ylabel("Volume (CCCs)", fontsize=8.5)
+        ax_l.grid(True, alpha=0.25)
+
+        ax_r = fig2.add_axes([0.55, 0.14, 0.40, 0.72])
+        if decarb_df is not None and not decarb_df.empty:
+            yrs = ["2024", "2025", "2026", "2027", "2028", "2029", "2030"]
+            bee_l = [
+                float(decarb_df["2024_Base"].mean()), float(decarb_df["2025_Mid"].mean()), float(decarb_df["2026_Target"].mean()),
+                float(decarb_df.get("Target_2027", decarb_df["2027_Proj"]).mean()), float(decarb_df.get("Target_2028", decarb_df["2028_Proj"]).mean()),
+                float(decarb_df.get("Target_2029", decarb_df["2029_Proj"]).mean()), float(decarb_df["2030_Target"].mean()),
+            ]
+            ops_l = [
+                float(decarb_df["2024_Base"].mean()), float(decarb_df["2025_Mid"].mean()), float(decarb_df["Current_Actual_Proj_GEI"].mean()),
+                float(decarb_df.get("Proj_GEI_2027", decarb_df["2027_Proj"]).mean()), float(decarb_df.get("Proj_GEI_2028", decarb_df["2028_Proj"]).mean()),
+                float(decarb_df.get("Proj_GEI_2029", decarb_df["2029_Proj"]).mean()), float(decarb_df.get("Proj_GEI_2030", decarb_df["2030_Target"]).mean()),
+            ]
+            ax_r.plot(yrs, bee_l, "o--", color="#dc2626", lw=2.2, label="BEE Statutory Target")
+            ax_r.plot(yrs, ops_l, "o-", color="#059669", lw=2.2, label="Company Trajectory")
+            ax_r.legend(fontsize=8)
+        ax_r.set_title("2024-2030 GEI Trajectory", fontsize=10, fontweight="bold")
+        ax_r.set_ylabel("tCO2 / t", fontsize=8.5)
+        ax_r.grid(True, alpha=0.25)
+        pdf.savefig(fig2)
+        plt.close(fig2)
+
+        # PAGE 3 (CONDITIONAL): Appended ONLY when optional sidebar levers were actively used
+        if has_extras:
+            fig3 = plt.figure(figsize=(11.69, 8.27))
+            ax3 = fig3.add_axes([0, 0, 1, 1])
+            ax3.axis("off")
+            ax3.set_xlim(0, 100)
+            ax3.set_ylim(0, 100)
+            ax3.add_patch(patches.Rectangle((0, 88), 100, 12, facecolor="#0F172A"))
+            ax3.text(4, 95, f"ACTIVE OPTIONAL MODULES & STRESS TESTS  •  {company_name.upper()}", color="#FFFFFF", fontsize=14, fontweight="bold")
+            ax3.text(4, 90.5, f"Conditionally Appended Sections  |  Page 3 of {total_pages}", color="#94A3B8", fontsize=9)
+            yy = 78
+            if seller_banking_pct > 0:
+                ax3.text(5, yy, f"• Seller Banking Holdback: {seller_banking_pct:.0f}% of company surplus withheld from spot exchange sales.", color="#0F172A", fontsize=10.5)
+                yy -= 7
+            if peer_banking_pct > 0:
+                ax3.text(5, yy, f"• Market Peer Banking: {peer_banking_pct:.0f}% competitor surplus hoarding applied (Fill Rate: {fill_r*100:.1f}%).", color="#0F172A", fontsize=10.5)
+                yy -= 7
+            if cuf_shock_pct != 0:
+                ax3.text(5, yy, f"• Sector CUF Shock: {cuf_shock_pct:+.0f}% capacity utilization stress applied across production volumes.", color="#0F172A", fontsize=10.5)
+                yy -= 7
+            if cbam_enabled:
+                ax3.text(5, yy, "• EU/UK CBAM Export Shield: Active (Article 9 domestic CCTS deduction enabled).", color="#0F172A", fontsize=10.5)
+                yy -= 7
+            if price_mode != PRICE_MODE_DISCOVERY:
+                ax3.text(5, yy, f"• Custom Price Mode: {price_mode} (Expected MCP: Rs {emcp:,.0f}/CCC).", color="#0F172A", fontsize=10.5)
+            pdf.savefig(fig3)
+            plt.close(fig3)
 
     return buf.getvalue()
