@@ -4007,22 +4007,9 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
                     for _, _gr in _g_pow.iterrows():
                         st.caption(f"• **{_gr['Lever']}** — {_gr['Plant_Abatement_Capacity_tCO2']:,.0f} t @ ₹{_gr['Cost_INR_tCO2']:,.0f}/t")
             with _gc4:
-                if st.button("🧹 Zero Already-Commissioned Tech", use_container_width=True, key=f"btn_zero_comm_{sel_reg}", help="Zeroes out Potential (0 tCO₂) and Cost (₹0) for checked/commissioned levers—or all levers if none checked—so they do not impact projections."):
+                if st.button("🔄 Reset MACC to Benchmark", use_container_width=True, key=f"btn_zero_comm_{sel_reg}", help="Restores all levers for this plant back to the default CEEW/NITI Aayog benchmark (unchecked, 100% max potential)."):
                     _zk = f"{comp}_{compliance_yr}_{sel_reg}"
-                    _z_list = st.session_state["corp_macc_table_state"].get(_zk)
-                    if _z_list:
-                        _zdf = pd.DataFrame(_z_list)
-                    else:
-                        _zdf = macc_table.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy()
-                        _zdf["Adopt"] = False
-                        _zdf["Utilization_Pct"] = 100.0
-                    _has_chk = bool((_zdf["Adopt"] == True).any()) if "Adopt" in _zdf.columns else False
-                    _zmask = (_zdf["Adopt"] == True) if _has_chk else pd.Series(True, index=_zdf.index)
-                    _zdf.loc[_zmask, "Plant_Abatement_Capacity_tCO2"] = 0.0
-                    _zdf.loc[_zmask, "Cost_INR_tCO2"] = 0.0
-                    _zdf.loc[_zmask, "Utilization_Pct"] = 0.0
-                    _zdf.loc[_zmask, "Adopt"] = False
-                    st.session_state["corp_macc_table_state"][_zk] = _zdf[["Adopt", "Utilization_Pct", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]].to_dict("records")
+                    st.session_state["corp_macc_table_state"].pop(_zk, None)
                     st.session_state["corp_macc_overrides"][sel_reg] = 0.0
                     st.session_state["corp_macc_cost_overrides"][sel_reg] = 0.0
                     st.session_state[f"corp_macc_ver_{_zk}"] = st.session_state.get(f"corp_macc_ver_{_zk}", 0) + 1
