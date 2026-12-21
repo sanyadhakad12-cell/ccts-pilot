@@ -304,7 +304,7 @@ def generate_day1_readiness_pdf(
         ax2.axis("off"); ax2.set_xlim(0, 100); ax2.set_ylim(0, 100)
         _chrome(ax2, f"TIERED EXPOSURE & BOARD ACTION PLAN  •  {company_name.upper()}", f"P10–P90 Risk Guardrails, MACC Economics & Treasury Execution  |  Cycle {compliance_year}", 2)
 
-        ax2.text(4, 83.5, "3. TIERED FINANCIAL EXPOSURE SCENARIOS (P10 / P50 / P90)", color="#064E3B", fontsize=10, fontweight="bold")
+        ax2.text(4, 85.2, "3. TIERED FINANCIAL EXPOSURE SCENARIOS (P10 / P50 / P90)", color="#064E3B", fontsize=10, fontweight="bold", va="center", zorder=4)
         tiers = [
             ("CONSERVATIVE (ADVERSE P10)", f"INR {tot_low/1e7:+,.2f} Cr", f"Adverse balance @ P90 MCP (INR {p90_px:,.0f}/CCC)", "#FEF2F2", "#B91C1C"),
             ("BASE CASE (MEDIAN P50)", f"INR {tot_cf/1e7:+,.2f} Cr", f"Base balance @ Expected MCP (INR {emcp:,.0f}/CCC)", "#F0F9FF", "#0284C7"),
@@ -312,30 +312,30 @@ def generate_day1_readiness_pdf(
         ]
         for i, (t, v, s, bg, fg) in enumerate(tiers):
             x = 4 + i * 31.5
-            ax2.add_patch(plt.Rectangle((x, 65.5), 29.5, 15.5, facecolor=bg, edgecolor="#CBD5E1", lw=1))
-            ax2.add_patch(plt.Rectangle((x, 80.2), 29.5, 0.8, facecolor=fg))
-            ax2.text(x + 1.5, 77.2, t, color=fg, fontsize=8.5, fontweight="bold")
-            ax2.text(x + 1.5, 72.0, v, color="#0F172A", fontsize=13.5, fontweight="bold")
-            ax2.text(x + 1.5, 67.8, s, color="#475569", fontsize=7.8)
+            ax2.add_patch(plt.Rectangle((x, 67.0), 29.5, 15.5, facecolor=bg, edgecolor="#CBD5E1", lw=1, zorder=2))
+            ax2.add_patch(plt.Rectangle((x, 81.7), 29.5, 0.8, facecolor=fg, zorder=3))
+            ax2.text(x + 1.5, 79.2, t, color=fg, fontsize=8.3, fontweight="bold", va="center", zorder=4)
+            ax2.text(x + 1.5, 74.2, v, color="#0F172A", fontsize=13.5, fontweight="bold", va="center", zorder=4)
+            ax2.text(x + 1.5, 69.5, s, color="#475569", fontsize=7.5, va="center", zorder=4)
 
-        ax2.add_patch(plt.Rectangle((4, 31.5), 92, 30.0, facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=1))
-        ax2.text(6, 58.0, "4. POINT-WISE RECOMMENDED TREASURY & COMPLIANCE ACTIONS", color="#0F172A", fontsize=10, fontweight="bold")
+        ax2.add_patch(plt.Rectangle((4, 27.0), 92, 35.5, facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=1, zorder=2))
+        ax2.text(6, 59.0, "4. POINT-WISE RECOMMENDED TREASURY & COMPLIANCE ACTIONS", color="#0F172A", fontsize=10, fontweight="bold", va="center", zorder=4)
         steps = [
-            "1. Lock Audited Plant Actuals: Confirm Operating Months (1–12), Verified Emissions & any Pending Baseline units in CLIC Step 1.",
+            "1. Lock Audited Plant Actuals: Confirm Operating Months (1–12), Verified Emissions & Pending Baseline units in CLIC Step 1.",
             f"2. Execute Sub-MCP Abatement First: Active internal MACC savings modeled at INR {macc_savings_inr/1e7:,.2f} Cr vs. spot credit purchases.",
             f"3. Set Exchange Limit-Order Ceiling: Cap buy bids at INR {p90_px:,.0f}/CCC (P90 Safe Ceiling) across Q1 (35%), Q2 (35%) & Q3 (30%) tranches.",
             "4. Manage Banking vs. Liquidity: Surplus Reg IDs should calibrate Seller Banking % against expected 2027–2030 target tightening.",
             "5. Track Monthly Clearing Ticks: Log each monthly exchange MCP & Bid-Ask ratio in CLIC to adjust procurement pacing dynamically.",
         ]
-        yy = 53.0
+        yy = 53.5
         for st_line in steps:
-            ax2.text(6, yy, st_line, color="#1E293B", fontsize=8.8)
-            yy -= 4.5
+            ax2.text(6, yy, st_line, color="#1E293B", fontsize=8.4, va="center", zorder=4)
+            yy -= 5.2
 
-        ax2.add_patch(plt.Rectangle((4, 10.0), 92, 17.5, facecolor="#ECFDF5", edgecolor="#A7F3D0", lw=1))
-        ax2.text(6, 24.0, "5. PHASE 2 COMMERCIAL STRUCTURING & ADVISORY SUPPORT", color="#065F46", fontsize=9.8, fontweight="bold")
-        ax2.text(6, 19.8, "• Bilateral Forward ERPAs & Off-Take Contracts   • Zero-Cost Collars   • Scope 2 RE+BESS PPA Arbitrage   • EU/UK CBAM Art. 9 Defense", color="#064E3B", fontsize=8.4)
-        ax2.text(6, 13.5, "Advisory Desk: Kaustav Dutta (FCA)  |  kaustav@climactio.in  |  +91 86603 10017  |  Climactio Services Pvt. Ltd., Bangalore", color="#0F172A", fontsize=8.3, fontweight="bold")
+        ax2.add_patch(plt.Rectangle((4, 9.0), 92, 14.5, facecolor="#ECFDF5", edgecolor="#A7F3D0", lw=1, zorder=2))
+        ax2.text(6, 20.2, "5. PHASE 2 COMMERCIAL STRUCTURING & ADVISORY SUPPORT", color="#065F46", fontsize=9.5, fontweight="bold", va="center", zorder=4)
+        ax2.text(6, 16.0, "• Bilateral Forward ERPAs & Off-Take Contracts   • Zero-Cost Collars   • Scope 2 RE+BESS PPA Arbitrage   • EU/UK CBAM Art. 9 Defense", color="#064E3B", fontsize=8.1, va="center", zorder=4)
+        ax2.text(6, 11.5, "Advisory Desk: Kaustav Dutta (FCA)  |  kaustav@climactio.in  |  +91 86603 10017  |  Climactio Services Pvt. Ltd., Bangalore", color="#0F172A", fontsize=8.1, fontweight="bold", va="center", zorder=4)
         pdf.savefig(fig2)
         plt.close(fig2)
 
