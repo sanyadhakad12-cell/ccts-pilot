@@ -4007,32 +4007,27 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
                     for _, _gr in _g_pow.iterrows():
                         st.caption(f"• **{_gr['Lever']}** — {_gr['Plant_Abatement_Capacity_tCO2']:,.0f} t @ ₹{_gr['Cost_INR_tCO2']:,.0f}/t")
             with _gc4:
-                if st.button("🧹 Zero Already-Commissioned Tech", use_container_width=True, key=f"btn_zero_comm_{sel_reg}", help="Turns off all completed/exhausted projects for this plant (Potential = 0, Cost = 0) in 1 click."):
+                if st.button("🧹 Zero Already-Commissioned Tech", use_container_width=True, key=f"btn_zero_comm_{sel_reg}", help="Zeroes out Potential (0 tCO₂) and Cost (₹0) for checked/commissioned levers—or all levers if none checked—so they do not impact projections."):
+                    _zk = f"{comp}_{compliance_yr}_{sel_reg}"
+                    _z_list = st.session_state["corp_macc_table_state"].get(_zk)
+                    if _z_list:
+                        _zdf = pd.DataFrame(_z_list)
+                    else:
+                        _zdf = macc_table.sort_values("Cost_INR_tCO2").reset_index(drop=True).copy()
+                        _zdf["Adopt"] = False
+                        _zdf["Utilization_Pct"] = 100.0
+                    _has_chk = bool((_zdf["Adopt"] == True).any()) if "Adopt" in _zdf.columns else False
+                    _zmask = (_zdf["Adopt"] == True) if _has_chk else pd.Series(True, index=_zdf.index)
+                    _zdf.loc[_zmask, "Plant_Abatement_Capacity_tCO2"] = 0.0
+                    _zdf.loc[_zmask, "Cost_INR_tCO2"] = 0.0
+                    _zdf.loc[_zmask, "Utilization_Pct"] = 0.0
+                    _zdf.loc[_zmask, "Adopt"] = False
+                    st.session_state["corp_macc_table_state"][_zk] = _zdf[["Adopt", "Utilization_Pct", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]].to_dict("records")
                     st.session_state["corp_macc_overrides"][sel_reg] = 0.0
                     st.session_state["corp_macc_cost_overrides"][sel_reg] = 0.0
-                    st.session_state["corp_macc_table_state"].pop(f"{comp}_{compliance_yr}_{sel_reg}", None)
+                    st.session_state[f"corp_macc_ver_{_zk}"] = st.session_state.get(f"corp_macc_ver_{_zk}", 0) + 1
                     st.session_state["corp_sim2_sig"] = None
                     st.rerun()
-        with st.expander("🎛️ Continuous Utilization (0–100%) & Sector Controls", expanded=True):
-            if str(sec).strip().lower() == "cement":
-                nf1, nf2, nf3 = st.columns(3)
-                _tsr_fuel_inr = nf1.number_input("TSR / AFR Fuel Cost Override (₹/t RDF)", min_value=0.0, value=2400.0, step=100.0, key=f"tsr_fuel_{sel_reg}", help="Nested sub-factor: adjusts effective TSR/AFR abatement cost based on local RDF/biomass delivered price.")
-                _opc_cap_pct = nf2.slider("Govt / Tender OPC-to-LC3 Mandate Cap (%)", 0, 100, 100, step=5, key=f"opc_cap_{sel_reg}", help="Nested sub-factor: caps clinker substitution levers so mandatory tender OPC limits are never exceeded.")
-                _util_pct = nf3.slider("Overall Sub-MCP Lever Utilization (%)", 0, 100, 100, step=5, key=f"macc_util_{sel_reg}", help="Continuous 0–Max% adoption slider across selected levers for partial-year or phased CapEx.")
-            else:
-                nf1, nf3 = st.columns(2)
-                _tsr_fuel_inr = nf1.number_input("Alternative Fuel / Energy Cost Override (₹/t)", min_value=0.0, value=2400.0, step=100.0, key=f"tsr_fuel_{sel_reg}", help="Adjusts fuel-switching abatement cost based on local delivered fuel price.")
-                _opc_cap_pct = 100
-                _util_pct = nf3.slider("Overall Sub-MCP Lever Utilization (%)", 0, 100, 100, step=5, key=f"macc_util_{sel_reg}", help="Continuous 0–Max% adoption slider across selected levers for partial-year or phased CapEx.")
-            if not macc_table.empty and _util_pct < 100:
-                macc_table["Plant_Abatement_Capacity_tCO2"] = macc_table["Plant_Abatement_Capacity_tCO2"] * (_util_pct / 100.0)
-            if not macc_table.empty and _opc_cap_pct < 100:
-                _clink_mask = macc_table["Lever"].astype(str).str.contains("clinker|opc|lc3|blend|slag|fly ash", case=False, na=False)
-                macc_table.loc[_clink_mask, "Plant_Abatement_Capacity_tCO2"] = macc_table.loc[_clink_mask, "Plant_Abatement_Capacity_tCO2"] * (_opc_cap_pct / 100.0)
-            if not macc_table.empty and _tsr_fuel_inr != 2400.0:
-                _tsr_mask = macc_table["Lever"].astype(str).str.contains("tsr|afr|fuel|biomass|waste", case=False, na=False)
-                _adj_factor = _tsr_fuel_inr / 2400.0
-                macc_table.loc[_tsr_mask, "Cost_INR_tCO2"] = macc_table.loc[_tsr_mask, "Cost_INR_tCO2"] * _adj_factor
         macc_state_key = f"{comp}_{compliance_yr}_{sel_reg}"
         macc_ver_key = f"corp_macc_ver_{macc_state_key}"
         if macc_ver_key not in st.session_state:
@@ -4040,7 +4035,7 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
 
         if not macc_table.empty:
             dcols = ["Adopt", "Utilization_Pct", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Cost_INR_tCO2"]
-            disp_cols = ["Adopt", "Utilization_Pct", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Effective_Potential_tCO2", "Cost_INR_tCO2", "Effective_Cost_INR"]
+            disp_cols = ["Adopt", "Utilization_Pct", "Lever", "Category", "Plant_Abatement_Capacity_tCO2", "Effective_Potential_tCO2", "Cost_INR_tCO2", "Effective_Cost_Cr"]
             if macc_state_key in macc_tbl_state and macc_tbl_state[macc_state_key]:
                 ms = pd.DataFrame(macc_tbl_state[macc_state_key])
             else:
@@ -4050,16 +4045,11 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
             for dc in dcols:
                 if dc not in ms.columns:
                     ms[dc] = 100.0 if dc == "Utilization_Pct" else 0.0
-            if _util_pct < 100:
-                ms["Utilization_Pct"] = np.minimum(ms["Utilization_Pct"].fillna(100.0), float(_util_pct))
-            if _opc_cap_pct < 100:
-                _ms_clink = ms["Lever"].astype(str).str.contains("clinker|opc|lc3|blend|slag|fly ash", case=False, na=False)
-                ms.loc[_ms_clink, "Utilization_Pct"] = np.minimum(ms.loc[_ms_clink, "Utilization_Pct"].fillna(100.0), float(_opc_cap_pct))
 
             ms["Effective_Potential_tCO2"] = ms["Plant_Abatement_Capacity_tCO2"].fillna(0.0) * (ms["Utilization_Pct"].fillna(100.0).clip(0.0, 100.0) / 100.0)
-            ms["Effective_Cost_INR"] = ms["Effective_Potential_tCO2"] * ms["Cost_INR_tCO2"].fillna(0.0)
+            ms["Effective_Cost_Cr"] = (ms["Effective_Potential_tCO2"] * ms["Cost_INR_tCO2"].fillna(0.0)) / 1e7
 
-            st.caption("💡 Edit **Adoption % (0–100%)** on any lever to scale its **Effective Potential** & **Effective Outlay** live (applies automatically—no Sealed Bid required).")
+            st.caption("💡 Edit **Adoption % (0–100%)** on any lever to scale its **Effective Potential** & **Effective Cost (₹ Cr)** live (applies automatically—no Sealed Bid required).")
             macc_ed_key = f"corp_macc_ed_{macc_state_key}_{st.session_state[macc_ver_key]}"
             edited_macc = st.data_editor(
                 ms[disp_cols],
@@ -4071,7 +4061,7 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
                     "Plant_Abatement_Capacity_tCO2": st.column_config.NumberColumn("Max Potential (tCO₂)", min_value=0.0, format="%,.0f", step=1, help="Set to 0 if already exhausted."),
                     "Effective_Potential_tCO2": st.column_config.NumberColumn("Effective Potential (tCO₂)", format="%,.0f", disabled=True, help="Live scaled abatement = Max Potential × Adoption %."),
                     "Cost_INR_tCO2": st.column_config.NumberColumn("Unit Cost (₹/tCO₂)", format="₹%,.0f", step=10),
-                    "Effective_Cost_INR": st.column_config.NumberColumn("Effective Cost (₹)", format="₹%,.0f", disabled=True, help="Live total cost = Effective Potential × Unit Cost."),
+                    "Effective_Cost_Cr": st.column_config.NumberColumn("Effective Cost / (OpEx Gain) (₹ Cr)", format="₹%,.2f Cr", disabled=True, help="Live total annualized cost or OpEx savings in ₹ Crores = Effective Potential × Unit Cost ÷ 1 Cr."),
                 },
                 use_container_width=True, hide_index=True, key=macc_ed_key
             )
