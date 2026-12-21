@@ -4765,13 +4765,13 @@ CCCs clear across all regulated Indian Designated Consumer sectors combined (`Ce
 
                 t_c1, t_c2 = st.columns(2)
                 with t_c1:
-                    st.markdown("**🟢 Top 5 Cleanest Performers (No Competitor Numbers)**")
+                    st.markdown("**🟢 Top 5 Cleanest Performers**")
                     _t5_raw = _sec_rank_df.head(5)[["Company", "Plant", "Reg_Number"]].copy()
                     _t5_raw.insert(0, "Sector Rank", [f"#{i}" for i in range(1, len(_t5_raw) + 1)])
                     _t5_raw.rename(columns={"Reg_Number": "Reg ID"}, inplace=True)
                     st.dataframe(_t5_raw, use_container_width=True, hide_index=True)
                 with t_c2:
-                    st.markdown("**🔴 Bottom 5 Highest-Intensity Performers (No Competitor Numbers)**")
+                    st.markdown("**🔴 Bottom 5 Highest-Intensity Performers**")
                     _b5_raw = _sec_rank_df.tail(5).iloc[::-1][["Company", "Plant", "Reg_Number"]].copy()
                     _b5_raw.insert(0, "Sector Rank", [f"#{max(1, _n_sec_tot - i)}" for i in range(len(_b5_raw))])
                     _b5_raw.rename(columns={"Reg_Number": "Reg ID"}, inplace=True)

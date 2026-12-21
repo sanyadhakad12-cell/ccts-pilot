@@ -32,10 +32,10 @@ MAIN_SHEET_COLS = [
 ]
 
 SECTOR_KEYWORDS = {
-    "Cement": ["cement"],
-    "Aluminium": ["aluminium", "aluminum", "hindalco", "vedanta", "nalco"],
-    "Chlor-Alkali": ["chlor alkali", "chlor-alkali", "soda", "caustic"],
-    "Pulp & Paper": ["paper", "pulp"],
+    "Cement": ["cement", "clinker", "concrete", "ultratech", "ambuja", "acc ", "dalmia", "shree ", "birla", "ramco", "jk lakshmi", "jk cement", "wonder", "nuvoco", "india cements", "chettinad", "sagar", "deccan", "orient"],
+    "Aluminium": ["aluminium", "aluminum", "hindalco", "vedanta", "nalco", "balco"],
+    "Chlor-Alkali": ["chlor alkali", "chlor-alkali", "soda", "caustic", "chemical", "chemicals", "alkali", "alkalies", "chlor", "vinyl", "pvc", "epigral", "meghmani", "gacl", "chemfab", "rayalaseema", "tatachemicals", "tata chemicals"],
+    "Pulp & Paper": ["paper", "pulp", "newsprint", "board"],
 }
 DEFAULT_SECTOR = "Cement"
 
@@ -389,8 +389,12 @@ def apply_sidebar_adjustments(
 def add_sector_column(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df["Sector"] = [
-        _detect_sector(r, c)
-        for r, c in zip(df.get("Reg_Number", [""] * len(df)), df.get("Company", [""] * len(df)))
+        _detect_sector(r, f"{c} {p}")
+        for r, c, p in zip(
+            df.get("Reg_Number", [""] * len(df)),
+            df.get("Company", [""] * len(df)),
+            df.get("Plant", [""] * len(df)),
+        )
     ]
     return df
 
