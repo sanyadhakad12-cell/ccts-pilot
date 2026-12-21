@@ -2745,7 +2745,7 @@ if _ss("role") == "corp":
         st.session_state["corp_my_res"] = corp_my_res
         st.session_state["corp_my_summary"] = corp_my_summary
         st.session_state["corp_sim1_sig"] = sim1_sig
-        if run_sim1 or run_both:
+        if (run_sim1 or run_both) and st.session_state.get("corp_analyst_full_tabs", False):
             st.success(f"✅ Demand & Supply Complete: {len(corp_my_res)} plants | Demand: {corp_my_summary['total_gross_demand']:,.0f} CCC | Supply: {corp_my_summary['total_gross_supply']:,.0f} CCC")
 
     if need_sim2:
@@ -2821,7 +2821,7 @@ if _ss("role") == "corp":
         st.session_state["corp_curves_df"] = corp_curves_df
         st.session_state["corp_sim_mcps"] = corp_sim_mcps
         st.session_state["corp_sim2_sig"] = sim2_sig
-        if run_sim2 or run_both:
+        if (run_sim2 or run_both) and st.session_state.get("corp_analyst_full_tabs", False):
             st.success(f"✅ Price Discovery Complete: Expected Price = ₹{corp_price_summary['expected_mcp']:.0f}/CCC | 90% Safe Budget Cap = ₹{corp_price_summary['p90']:.0f}/CCC")
 
     corp_full_res_df = _ss("corp_full_res_df")

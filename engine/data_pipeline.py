@@ -412,6 +412,17 @@ def get_sector_emissions_mtco2() -> Dict[str, float]:
     return merged
 
 
+def _clean_lever_name(name: str) -> str:
+    """Strip hardcoded target percentages (e.g. 'to 70%', '(35%)') so per-row Adoption % controls scale cleanly."""
+    import re
+    s = str(name or "").strip()
+    s = re.sub(r"\s*\([^)]*%[^)]*\)", "", s)
+    s = re.sub(r"\s*\bto\s+\d+(?:\.\d+)?%", "", s, flags=re.IGNORECASE)
+    s = re.sub(r"\s*\b\d+(?:\.\d+)?(?:\s*[-–]\s*\d+(?:\.\d+)?)?%", "", s)
+    s = re.sub(r"\s{2,}", " ", s).strip(" -–:,")
+    return s
+
+
 def load_macc(macc_path: str = MACC_PATH) -> Dict[str, pd.DataFrame]:
     from .sandbox import SANDBOX_SECTOR_MACC
     wb = openpyxl.load_workbook(macc_path, data_only=True)
@@ -436,7 +447,7 @@ def load_macc(macc_path: str = MACC_PATH) -> Dict[str, pd.DataFrame]:
                 continue
             records.append({
                 "Sector": sector,
-                "Lever": str(lever).strip(),
+                "Lever": _clean_lever_name(str(lever)),
                 "Category": str(r[1]).strip() if len(r) > 1 and r[1] is not None else "",
                 "Cost_USD_tCO2": clean_num(r[2]) if len(r) > 2 else None,
                 "Cost_INR_tCO2": clean_num(r[3]) if len(r) > 3 else None,
@@ -447,7 +458,10 @@ def load_macc(macc_path: str = MACC_PATH) -> Dict[str, pd.DataFrame]:
             macc[sector] = pd.DataFrame(records)
     for sec, df_sec in SANDBOX_SECTOR_MACC.items():
         if sec not in macc:
-            macc[sec] = df_sec.copy()
+            _df_c = df_sec.copy()
+            if "Lever" in _df_c.columns:
+                _df_c["Lever"] = _df_c["Lever"].apply(_clean_lever_name)
+            macc[sec] = _df_c
     return macc
 
 
