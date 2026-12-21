@@ -328,16 +328,20 @@ def generate_dynamic_wizard_pdf(
     buf = io.BytesIO()
     emcp = float((price_summary or {}).get("expected_mcp", 0.0) or 0.0)
     p10_px = float((price_summary or {}).get("p10", emcp) or emcp)
+    p50_px = float((price_summary or {}).get("p50", emcp) or emcp)
     p90_px = float((price_summary or {}).get("p90", emcp) or emcp)
     fill_r = float((price_summary or {}).get("mkt_fill_rate", 1.0) or 1.0)
 
-    buy_lo = buy_hi = sell_lo = sell_hi = 0.0
+    buy_lo = buy_p50 = buy_hi = sell_lo = sell_p50 = sell_hi = 0.0
     if audit_df is not None and not audit_df.empty:
         _def = audit_df[audit_df["Mean_Net_Position_CCC"] < 0]
         _sup = audit_df[audit_df["Mean_Net_Position_CCC"] >= 0]
+        _med_col = "Median_Net_Position" if "Median_Net_Position" in audit_df.columns else "Mean_Net_Position_CCC"
         buy_lo = float(np.maximum(0.0, -_def["P90_Net_Position"]).sum())
+        buy_p50 = float(np.maximum(0.0, -_def[_med_col]).sum())
         buy_hi = float(np.maximum(0.0, -_def["P10_Net_Position"]).sum())
         sell_lo = float(np.maximum(0.0, _sup["P10_Net_Position"]).sum())
+        sell_p50 = float(np.maximum(0.0, _sup[_med_col]).sum())
         sell_hi = float(np.maximum(0.0, _sup["P90_Net_Position"]).sum())
 
     tot_cf = float(audit_df["Total_Cashflow_Expected_INR"].sum()) if (audit_df is not None and not audit_df.empty) else 0.0
@@ -363,9 +367,9 @@ def generate_dynamic_wizard_pdf(
         ax.text(4, 90.5, f"Cycle {compliance_year}  |  Scope: {scope_txt}  |  Page 1 of {total_pages}", color="#A7F3D0", fontsize=9)
 
         cards = [
-            ("CCC RANGE (NO NETTING)", f"Buy {buy_lo:,.0f}-{buy_hi:,.0f}", f"Sell {sell_lo:,.0f}-{sell_hi:,.0f} CCC"),
-            ("MARKET CLEARING PRICE", f"Rs {p10_px:,.0f} - Rs {p90_px:,.0f}", f"Expected MCP: Rs {emcp:,.0f}/CCC"),
-            ("FINANCIAL EXPOSURE (P10-P90)", f"Rs {tot_low/1e7:+,.2f} to {tot_high/1e7:+,.2f} Cr", f"Expected: Rs {tot_cf/1e7:+,.2f} Cr"),
+            ("CCC (P10 | P50 | P90)", f"Buy {buy_lo:,.0f} | {buy_p50:,.0f} | {buy_hi:,.0f}", f"Sell {sell_lo:,.0f} | {sell_p50:,.0f} | {sell_hi:,.0f}"),
+            ("MCP (P10 | P50 | P90)", f"Rs {p10_px:,.0f} | {p50_px:,.0f} | {p90_px:,.0f}", f"Expected MCP: Rs {emcp:,.0f}/CCC"),
+            ("EXPOSURE (P10 | P50 | P90)", f"Rs {tot_low/1e7:+,.2f} | {tot_cf/1e7:+,.2f} | {tot_high/1e7:+,.2f}", "INR Crores (Market + MACC)"),
             ("2x PENALTY RISK (SEC. 14A)", f"Rs {tot_pen/1e7:,.2f} Cr", f"Market Fill Rate: {fill_r*100:.1f}%"),
         ]
         for i, (t, v, s) in enumerate(cards):

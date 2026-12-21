@@ -3004,9 +3004,13 @@ if _ss("role") == "corp":
             "Expected_Purchases_Demand", "Expected_Credits_Surplus", "Mean_Net_Position_CCC",
             "P10_Net_Position", "P90_Net_Position"
         ]
+        if "Median_Net_Position" in corp_effective_res.columns:
+            _cols_take.append("Median_Net_Position")
         if "Base_Production" in corp_effective_res.columns:
             _cols_take.append("Base_Production")
         _df_ex = corp_effective_res[_cols_take].copy()
+        if "Median_Net_Position" not in _df_ex.columns:
+            _df_ex["Median_Net_Position"] = _df_ex["Mean_Net_Position_CCC"]
         if "Base_Production" not in _df_ex.columns:
             _bp_fb = my_active_plants.set_index(my_active_plants["Reg_Number"].astype(str))["Base_Production"].to_dict() if "Base_Production" in my_active_plants.columns else {}
             _df_ex["Base_Production"] = _df_ex["Reg_Number"].astype(str).map(_bp_fb).fillna(0.0)
@@ -3039,8 +3043,8 @@ if _ss("role") == "corp":
         _df_ex["Total_Cashflow_High_INR"] = np.maximum(np.maximum(_c_p10_p10, _c_p10_p90), np.maximum(_c_p90_p10, _c_p90_p90))
         _df_ex["Cashflow_P10_Price_INR"] = _cf_vec(_df_ex["Mean_Net_Position_CCC"], _p10_mcp_s)
         _df_ex["Cashflow_P90_Price_INR"] = _cf_vec(_df_ex["Mean_Net_Position_CCC"], _p90_mcp_s)
-        _df_ex["CCC_Range_Str"] = [f"{p10:+,.0f} to {p90:+,.0f}" for p10, p90 in zip(_df_ex["P10_Net_Position"], _df_ex["P90_Net_Position"])]
-        _df_ex["Cashflow_Range_Str"] = [f"₹{lo/1e7:+,.2f} to ₹{hi/1e7:+,.2f} Cr" for lo, hi in zip(_df_ex["Total_Cashflow_Low_INR"], _df_ex["Total_Cashflow_High_INR"])]
+        _df_ex["CCC_Range_Str"] = [f"P10: {p10:+,.0f} | P50: {p50:+,.0f} | P90: {p90:+,.0f}" for p10, p50, p90 in zip(_df_ex["P10_Net_Position"], _df_ex["Median_Net_Position"], _df_ex["P90_Net_Position"])]
+        _df_ex["Cashflow_Range_Str"] = [f"P10: ₹{lo/1e7:+,.2f} | P50: ₹{mid/1e7:+,.2f} | P90: ₹{hi/1e7:+,.2f} Cr" for lo, mid, hi in zip(_df_ex["Total_Cashflow_Low_INR"], _df_ex["Total_Cashflow_Expected_INR"], _df_ex["Total_Cashflow_High_INR"])]
         _df_ex["Statutory_Penalty_INR"] = _df_ex["Expected_Purchases_Demand"] * _pen_px_s * 2.0
         _df_ex["Statutory_Penalty_Cr"] = _df_ex["Statutory_Penalty_INR"] / 1e7
         return _df_ex
@@ -3218,6 +3222,7 @@ if _ss("role") == "corp":
         else:
             _emcp_w = float(corp_price_summary["expected_mcp"])
             _p10_w = float(corp_price_summary.get("p10", _emcp_w))
+            _p50_w = float(corp_price_summary.get("p50", _emcp_w))
             _p90_w = float(corp_price_summary.get("p90", _emcp_w))
             _fill_w = float(corp_price_summary.get("mkt_fill_rate", 1.0))
             _dem_w = float(corp_effective_summary["total_gross_demand"])
@@ -3232,14 +3237,16 @@ if _ss("role") == "corp":
             _cf_high_w = float(_ex_w["Total_Cashflow_High_INR"].sum()) if not _ex_w.empty else 0.0
             _cf_exp_w = float(_ex_w["Total_Cashflow_Expected_INR"].sum()) if not _ex_w.empty else 0.0
 
-            # Range-Only Display & No Inter-Plant Netting: aggregate Deficit Buy range & Surplus Sell range separately
-            _buy_lo_w = _buy_hi_w = _sell_lo_w = _sell_hi_w = 0.0
+            # Range-Only Display & No Inter-Plant Netting: aggregate Deficit Buy (P10/P50/P90) & Surplus Sell (P10/P50/P90) separately
+            _buy_lo_w = _buy_p50_w = _buy_hi_w = _sell_lo_w = _sell_p50_w = _sell_hi_w = 0.0
             if not _ex_w.empty:
                 _def_rows = _ex_w[_ex_w["Mean_Net_Position_CCC"] < 0]
                 _sup_rows = _ex_w[_ex_w["Mean_Net_Position_CCC"] >= 0]
                 _buy_lo_w = float(np.maximum(0.0, -_def_rows["P90_Net_Position"]).sum())
+                _buy_p50_w = float(np.maximum(0.0, -_def_rows["Median_Net_Position"]).sum())
                 _buy_hi_w = float(np.maximum(0.0, -_def_rows["P10_Net_Position"]).sum())
                 _sell_lo_w = float(np.maximum(0.0, _sup_rows["P10_Net_Position"]).sum())
+                _sell_p50_w = float(np.maximum(0.0, _sup_rows["Median_Net_Position"]).sum())
                 _sell_hi_w = float(np.maximum(0.0, _sup_rows["P90_Net_Position"]).sum())
             _pen_lo_w = _buy_lo_w * (_p10_w if _p10_w > 0 else float(corp_price_cap)) * 2.0
             _pen_hi_w = _buy_hi_w * (_p90_w if _p90_w > 0 else float(corp_price_cap)) * 2.0
@@ -3247,33 +3254,33 @@ if _ss("role") == "corp":
             if abs(_buy_hi_w - _buy_lo_w) < 1.0 and abs(_sell_hi_w - _sell_lo_w) < 1.0 and (_buy_lo_w > 0 or _sell_lo_w > 0):
                 _ccc_line1 = f"Buy: {_buy_lo_w:,.0f} CCC"
                 _ccc_line2 = f"Sell: {_sell_lo_w:,.0f} CCC"
-                _ccc_sub_str = f"Verified • MCP ₹{_p10_w:,.0f}–₹{_p90_w:,.0f}"
+                _ccc_sub_str = f"Verified • MCP P10 ₹{_p10_w:,.0f} | P50 ₹{_p50_w:,.0f} | P90 ₹{_p90_w:,.0f}"
             else:
-                _ccc_line1 = f"Buy: {_buy_lo_w:,.0f} – {_buy_hi_w:,.0f}"
-                _ccc_line2 = f"Sell: {_sell_lo_w:,.0f} – {_sell_hi_w:,.0f}"
-                _ccc_sub_str = f"Net: {_p10_net_w:+,.0f} to {_p90_net_w:+,.0f} CCC"
+                _ccc_line1 = f"Buy: P10 {_buy_lo_w:,.0f} | P50 {_buy_p50_w:,.0f} | P90 {_buy_hi_w:,.0f}"
+                _ccc_line2 = f"Sell: P10 {_sell_lo_w:,.0f} | P50 {_sell_p50_w:,.0f} | P90 {_sell_hi_w:,.0f}"
+                _ccc_sub_str = f"P10: Optimistic • P50: Base • P90: Adverse"
 
-            _k_style = "background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:14px 16px; min-height:118px; box-shadow:0 2px 6px rgba(15,23,42,0.04);"
+            _k_style = "background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:14px 16px; min-height:126px; box-shadow:0 2px 6px rgba(15,23,42,0.04);"
             w1, w2, w3, w4 = st.columns(4)
             w1.markdown(f"""<div style="{_k_style}">
-<div style="font-size:11.5px; font-weight:700; color:#475569; text-transform:uppercase;">CCC Range (No Netting)</div>
-<div style="font-size:16px; font-weight:800; color:#0f172a; margin-top:4px; line-height:1.3;">{_ccc_line1}<br>{_ccc_line2}</div>
-<div style="font-size:12px; font-weight:600; color:#047857; margin-top:4px;">{_ccc_sub_str}</div>
+<div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">CCC (P10 | P50 | P90 • No Netting)</div>
+<div style="font-size:13.5px; font-weight:800; color:#0f172a; margin-top:6px; line-height:1.45;">{_ccc_line1}<br>{_ccc_line2}</div>
+<div style="font-size:11.5px; font-weight:600; color:#047857; margin-top:4px;">{_ccc_sub_str}</div>
 </div>""", unsafe_allow_html=True)
             w2.markdown(f"""<div style="{_k_style}">
-<div style="font-size:11.5px; font-weight:700; color:#475569; text-transform:uppercase;">Market Clearing Price</div>
-<div style="font-size:18px; font-weight:800; color:#0f172a; margin-top:6px;">₹{_p10_w:,.0f} – ₹{_p90_w:,.0f}</div>
-<div style="font-size:12px; font-weight:600; color:#047857; margin-top:6px;">Expected MCP: ₹{_emcp_w:,.0f}/CCC</div>
+<div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">Market Clearing Price (₹/CCC)</div>
+<div style="font-size:14.5px; font-weight:800; color:#0f172a; margin-top:8px;">P10: ₹{_p10_w:,.0f} | P50: ₹{_p50_w:,.0f} | P90: ₹{_p90_w:,.0f}</div>
+<div style="font-size:12px; font-weight:600; color:#047857; margin-top:8px;">Expected MCP: ₹{_emcp_w:,.0f}/CCC</div>
 </div>""", unsafe_allow_html=True)
             w3.markdown(f"""<div style="{_k_style}">
-<div style="font-size:11.5px; font-weight:700; color:#475569; text-transform:uppercase;">Financial Exposure (P10–P90)</div>
-<div style="font-size:17px; font-weight:800; color:#0f172a; margin-top:6px;">₹{_cf_low_w/1e7:+,.2f} to ₹{_cf_high_w/1e7:+,.2f} Cr</div>
-<div style="font-size:12px; font-weight:600; color:#0284c7; margin-top:6px;">Expected: ₹{_cf_exp_w/1e7:+,.2f} Cr</div>
+<div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">Financial Exposure (P10 | P50 | P90)</div>
+<div style="font-size:14.5px; font-weight:800; color:#0f172a; margin-top:8px;">P10: ₹{_cf_low_w/1e7:+,.2f} | P50: ₹{_cf_exp_w/1e7:+,.2f} | P90: ₹{_cf_high_w/1e7:+,.2f} Cr</div>
+<div style="font-size:12px; font-weight:600; color:#0284c7; margin-top:8px;">Expected Base: ₹{_cf_exp_w/1e7:+,.2f} Cr</div>
 </div>""", unsafe_allow_html=True)
             w4.markdown(f"""<div style="{_k_style}">
-<div style="font-size:11.5px; font-weight:700; color:#475569; text-transform:uppercase;">2× Penalty Risk (Sec. 14A)</div>
-<div style="font-size:17px; font-weight:800; color:#b91c1c; margin-top:6px;">₹{_pen_lo_w/1e7:,.2f}–₹{_pen_hi_w/1e7:,.2f} Cr</div>
-<div style="font-size:12px; font-weight:600; color:#475569; margin-top:6px;">Market Fill Rate: {_fill_w*100:.1f}%</div>
+<div style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">2× Penalty Risk (P10 | P50 | P90)</div>
+<div style="font-size:14.5px; font-weight:800; color:#b91c1c; margin-top:8px;">P10: ₹{_pen_lo_w/1e7:,.2f} | P50: ₹{_pen_tot_w/1e7:,.2f} | P90: ₹{_pen_hi_w/1e7:,.2f} Cr</div>
+<div style="font-size:12px; font-weight:600; color:#475569; margin-top:8px;">Market Fill Rate: {_fill_w*100:.1f}%</div>
 </div>""", unsafe_allow_html=True)
 
             st.caption(f"ℹ️ Seller Banking: **{seller_banking_pct:.0f}%** • Market Peer Banking: **{banking_carry_pct}%** • Unfilled shortfall risk: **₹{_unfilled_pen_w/1e7:,.2f} Cr** at **2× penalty** • Over/under-estimates across 248 peers tend to cancel out nationally.")
