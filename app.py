@@ -2354,16 +2354,25 @@ Notified Units: <strong style="color:#047857;">248 → 490+</strong> &nbsp;•&n
                 st.session_state["portal_selection_view"] = "admin"
                 st.rerun()
 
-        st.markdown("""<div class="clim-hero-dark">
-<div style="display:inline-block; background:rgba(52,211,153,0.16); border:1px solid rgba(52,211,153,0.4); color:#6ee7b7; font-size:11.5px; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; padding:4px 12px; border-radius:999px; margin-bottom:12px;">CLIMACTIO INTELLIGENCE FOR CCTS</div>
-<div style="font-size:36px; font-weight:900; color:#ffffff; line-height:1.15; margin-bottom:12px;">India’s Carbon Compliance &amp; CCC Treasury OS</div>
-<div style="font-size:15.5px; color:#cbd5e1; max-width:820px; line-height:1.6; margin-bottom:18px;">
-Quantify statutory CCTS exposure, manage your Carbon Credit Certificate (CCC) inventory, and prepare for exchange auctions with institutional audit rigor.
+        st.markdown("""<div style="background:linear-gradient(135deg, #064e3b 0%, #0b2538 55%, #040b16 100%); color:#ffffff; border-radius:16px; padding:42px 38px; margin:14px 0 20px 0; border:1px solid #059669; box-shadow:0 14px 32px rgba(6,78,59,0.18);">
+<div style="display:inline-block; background:rgba(52,211,153,0.16); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-size:11.5px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; padding:5px 14px; border-radius:999px; margin-bottom:14px;">CLIMACTIO INTELLIGENCE FOR CCTS</div>
+<div style="font-size:38px; font-weight:900; color:#ffffff; line-height:1.15; margin-bottom:14px; letter-spacing:-0.6px;">India’s Carbon Compliance &amp; CCC Treasury OS</div>
+<div style="font-size:16px; color:#d1fae5; max-width:820px; line-height:1.65; margin-bottom:24px;">
+Quantify statutory CCTS financial exposure, manage your Carbon Credit Certificate (CCC) inventory, and prepare for exchange auctions with institutional audit rigor.
 </div>
-<div style="display:flex; gap:18px; flex-wrap:wrap; font-size:12.5px; color:#a7f3d0; font-weight:700;">
-<span>✓ 9 Core CCTS Sectors</span>
-<span>✓ Isolated Corporate Workspaces</span>
-<span>✓ Board-Ready Advisory Reports</span>
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-top:8px;">
+<div style="background:rgba(255,255,255,0.07); border:1px solid rgba(167,243,208,0.22); border-radius:12px; padding:14px 16px;">
+<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase; letter-spacing:0.8px;">01 • Compliance Inventory</div>
+<div style="font-size:13.5px; color:#f8fafc; font-weight:600; margin-top:4px;">Per-Reg-ID surplus/deficit tracking across 9 CCTS sectors</div>
+</div>
+<div style="background:rgba(255,255,255,0.07); border:1px solid rgba(167,243,208,0.22); border-radius:12px; padding:14px 16px;">
+<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase; letter-spacing:0.8px;">02 • Market Intelligence</div>
+<div style="font-size:13.5px; color:#f8fafc; font-weight:600; margin-top:4px;">Clear P10–P90 price &amp; cashflow ranges for CFO budgeting</div>
+</div>
+<div style="background:rgba(255,255,255,0.07); border:1px solid rgba(167,243,208,0.22); border-radius:12px; padding:14px 16px;">
+<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase; letter-spacing:0.8px;">03 • Board Reporting</div>
+<div style="font-size:13.5px; color:#f8fafc; font-weight:600; margin-top:4px;">Instant 2-Page Executive &amp; 7-Page Board Advisory PDFs</div>
+</div>
 </div>
 </div>""", unsafe_allow_html=True)
 

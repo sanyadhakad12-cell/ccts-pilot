@@ -204,106 +204,138 @@ def generate_day1_readiness_pdf(
     price_summary: dict,
     macc_savings_inr: float = 0.0,
 ) -> bytes:
-    """Generate a crisp 2-Page 'Day-One Readiness Brief' PDF for 15-minute prospect calls."""
+    """Institutional-grade 2-Page Executive Summary PDF (Data + Point-Wise Analysis, uniform header/footer & Page 1 of 2 / 2 of 2)."""
     buf = io.BytesIO()
-    emcp = float(price_summary.get("expected_mcp", 0.0) or 0.0)
-    p10_px = float(price_summary.get("p10", emcp) or emcp)
-    p90_px = float(price_summary.get("p90", emcp) or emcp)
+    emcp = float((price_summary or {}).get("expected_mcp", 0.0) or 0.0)
+    p10_px = float((price_summary or {}).get("p10", emcp) or emcp)
+    p50_px = float((price_summary or {}).get("p50", emcp) or emcp)
+    p90_px = float((price_summary or {}).get("p90", emcp) or emcp)
+    fill_r = float((price_summary or {}).get("mkt_fill_rate", 1.0) or 1.0)
 
-    tot_buy = float(audit_df["Expected_Purchases_Demand"].sum()) if not audit_df.empty else 0.0
-    tot_sell = float(audit_df["Expected_Credits_Surplus"].sum()) if not audit_df.empty else 0.0
-    tot_cf = float(audit_df["Total_Cashflow_Expected_INR"].sum()) if not audit_df.empty else 0.0
-    tot_low = float(audit_df["Total_Cashflow_Low_INR"].sum()) if not audit_df.empty else tot_cf
-    tot_high = float(audit_df["Total_Cashflow_High_INR"].sum()) if not audit_df.empty else tot_cf
-    tot_pen = float(audit_df["Statutory_Penalty_INR"].sum()) if not audit_df.empty else 0.0
+    buy_p10 = buy_p50 = buy_p90 = sell_p10 = sell_p50 = sell_p90 = 0.0
+    if audit_df is not None and not audit_df.empty:
+        _def = audit_df[audit_df["Mean_Net_Position_CCC"] < 0]
+        _sup = audit_df[audit_df["Mean_Net_Position_CCC"] >= 0]
+        _mc = "Median_Net_Position" if "Median_Net_Position" in audit_df.columns else "Mean_Net_Position_CCC"
+        buy_p10 = float(np.maximum(0.0, -_def["P90_Net_Position"]).sum())
+        buy_p50 = float(np.maximum(0.0, -_def[_mc]).sum())
+        buy_p90 = float(np.maximum(0.0, -_def["P10_Net_Position"]).sum())
+        sell_p10 = float(np.maximum(0.0, _sup["P10_Net_Position"]).sum())
+        sell_p50 = float(np.maximum(0.0, _sup[_mc]).sum())
+        sell_p90 = float(np.maximum(0.0, _sup["P90_Net_Position"]).sum())
+
+    tot_cf = float(audit_df["Total_Cashflow_Expected_INR"].sum()) if (audit_df is not None and not audit_df.empty) else 0.0
+    tot_low = float(audit_df["Total_Cashflow_Low_INR"].sum()) if (audit_df is not None and not audit_df.empty) else tot_cf
+    tot_high = float(audit_df["Total_Cashflow_High_INR"].sum()) if (audit_df is not None and not audit_df.empty) else tot_cf
+    tot_pen = float(audit_df["Statutory_Penalty_INR"].sum()) if (audit_df is not None and not audit_df.empty) else 0.0
+
+    def _chrome(ax_c, title_txt, sub_txt, pg_num):
+        ax_c.add_patch(plt.Rectangle((0, 89), 100, 11, facecolor="#064E3B"))
+        ax_c.add_patch(plt.Rectangle((0, 88.4), 100, 0.6, facecolor="#10B981"))
+        ax_c.text(4, 95.3, title_txt, color="#FFFFFF", fontsize=14, fontweight="bold")
+        ax_c.text(4, 91.2, sub_txt, color="#A7F3D0", fontsize=8.8)
+        ax_c.add_patch(plt.Rectangle((0, 0), 100, 4.8, facecolor="#090D16"))
+        ax_c.text(4, 2.3, "CLIC — Climactio Services Private Limited  |  Confidential Executive Summary", color="#CBD5E1", fontsize=7.8, va="center")
+        ax_c.text(96, 2.3, f"Page {pg_num} of 2", color="#34D399", fontsize=8.2, fontweight="bold", ha="right", va="center")
 
     with PdfPages(buf) as pdf:
-        # PAGE 1: Executive Hook, Reg-ID Split & 3 Day-One Traps
+        # PAGE 1: Executive KPIs, Reg-ID Standing Table & Point-Wise Risk Summary
         fig = plt.figure(figsize=(11.69, 8.27))
         ax = fig.add_axes([0, 0, 1, 1])
-        ax.axis("off")
-        ax.set_xlim(0, 100)
-        ax.set_ylim(0, 100)
-
-        ax.add_patch(plt.Rectangle((0, 88), 100, 12, facecolor="#064E3B"))
-        ax.text(4, 95, f"DAY-ONE CCTS READINESS BRIEF  •  {company_name.upper()}", color="#FFFFFF", fontsize=15, fontweight="bold")
-        ax.text(4, 90.5, f"Compliance Cycle {compliance_year}  |  Prepared by Climactio Services Pvt. Ltd. (CLIC)", color="#A7F3D0", fontsize=9.5)
+        ax.axis("off"); ax.set_xlim(0, 100); ax.set_ylim(0, 100)
+        _chrome(ax, f"CLIC EXECUTIVE SUMMARY  •  {company_name.upper()}", f"CCTS Compliance Cycle {compliance_year}  |  Climactio Intelligence for CCTS", 1)
 
         cards = [
-            ("GROSS BUY / SELL (CCCs)", f"Buy {tot_buy:,.0f} | Sell {tot_sell:,.0f}", "Zero Inter-Plant Netting"),
-            ("EXPECTED MCP & P90 CEILING", f"₹{emcp:,.0f}  (P90: ₹{p90_px:,.0f})", f"Corridor: ₹{p10_px:,.0f}–₹{p90_px:,.0f}"),
-            ("BASE CASHFLOW EXPOSURE", f"₹{tot_cf/1e7:+,.2f} Cr", f"Range: ₹{tot_low/1e7:+,.2f} to ₹{tot_high/1e7:+,.2f} Cr"),
-            ("2× STATUTORY PENALTY RISK", f"₹{tot_pen/1e7:,.2f} Cr", "Sec. 14A Non-Compliance"),
+            ("CCC POSITION (NO NETTING)", f"P50 Buy: {buy_p50:,.0f} | Sell: {sell_p50:,.0f}", f"P10–P90 Buy: {buy_p10:,.0f}–{buy_p90:,.0f}"),
+            ("MARKET CLEARING PRICE", f"P50: INR {p50_px:,.0f}/CCC", f"P10: INR {p10_px:,.0f}  |  P90: INR {p90_px:,.0f}"),
+            ("NET FINANCIAL EXPOSURE", f"P50: INR {tot_cf/1e7:+,.2f} Cr", f"P10: {tot_low/1e7:+,.2f}  |  P90: {tot_high/1e7:+,.2f} Cr"),
+            ("2x STATUTORY PENALTY RISK", f"INR {tot_pen/1e7:,.2f} Cr", f"Market Fill Rate: {fill_r*100:.1f}% (Sec. 14A)"),
         ]
         for i, (t, v, s) in enumerate(cards):
             x = 4 + i * 23.5
-            ax.add_patch(plt.Rectangle((x, 72), 22, 13, facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=1))
-            ax.text(x + 1.2, 82, t, color="#64748B", fontsize=7.5, fontweight="bold")
-            ax.text(x + 1.2, 77.5, v, color="#0F172A", fontsize=11, fontweight="bold")
-            ax.text(x + 1.2, 73.8, s, color="#059669", fontsize=7.5)
+            ax.add_patch(plt.Rectangle((x, 72.5), 22, 13, facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=1))
+            ax.add_patch(plt.Rectangle((x, 84.7), 22, 0.8, facecolor="#059669" if i < 3 else "#DC2626"))
+            ax.text(x + 1.1, 81.8, t, color="#475569", fontsize=7.2, fontweight="bold")
+            ax.text(x + 1.1, 77.4, v, color="#0F172A", fontsize=10.2, fontweight="bold")
+            ax.text(x + 1.1, 74.0, s, color="#047857" if i < 3 else "#B91C1C", fontsize=7.3, fontweight="bold")
 
-        ax.text(4, 67, "FACILITY REG-ID STANDING (NO INTER-PLANT NETTING)", color="#0F172A", fontsize=10.5, fontweight="bold")
-        y = 63
-        ax.add_patch(plt.Rectangle((4, y - 1), 92, 4, facecolor="#0F172A"))
-        for cx, h in [(5, "Reg. Number"), (22, "Plant"), (52, "Mode vs Target"), (68, "Net CCCs"), (83, "Exp. Cashflow")]:
-            ax.text(cx, y + 0.5, h, color="#FFFFFF", fontsize=8, fontweight="bold")
-        y -= 4.2
-        for _, r in audit_df.head(8).iterrows():
-            ax.text(5, y, str(r.get("Reg_Number", "")), color="#0F172A", fontsize=8)
-            ax.text(22, y, str(r.get("Plant", ""))[:32], color="#334155", fontsize=8)
-            ax.text(52, y, f"{float(r.get('Mode_GEI', 0)):.4f} vs {float(r.get('Target_GEI', 0)):.4f}", color="#334155", fontsize=8)
-            ax.text(68, y, f"{float(r.get('Mean_Net_Position_CCC', 0)):+,.0f}", color="#0F172A", fontsize=8, fontweight="bold")
-            ax.text(83, y, f"₹{float(r.get('Total_Cashflow_Expected_INR', 0))/1e7:+,.2f} Cr", color="#B91C1C" if float(r.get("Total_Cashflow_Expected_INR", 0)) < 0 else "#059669", fontsize=8, fontweight="bold")
-            y -= 3.6
+        ax.text(4, 68.5, "1. FACILITY REG-ID STANDING (NO INTER-PLANT NETTING APPLIED)", color="#064E3B", fontsize=10, fontweight="bold")
+        y = 64.5
+        ax.add_patch(plt.Rectangle((4, y - 0.8), 92, 3.6, facecolor="#0F172A"))
+        for cx, h in [(5, "Reg ID"), (18, "Facility"), (43, "Position"), (54, "Mode vs Target"), (67, "CCC (P10 | P50 | P90)"), (84, "Exp. Cashflow")]:
+            ax.text(cx, y + 0.6, h, color="#FFFFFF", fontsize=7.8, fontweight="bold")
+        y -= 3.8
+        if audit_df is not None and not audit_df.empty:
+            for idx_r, (_, r) in enumerate(audit_df.head(9).iterrows()):
+                if idx_r % 2 == 0:
+                    ax.add_patch(plt.Rectangle((4, y - 0.9), 92, 3.4, facecolor="#F8FAFC", edgecolor="none"))
+                _pos_lbl = "Deficit (-)" if float(r.get("Mean_Net_Position_CCC", 0)) < 0 else "Surplus (+)"
+                _pos_clr = "#B91C1C" if _pos_lbl.startswith("Deficit") else "#059669"
+                _mc_v = float(r.get("Median_Net_Position", r.get("Mean_Net_Position_CCC", 0)) or 0)
+                _p10_v = float(r.get("P10_Net_Position", _mc_v) or 0)
+                _p90_v = float(r.get("P90_Net_Position", _mc_v) or 0)
+                ax.text(5, y, str(r.get("Reg_Number", "")), color="#0F172A", fontsize=7.6)
+                ax.text(18, y, str(r.get("Plant", ""))[:26], color="#334155", fontsize=7.6)
+                ax.text(43, y, _pos_lbl, color=_pos_clr, fontsize=7.6, fontweight="bold")
+                ax.text(54, y, f"{float(r.get('Mode_GEI', 0)):.4f} vs {float(r.get('Target_GEI', 0)):.4f}", color="#334155", fontsize=7.6)
+                ax.text(67, y, f"{_p10_v:+,.0f} | {_mc_v:+,.0f} | {_p90_v:+,.0f}", color="#0F172A", fontsize=7.3)
+                _cf_v = float(r.get("Total_Cashflow_Expected_INR", 0) or 0)
+                ax.text(84, y, f"INR {_cf_v/1e7:+,.2f} Cr", color=_pos_clr, fontsize=7.6, fontweight="bold")
+                y -= 3.5
 
-        ax.add_patch(plt.Rectangle((4, 8), 92, 18, facecolor="#FEF2F2", edgecolor="#FECACA", lw=1))
-        ax.text(6, 22.5, "THREE DAY-ONE AUCTION TRAPS TO MANAGE", color="#991B1B", fontsize=10, fontweight="bold")
-        ax.text(6, 18.5, "1. Blind Monthly Auction (Last Thursday, 12–2 PM): Bidding below MCP leaves deficit Reg IDs unfilled toward 2× fine.", color="#1E293B", fontsize=8.5)
-        ax.text(6, 14.5, "2. Draft No-Resale Rule: Overbuying blindly locks up treasury cash (BEE Oct-2026 draft bars resale of bought CCCs).", color="#1E293B", fontsize=8.5)
-        ax.text(6, 10.5, "3. Zero Inter-Plant Netting: Even net-surplus corporates face 2× shortfall risk on any single deficit Reg ID.", color="#1E293B", fontsize=8.5)
+        ax.add_patch(plt.Rectangle((4, 8.0), 92, 18.5, facecolor="#FEF2F2", edgecolor="#FECACA", lw=1))
+        ax.text(6, 23.2, "2. KEY STRUCTURAL FINDINGS & STATUTORY RISK SUMMARY", color="#991B1B", fontsize=9.5, fontweight="bold")
+        bullets_p1 = [
+            "• Zero Inter-Plant Netting: Under BEE CCTS rules, surplus credits at one Reg ID cannot offset deficits at a sister plant.",
+            f"• Exchange Liquidity & 2x Cliff: At {fill_r*100:.1f}% market fill rate, any unfilled compliance shortfall triggers 2x statutory compensation.",
+            f"• P50 Base vs. P90 Ceiling: Budgeting at P50 (INR {p50_px:,.0f}/CCC) vs. P90 Safe Ceiling (INR {p90_px:,.0f}/CCC) protects treasury cash.",
+            "• Draft No-Resale Rule: Excess credits purchased blindly on exchange cannot be resold under draft Oct-2026 BEE rules.",
+        ]
+        by = 19.8
+        for b_line in bullets_p1:
+            ax.text(6, by, b_line, color="#1E293B", fontsize=8.3)
+            by -= 3.2
         pdf.savefig(fig)
         plt.close(fig)
 
-        # PAGE 2: Conservative / Base / Optimistic Tiers & Action Plan
+        # PAGE 2: Tiered Exposure, Strategic Interpretation & Action Plan
         fig2 = plt.figure(figsize=(11.69, 8.27))
         ax2 = fig2.add_axes([0, 0, 1, 1])
-        ax2.axis("off")
-        ax2.set_xlim(0, 100)
-        ax2.set_ylim(0, 100)
+        ax2.axis("off"); ax2.set_xlim(0, 100); ax2.set_ylim(0, 100)
+        _chrome(ax2, f"TIERED EXPOSURE & BOARD ACTION PLAN  •  {company_name.upper()}", f"P10–P90 Risk Guardrails, MACC Economics & Treasury Execution  |  Cycle {compliance_year}", 2)
 
-        ax2.add_patch(plt.Rectangle((0, 88), 100, 12, facecolor="#0F172A"))
-        ax2.text(4, 95, f"TIERED EXPOSURE & ACTION PLAN  •  {company_name.upper()}", color="#FFFFFF", fontsize=15, fontweight="bold")
-        ax2.text(4, 90.5, "Page 2 of 2  |  P10–P90 Risk Guardrails & Pre-Auction Calibration", color="#94A3B8", fontsize=9.5)
-
+        ax2.text(4, 83.5, "3. TIERED FINANCIAL EXPOSURE SCENARIOS (P10 / P50 / P90)", color="#064E3B", fontsize=10, fontweight="bold")
         tiers = [
-            ("CONSERVATIVE (P10)", f"₹{tot_low/1e7:+,.2f} Cr", f"Adverse balance @ P90 price (₹{p90_px:,.0f}/CCC)", "#FEF2F2", "#B91C1C"),
-            ("BASE CASE (EXPECTED)", f"₹{tot_cf/1e7:+,.2f} Cr", f"Expected balance @ Expected MCP (₹{emcp:,.0f}/CCC)", "#F0F9FF", "#0284C7"),
-            ("OPTIMISTIC (P90)", f"₹{tot_high/1e7:+,.2f} Cr", f"Favorable balance @ P10 price (₹{p10_px:,.0f}/CCC)", "#ECFDF5", "#059669"),
+            ("CONSERVATIVE (ADVERSE P10)", f"INR {tot_low/1e7:+,.2f} Cr", f"Adverse balance @ P90 MCP (INR {p90_px:,.0f}/CCC)", "#FEF2F2", "#B91C1C"),
+            ("BASE CASE (MEDIAN P50)", f"INR {tot_cf/1e7:+,.2f} Cr", f"Base balance @ Expected MCP (INR {emcp:,.0f}/CCC)", "#F0F9FF", "#0284C7"),
+            ("OPTIMISTIC (FAVORABLE P90)", f"INR {tot_high/1e7:+,.2f} Cr", f"Favorable balance @ P10 MCP (INR {p10_px:,.0f}/CCC)", "#ECFDF5", "#059669"),
         ]
         for i, (t, v, s, bg, fg) in enumerate(tiers):
             x = 4 + i * 31.5
-            ax2.add_patch(plt.Rectangle((x, 66), 29.5, 17, facecolor=bg, edgecolor="#CBD5E1", lw=1))
-            ax2.text(x + 1.5, 79, t, color=fg, fontsize=9, fontweight="bold")
-            ax2.text(x + 1.5, 73, v, color="#0F172A", fontsize=14, fontweight="bold")
-            ax2.text(x + 1.5, 68.5, s, color="#475569", fontsize=8)
+            ax2.add_patch(plt.Rectangle((x, 65.5), 29.5, 15.5, facecolor=bg, edgecolor="#CBD5E1", lw=1))
+            ax2.add_patch(plt.Rectangle((x, 80.2), 29.5, 0.8, facecolor=fg))
+            ax2.text(x + 1.5, 77.2, t, color=fg, fontsize=8.5, fontweight="bold")
+            ax2.text(x + 1.5, 72.0, v, color="#0F172A", fontsize=13.5, fontweight="bold")
+            ax2.text(x + 1.5, 67.8, s, color="#475569", fontsize=7.8)
 
-        ax2.add_patch(plt.Rectangle((4, 34), 92, 26, facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=1))
-        ax2.text(6, 56, "RECOMMENDED NEXT STEPS FOR DAY-ONE READINESS", color="#0F172A", fontsize=11, fontweight="bold")
+        ax2.add_patch(plt.Rectangle((4, 31.5), 92, 30.0, facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=1))
+        ax2.text(6, 58.0, "4. POINT-WISE RECOMMENDED TREASURY & COMPLIANCE ACTIONS", color="#0F172A", fontsize=10, fontweight="bold")
         steps = [
-            f"• Lock Audited Plant Data: Confirm Operating Months (1-12), Verified Emissions & any Pending Baseline units in CLIC Tab 1.",
-            f"• Prioritize Sub-MCP MACC Levers: Active MACC savings modeled at ₹{macc_savings_inr/1e7:,.2f} Cr vs. spot purchases.",
-            f"• Set Limit-Order Ceiling: Cap exchange bids at ₹{p90_px:,.0f}/CCC (P90) and phase Q1/Q2/Q3 buying tranches.",
-            "• Monthly Ticker Tracking: Track each monthly clearing MCP & Bid-Ask ratio in CLIC to adjust inventory dynamically.",
+            "1. Lock Audited Plant Actuals: Confirm Operating Months (1–12), Verified Emissions & any Pending Baseline units in CLIC Step 1.",
+            f"2. Execute Sub-MCP Abatement First: Active internal MACC savings modeled at INR {macc_savings_inr/1e7:,.2f} Cr vs. spot credit purchases.",
+            f"3. Set Exchange Limit-Order Ceiling: Cap buy bids at INR {p90_px:,.0f}/CCC (P90 Safe Ceiling) across Q1 (35%), Q2 (35%) & Q3 (30%) tranches.",
+            "4. Manage Banking vs. Liquidity: Surplus Reg IDs should calibrate Seller Banking % against expected 2027–2030 target tightening.",
+            "5. Track Monthly Clearing Ticks: Log each monthly exchange MCP & Bid-Ask ratio in CLIC to adjust procurement pacing dynamically.",
         ]
-        yy = 50.5
+        yy = 53.0
         for st_line in steps:
-            ax2.text(6, yy, st_line, color="#1E293B", fontsize=9.2)
+            ax2.text(6, yy, st_line, color="#1E293B", fontsize=8.8)
             yy -= 4.5
 
-        ax2.add_patch(plt.Rectangle((4, 12), 92, 16, facecolor="#ECFDF5", edgecolor="#A7F3D0", lw=1))
-        ax2.text(6, 24, "PHASE 2 COMMERCIAL SOLUTIONS (AVAILABLE UPON EXCHANGE LAUNCH)", color="#065F46", fontsize=10, fontweight="bold")
-        ax2.text(6, 19.5, "• Bilateral Forward ERPAs & Off-take Structuring  • Zero-Cost Collars  • Scope 2 RE+BESS PPA Arbitrage  • EU CBAM Pass-Through", color="#064E3B", fontsize=8.8)
-        ax2.text(6, 14.5, "Contact: Kaustav Dutta | kaustav@climactio.in | +91 86603 10017 | Climactio Services Pvt. Ltd.", color="#0F172A", fontsize=8.5, fontweight="bold")
+        ax2.add_patch(plt.Rectangle((4, 10.0), 92, 17.5, facecolor="#ECFDF5", edgecolor="#A7F3D0", lw=1))
+        ax2.text(6, 24.0, "5. PHASE 2 COMMERCIAL STRUCTURING & ADVISORY SUPPORT", color="#065F46", fontsize=9.8, fontweight="bold")
+        ax2.text(6, 19.8, "• Bilateral Forward ERPAs & Off-Take Contracts   • Zero-Cost Collars   • Scope 2 RE+BESS PPA Arbitrage   • EU/UK CBAM Art. 9 Defense", color="#064E3B", fontsize=8.4)
+        ax2.text(6, 13.5, "Advisory Desk: Kaustav Dutta (FCA)  |  kaustav@climactio.in  |  +91 86603 10017  |  Climactio Services Pvt. Ltd., Bangalore", color="#0F172A", fontsize=8.3, fontweight="bold")
         pdf.savefig(fig2)
         plt.close(fig2)
 
