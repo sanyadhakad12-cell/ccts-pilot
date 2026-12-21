@@ -4931,7 +4931,8 @@ Compiles all active session simulation outputs—including GEI calibration, full
         p50_val = float(rep_price["p50"])
         p90_val = float(rep_price["p90"])
         mkt_fill_rep = float(rep_price.get("mkt_fill_rate", 1.0))
-        _sell_frac_rep = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
+        _eff_sb_rep = 100.0 if float(banking_carry_pct) >= 100.0 else float(seller_banking_pct)
+        _sell_frac_rep = max(0.0, 1.0 - _eff_sb_rep / 100.0)
         _pen_px_rep = emcp if emcp > 0 else float(corp_price_cap)
         raw_dem_rep = float(rep_sum.get("raw_gross_demand", rep_sum["total_gross_demand"]))
         net_bal = float(rep_sum["total_mean_net"])
@@ -5003,13 +5004,18 @@ Compiles all active session simulation outputs—including GEI calibration, full
         rc2.metric(f"Mode GEI ({compliance_yr})", f"{_rep_mgei:.4f} tCO₂/t", f"{_rep_var_p:+.2f}% vs Target", delta_color="inverse" if _rep_var_p > 0 else "normal")
         rc3.metric(f"Projected Output ({compliance_yr})", f"{_rep_aprod/1e6:,.2f} Mt", f"{_rep_aprod:,.0f} tonnes/yr")
 
+        _t8_def = _df_rep_audit[_df_rep_audit["Mean_Net_Position_CCC"] < 0] if not _df_rep_audit.empty else pd.DataFrame()
+        _t8_sup = _df_rep_audit[_df_rep_audit["Mean_Net_Position_CCC"] >= 0] if not _df_rep_audit.empty else pd.DataFrame()
+        _t8_p50_buy = float(np.maximum(0.0, -_t8_def["Median_Net_Position"]).sum()) if not _t8_def.empty else 0.0
+        _t8_p50_sell = float(np.maximum(0.0, _t8_sup["Median_Net_Position"]).sum()) if not _t8_sup.empty else 0.0
+
         m1, m2, m3, m4 = st.columns(4)
         _rds_delta = (
-            f"Net: {net_bal:+,.0f} CCC | Spot: {sellable_sup_rep:,.0f} | Banked ({banking_carry_pct}%): {bank_held_rep:,.0f} | P10–P90: {p10_net_rep:+,.0f} to {p90_net_rep:+,.0f}"
+            f"Net: {net_bal:+,.0f} CCC | Spot: {sellable_sup_rep:,.0f} | Banked ({_eff_sb_rep:.0f}%): {bank_held_rep:,.0f} | P10–P90: {p10_net_rep:+,.0f} to {p90_net_rep:+,.0f}"
             if bank_held_rep > 0
-            else f"Net: {net_bal:+,.0f} CCC (P10–P90: {p10_net_rep:+,.0f} to {p90_net_rep:+,.0f})"
+            else f"Mean Buy: {tot_dem:,.0f} | P10–P90: {p10_net_rep:+,.0f} to {p90_net_rep:+,.0f}"
         )
-        m1.metric("CCC Demand & Supply", f"Buy {tot_dem:,.0f} | Surplus {tot_sup:,.0f}", _rds_delta, help="Post-MACC corporate CCC demand & surplus credits generated (with Banking split into Spot vs Banked).")
+        m1.metric("CCC Demand & Supply (P50 Base)", f"Buy {_t8_p50_buy:,.0f} | Sell {_t8_p50_sell:,.0f}", _rds_delta, help="P50 Median Post-MACC corporate CCC demand & surplus credits (synced with Step 3 & Tab 0).")
         m2.metric("Expected Price / CCC (MCP)", f"₹{emcp:,.0f}/CCC", f"P10: ₹{p10_val_r:,.0f} | P50: ₹{p50_val:,.0f} | P90: ₹{p90_val:,.0f}" if emcp > 0 else "No Exchange Trade (0 Spot Supply / Demand)", help="Expected MCP across 5,000 sealed double-auction sessions.")
         m3.metric("Net Cashflow Exposure", f"₹{net_cf_rep/1e7:+,.2f} Cr", f"Range: ₹{_rep_cf_lo/1e7:+,.2f} to ₹{_rep_cf_hi/1e7:+,.2f} Cr | Fill {mkt_fill_rep*100:.1f}%", help="Spot Surplus Revenue − Filled Buy (@1x) − Unfulfilled Shortfall (@2x despite trading) − MACC Cost.")
         m4.metric("2x Penalty Exposure", f"₹{penalty_exposure/1e7:,.2f} Cr", f"Unfilled @ 2x incl.: ₹{unfilled_pen_rep/1e7:,.2f} Cr", delta_color="inverse", help="Section 14A statutory 2.0x penalty liability for un-surrendered deficits.")
