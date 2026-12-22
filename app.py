@@ -3129,13 +3129,13 @@ if _ss("role") == "corp":
 
     # Unified 7-Tab Guided Pill Navigation (Zero Repetition • Next Button on Every Tab)
     UNIFIED_TABS = [
-        "1️⃣ Plants & Intake",
-        "2️⃣ MACC Levers",
-        "3️⃣ Execute & Results",
-        "4️⃣ 2030 Roadmap & Report",
-        "5️⃣ Sector Peers",
-        "6️⃣ CBAM Export Shield",
-        "7️⃣ Knowledge & FAQs",
+        "📊 1. Plants & Intake",
+        "🏭 2. MACC Levers",
+        "⚡ 3. Execute & Results",
+        "🌱 4. 2030 Roadmap & Report",
+        "📈 5. Sector Peers",
+        "🌍 6. CBAM Export Shield",
+        "❓ 7. Knowledge & FAQs",
     ]
     if "corp_unified_tab" not in st.session_state or st.session_state["corp_unified_tab"] not in UNIFIED_TABS:
         st.session_state["corp_unified_tab"] = UNIFIED_TABS[0]
