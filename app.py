@@ -2998,7 +2998,7 @@ if _ss("role") == "corp":
     # Unified Post-MACC Effective Exposure (Single Source of Truth with P10–P90 Ranges)
     corp_effective_res = corp_my_res.copy() if corp_my_res is not None else None
     if corp_effective_res is not None and not corp_effective_res.empty:
-        eff_dem, eff_sup, eff_macc, eff_macc_c, eff_p10, eff_p90, eff_mod_gei = [], [], [], [], [], [], []
+        eff_dem, eff_sup, eff_macc, eff_macc_c, eff_p10, eff_med, eff_p90, eff_mod_gei = [], [], [], [], [], [], [], []
         for _, _er in corp_effective_res.iterrows():
             _rid = str(_er["Reg_Number"])
             _ab = float(macc_ov.get(_rid, 0.0) or 0.0)
@@ -3011,15 +3011,16 @@ if _ss("role") == "corp":
                 _lo_m = min(float(_o3e.get("min_ccc", 0.0)), float(_o3e.get("max_ccc", 0.0)))
                 _hi_m = max(float(_o3e.get("min_ccc", 0.0)), float(_o3e.get("max_ccc", 0.0)))
                 if _o3e.get("side") == "Surplus":
-                    _p10_0, _p90_0 = _lo_m, _hi_m
+                    _p10_0, _med_0, _p90_0 = _lo_m, (_lo_m + _hi_m) / 2.0, _hi_m
                     _s0, _d0 = (_lo_m + _hi_m) / 2.0, 0.0
                 else:
-                    _p10_0, _p90_0 = -_hi_m, -_lo_m
+                    _p10_0, _med_0, _p90_0 = -_hi_m, -((_lo_m + _hi_m) / 2.0), -_lo_m
                     _d0, _s0 = (_lo_m + _hi_m) / 2.0, 0.0
             else:
                 _d0 = float(_er["Expected_Purchases_Demand"] or 0.0)
                 _s0 = float(_er["Expected_Credits_Surplus"] or 0.0)
                 _p10_0 = float(_er.get("P10_Net_Position", _s0 - _d0) or 0.0)
+                _med_0 = float(_er.get("Median_Net_Position", _s0 - _d0) or 0.0)
                 _p90_0 = float(_er.get("P90_Net_Position", _s0 - _d0) or 0.0)
             if _ab > 0:
                 if _d0 > 0:
@@ -3032,13 +3033,14 @@ if _ss("role") == "corp":
                 _d1, _s1 = _d0, _s0
                 _mg1 = _mg0
             eff_dem.append(_d1); eff_sup.append(_s1); eff_macc.append(_ab); eff_macc_c.append(_abc)
-            eff_p10.append(_p10_0 + _ab); eff_p90.append(_p90_0 + _ab); eff_mod_gei.append(_mg1)
+            eff_p10.append(_p10_0 + _ab); eff_med.append(_med_0 + _ab); eff_p90.append(_p90_0 + _ab); eff_mod_gei.append(_mg1)
         corp_effective_res["Mode_GEI"] = eff_mod_gei
         corp_effective_res["MACC_Abated_tCO2"] = eff_macc
         corp_effective_res["MACC_Cost_INR"] = eff_macc_c
         corp_effective_res["Expected_Purchases_Demand"] = eff_dem
         corp_effective_res["Expected_Credits_Surplus"] = eff_sup
         corp_effective_res["P10_Net_Position"] = eff_p10
+        corp_effective_res["Median_Net_Position"] = eff_med
         corp_effective_res["P90_Net_Position"] = eff_p90
         corp_effective_res["Mean_Net_Position_CCC"] = corp_effective_res["Expected_Credits_Surplus"] - corp_effective_res["Expected_Purchases_Demand"]
         corp_effective_summary = {
@@ -3281,37 +3283,56 @@ if _ss("role") == "corp":
             _v_reg = vc1.selectbox("Select Facility", options=list(_v_map.keys()), format_func=lambda k: _v_map[k], key=f"wiz_v_reg_{comp}_{compliance_yr}")
             _v_row = my_active_plants[my_active_plants["Reg_Number"].astype(str) == str(_v_reg)].iloc[0]
             _def_p = float(_v_row["Actual_Production"] or 0.0)
-            _def_e = float((_v_row["Mode_GEI"] or 0.0) * _def_p)
-            _in_p = vc2.number_input("Audited Output (t)", min_value=0.0, value=_def_p, step=1000.0, format="%.0f", key=f"wiz_vp_{comp}_{compliance_yr}_{_v_reg}_{st.session_state[grid_ver_key]}")
-            _in_e = vc3.number_input("Verified Emissions (tCO₂)", min_value=0.0, value=_def_e, step=1000.0, format="%.0f", key=f"wiz_ve_{comp}_{compliance_yr}_{_v_reg}_{st.session_state[grid_ver_key]}")
-            _c_gei = (_in_e / _in_p) if _in_p > 0 else 0.0
-            _e_ccc = (float(_v_row["Target_GEI"] or 0.0) - _c_gei) * _in_p
-            vc4.metric("Achieved GEI", f"{_c_gei:.4f}", f"{_e_ccc:+,.0f} CCC")
-            if st.button("✅ Lock Verified Intensity & Output", type="primary", key=f"wiz_opt2_apply_{comp}_{compliance_yr}"):
+            _def_g = float(_v_row["Mode_GEI"] or _v_row["Target_GEI"] or 0.0)
+            _in_p = vc2.number_input("Verified Production (t)", min_value=0.0, value=_def_p, step=1000.0, format="%.0f", key=f"wiz_vp_{comp}_{compliance_yr}_{_v_reg}_{st.session_state[grid_ver_key]}")
+            _in_g = vc3.number_input("Verified Intensity (GEI, tCO₂/t)", min_value=0.0, value=_def_g, step=0.001, format="%.4f", key=f"wiz_vg_{comp}_{compliance_yr}_{_v_reg}_{st.session_state[grid_ver_key]}")
+            _e_ccc = (float(_v_row["Target_GEI"] or 0.0) - _in_g) * _in_p
+            vc4.metric("Implied Emissions", f"{_in_p * _in_g:,.0f} tCO₂", f"{_e_ccc:+,.0f} CCC")
+            if st.button("✅ Lock Verified Intensity & Production", type="primary", key=f"wiz_opt2_apply_{comp}_{compliance_yr}"):
                 opt3_ov.pop(_v_reg, None)
-                user_ov[_v_reg] = {**user_ov.get(_v_reg, {}), "Actual_Production": float(_in_p), "Mode_GEI": float(_c_gei), "Min_GEI": float(_c_gei), "Max_GEI": float(_c_gei), "Verified_Actual": True}
+                user_ov[_v_reg] = {**user_ov.get(_v_reg, {}), "Actual_Production": float(_in_p), "Mode_GEI": float(_in_g), "Min_GEI": float(_in_g), "Max_GEI": float(_in_g), "Verified_Actual": True}
                 st.session_state[ov_storage_key] = user_ov
                 st.session_state[opt3_storage_key] = opt3_ov
                 st.session_state[grid_ver_key] += 1
                 st.rerun()
 
         else:
-            st.caption("⚠️ **Price-Taker Mode & No Inter-Plant Netting:** Separately flag each Reg-ID as **Deficit (-)** or **Surplus (+)** and enter its CCC range. All 248 default Excel plants discover the national MCP band.")
-            oc1, oc2, oc3, oc4 = st.columns([1.6, 1.0, 1.0, 1.0])
+            st.caption("⚠️ **Price-Taker Mode & No Inter-Plant Netting:** Enter your expected CCC range in one box per Reg-ID. Prefix with **`-`** for **Deficit** (e.g. `-70000 to -50000`), or positive numbers for **Surplus** (e.g. `40000 to 60000`).")
+            oc1, oc2 = st.columns([1.4, 1.8])
             _o3_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:24]} ({r['Reg_Number']})" for _, r in my_active_plants.iterrows()}
             _o3_reg = oc1.selectbox("Select Reg-ID", options=list(_o3_map.keys()), format_func=lambda k: _o3_map[k], key=f"wiz_o3_reg_{comp}_{compliance_yr}")
-            _o3_side = oc2.radio("Position", ["Deficit (-)", "Surplus (+)"], index=0, horizontal=True, key=f"wiz_o3_side_{comp}_{compliance_yr}_{_o3_reg}")
-            _o3_ccc_min = oc3.number_input("Min CCCs (Low)", min_value=0.0, value=50000.0, step=5000.0, format="%.0f", key=f"wiz_o3_min_{comp}_{compliance_yr}_{_o3_reg}")
-            _o3_ccc_max = oc4.number_input("Max CCCs (High)", min_value=0.0, value=70000.0, step=5000.0, format="%.0f", key=f"wiz_o3_max_{comp}_{compliance_yr}_{_o3_reg}")
+            _prev_o3 = opt3_ov.get(_o3_reg)
+            _def_o3_str = (
+                f"{'-' if _prev_o3['side'] == 'Deficit' else ''}{_prev_o3['min_ccc']:,.0f} to {'-' if _prev_o3['side'] == 'Deficit' else ''}{_prev_o3['max_ccc']:,.0f}"
+                if _prev_o3 else "-70000 to -50000"
+            )
+            _o3_range_txt = oc2.text_input("Expected CCC Range (use '-' for Deficit)", value=_def_o3_str, key=f"wiz_o3_txt_{comp}_{compliance_yr}_{_o3_reg}_{st.session_state[grid_ver_key]}")
             _o3_b1, _o3_b2 = st.columns(2)
             if _o3_b1.button("✅ Apply Credit Range for This Reg-ID", type="primary", use_container_width=True, key=f"wiz_opt3_apply_{comp}_{compliance_yr}"):
-                user_ov.pop(_o3_reg, None)
-                _lo_c, _hi_c = min(float(_o3_ccc_min), float(_o3_ccc_max)), max(float(_o3_ccc_min), float(_o3_ccc_max))
-                opt3_ov[_o3_reg] = {"side": "Surplus" if "Surplus" in _o3_side else "Deficit", "min_ccc": _lo_c, "max_ccc": _hi_c}
-                st.session_state[ov_storage_key] = user_ov
-                st.session_state[opt3_storage_key] = opt3_ov
-                st.session_state[grid_ver_key] += 1
-                st.rerun()
+                import re
+                _raw_s = str(_o3_range_txt or "").strip()
+                _parts = [p.strip() for p in re.split(r"\s+to\s+|–|—|\s+-\s+|,", _raw_s, flags=re.IGNORECASE) if p.strip()]
+                if len(_parts) == 1 and re.match(r"^\d[\d,]*\s*-\s*\d[\d,]*$", _parts[0]):
+                    _parts = [x.strip() for x in _parts[0].split("-")]
+                _vals = []
+                for _pt in _parts:
+                    _m = re.search(r"-?\d[\d,]*(?:\.\d+)?", _pt)
+                    if _m:
+                        _vals.append(float(_m.group(0).replace(",", "")))
+                if not _vals:
+                    st.error("Please enter a valid CCC range (e.g. `-70000 to -50000` or `40000 to 60000`).")
+                else:
+                    if len(_vals) == 1:
+                        _vals = [_vals[0], _vals[0]]
+                    _is_def = any(v < 0 for v in _vals) or _raw_s.startswith("-")
+                    _mags = [abs(v) for v in _vals[:2]]
+                    _lo_c, _hi_c = min(_mags), max(_mags)
+                    user_ov.pop(_o3_reg, None)
+                    opt3_ov[_o3_reg] = {"side": "Deficit" if _is_def else "Surplus", "min_ccc": _lo_c, "max_ccc": _hi_c}
+                    st.session_state[ov_storage_key] = user_ov
+                    st.session_state[opt3_storage_key] = opt3_ov
+                    st.session_state[grid_ver_key] += 1
+                    st.rerun()
             if _o3_b2.button("🧹 Clear Direct CCC Ranges", type="secondary", use_container_width=True, key=f"wiz_opt3_clear_{comp}_{compliance_yr}"):
                 st.session_state[opt3_storage_key] = {}
                 st.session_state[grid_ver_key] += 1
