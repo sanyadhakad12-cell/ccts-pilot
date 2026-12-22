@@ -2401,50 +2401,42 @@ Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</s
         if _pub_tab == "Market & Updates":
             pc1, pc2 = st.columns([1.85, 1.05], gap="large")
             with pc1:
-                g_t1, g_t2, g_t3, g_t4, g_t5 = st.tabs([
-                    "📅 Rollout Timeline",
-                    "🏭 Sector Coverage",
-                    "⚖️ Mechanisms & Law",
-                    "🛡️ ACVAs, Offsets & UK CBAM",
-                    "✅ 5-Step Checklist",
-                ])
-                with g_t1:
-                    st.markdown("#### CCTS Rollout Timeline & Current Status *(As of December 2026)*")
-                    _tl_items = [
-                        ("Oct 2025 – Jan 2026", "Targets Notified (G.S.R. 739(E) & G.S.R. 25(E))", "Final GEI targets issued for 490 plants across 7 sectors, including the 248 core facilities active in Year 1 (Cement, Aluminium, Chlor-alkali, Pulp & Paper).", "#047857"),
-                        ("21 Mar 2026", "ICM Portal Launched", "Official Indian Carbon Market portal went live for entity registration, compliance workflows, and GRID-INDIA registry tracking.", "#0284c7"),
-                        ("27 Apr 2026", "CERC Trading Regulations Notified", "CERC issued Terms & Conditions for Purchase & Sale of CCCs Regulations, 2026—establishing exchange trading with GRID-INDIA as official registry.", "#047857"),
-                        ("Jun – Sep 2026", "Steel Draft & Refinery/Textile Amendments", "Iron & Steel draft targets (G.S.R. 517(E), 255 plants) published in June 2026; G.S.R. 794(E) shifted Refinery & Textile first binding cycle to FY 2026–27.", "#0284c7"),
-                        ("Jul – Oct 2026", "First-Year Compliance Filings (Form A)", "Obligated entities entered verified emissions reporting for FY 2025–26 (initial deadline 31 July 2026, subsequently extended).", "#047857"),
-                        ("Current Status", "Trading Yet to Start", "Live CCC trading has not commenced—no CCC issued or traded yet. Market awaits final power-exchange onboarding, approved Floor/Forbearance bands, and first window opening.", "#b45309"),
-                    ]
-                    for _dt, _tt, _bd, _clr in _tl_items:
-                        st.markdown(f"""<div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid {_clr}; border-radius:10px; padding:12px 16px; margin-bottom:10px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
+                st.markdown("#### 1. CCTS Rollout Timeline & Current Status *(As of December 2026)*")
+                _tl_items = [
+                    ("Oct 2025 – Jan 2026", "Targets Notified (G.S.R. 739(E) & G.S.R. 25(E))", "Final GEI targets issued for 490 plants across 7 sectors, including the 248 core facilities active in Year 1 (Cement, Aluminium, Chlor-alkali, Pulp & Paper).", "#047857"),
+                    ("21 Mar 2026", "ICM Portal Launched", "Official Indian Carbon Market portal went live for entity registration, compliance workflows, and GRID-INDIA registry tracking.", "#0284c7"),
+                    ("27 Apr 2026", "CERC Trading Regulations Notified", "CERC issued Terms & Conditions for Purchase & Sale of CCCs Regulations, 2026—establishing exchange trading with GRID-INDIA as official registry.", "#047857"),
+                    ("Jun – Sep 2026", "Steel Draft & Refinery/Textile Amendments", "Iron & Steel draft targets (G.S.R. 517(E), 255 plants) published in June 2026; G.S.R. 794(E) shifted Refinery & Textile first binding cycle to FY 2026–27.", "#0284c7"),
+                    ("Jul – Oct 2026", "First-Year Compliance Filings (Form A)", "Obligated entities entered verified emissions reporting for FY 2025–26 (initial deadline 31 July 2026, subsequently extended).", "#047857"),
+                    ("Current Status", "Trading Yet to Start", "Live CCC trading has not commenced—no CCC issued or traded yet. Market awaits final power-exchange onboarding, approved Floor/Forbearance bands, and first window opening.", "#b45309"),
+                ]
+                for _dt, _tt, _bd, _clr in _tl_items:
+                    st.markdown(f"""<div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid {_clr}; border-radius:10px; padding:12px 16px; margin-bottom:10px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
 <div style="font-size:11.5px; font-weight:800; color:{_clr}; text-transform:uppercase;">{_dt}</div>
 <div style="font-size:15px; font-weight:800; color:#0f172a; margin:2px 0;">{_tt}</div>
 <div style="font-size:13px; color:#334155; line-height:1.5;">{_bd}</div>
 </div>""", unsafe_allow_html=True)
 
-                with g_t2:
-                    st.markdown("#### Sector Coverage & Gazette Notification Status *(745 Plants • 25 States/UTs)*")
-                    _sec_gaz_df = pd.DataFrame([
-                        {"Notification": "G.S.R. 739(E)", "Date": "8 Oct 2025", "Status": "Final", "Sectors Covered": "Aluminium, Cement, Chlor-alkali, Pulp & Paper", "Plants": "282 (248 active Yr 1)", "Avg Intensity Cut": "Chlor-alkali 6.1% • Paper 5.2% • Alu 4.8% • Cement 3.4%"},
-                        {"Notification": "G.S.R. 25(E)", "Date": "13 Jan 2026", "Status": "Final", "Sectors Covered": "Aluminium (2nd tranche), Petrochemicals", "Plants": "14 active", "Avg Intensity Cut": "Petrochemicals 3.5%"},
-                        {"Notification": "G.S.R. 794(E)", "Date": "7 Sep 2026", "Status": "Final (Amend.)", "Sectors Covered": "Petroleum Refinery, Textile", "Plants": "194", "Avg Intensity Cut": "Textile 5.5% • Refinery 3.5% (1st cycle FY27)"},
-                        {"Notification": "G.S.R. 517(E)", "Date": "26 Jun 2026", "Status": "Draft", "Sectors Covered": "Iron & Steel (awaiting final gazette)", "Plants": "255", "Avg Intensity Cut": "Iron & Steel 5.6% (draft)"},
-                    ])
-                    st.dataframe(_sec_gaz_df, use_container_width=True, hide_index=True)
-                    st.info("**Total Plants by Sector:** Iron & Steel (255, draft) · Cement (186) · Textile (173) · Pulp & Paper (53) · Chlor-alkali (30) · Petroleum Refinery (21) · Aluminium (16) · Petrochemicals (11).")
-                    st.markdown("""
+                st.divider()
+                st.markdown("#### 2. Sector Coverage & Gazette Notification Status *(745 Plants • 25 States/UTs)*")
+                _sec_gaz_df = pd.DataFrame([
+                    {"Notification": "G.S.R. 739(E)", "Date": "8 Oct 2025", "Status": "Final", "Sectors Covered": "Aluminium, Cement, Chlor-alkali, Pulp & Paper", "Plants": "282 (248 active Yr 1)", "Avg Intensity Cut": "Chlor-alkali 6.1% • Paper 5.2% • Alu 4.8% • Cement 3.4%"},
+                    {"Notification": "G.S.R. 25(E)", "Date": "13 Jan 2026", "Status": "Final", "Sectors Covered": "Aluminium (2nd tranche), Petrochemicals", "Plants": "14 active", "Avg Intensity Cut": "Petrochemicals 3.5%"},
+                    {"Notification": "G.S.R. 794(E)", "Date": "7 Sep 2026", "Status": "Final (Amend.)", "Sectors Covered": "Petroleum Refinery, Textile", "Plants": "194", "Avg Intensity Cut": "Textile 5.5% • Refinery 3.5% (1st cycle FY27)"},
+                    {"Notification": "G.S.R. 517(E)", "Date": "26 Jun 2026", "Status": "Draft", "Sectors Covered": "Iron & Steel (awaiting final gazette)", "Plants": "255", "Avg Intensity Cut": "Iron & Steel 5.6% (draft)"},
+                ])
+                st.dataframe(_sec_gaz_df, use_container_width=True, hide_index=True)
+                st.info("**Total Plants by Sector:** Iron & Steel (255, draft) · Cement (186) · Textile (173) · Pulp & Paper (53) · Chlor-alkali (30) · Petroleum Refinery (21) · Aluminium (16) · Petrochemicals (11).")
+                st.markdown("""
 - **248 Active vs. 282 Listed:** Facilities with `0/nil` FY 2025–26 targets are excluded in Year 1, leaving **248 actively obligated facilities** (all 282 bind from FY 2026–27).
 - **Refineries & Textiles Shifted (`G.S.R. 794(E)`):** FY 2025–26 targets replaced with `–`, making **FY 2026–27** their first binding year.
 - **7 IOCL Refineries Adjusted:** Baselines & 2026–27 targets updated for Digboi, Gujarat, Guwahati, Haldia, Mathura (`8.6049 → 5.1336 tCO₂e/MBBLS/NRGF`), Panipat & Paradip.
 - **Fertiliser & Power:** Fertiliser awaits notification; thermal power plants (~40% of India's GHG emissions) remain outside CCTS compliance.
-                    """)
+                """)
 
-                with g_t3:
-                    st.markdown("#### Legal Architecture & Two-Mechanism Design")
-                    st.markdown("""<div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:16px 18px; margin-bottom:14px;">
+                st.divider()
+                st.markdown("#### 3. Legal Architecture & Two-Mechanism Design")
+                st.markdown("""<div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:16px 18px; margin-bottom:14px;">
 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; text-align:center;">
 <div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:11px; font-weight:800; color:#047857;">NSCICM</div><div style="font-size:12px; color:#334155;">MoP + MoEFCC Oversight</div></div>
 <div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:11px; font-weight:800; color:#047857;">BEE (Administrator)</div><div style="font-size:12px; color:#334155;">Targets, MRV &amp; ACVAs</div></div>
@@ -2452,34 +2444,34 @@ Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</s
 <div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:11px; font-weight:800; color:#047857;">GRID-INDIA</div><div style="font-size:12px; color:#334155;">Official ICM Registry</div></div>
 </div>
 </div>""", unsafe_allow_html=True)
-                    _mech_df = pd.DataFrame([
-                        {"Feature": "Participants", "Compliance Mechanism": "Obligated entities (notified industrial plants)", "Offset Mechanism": "Non-obligated entities & voluntary project developers"},
-                        {"Feature": "Target / Basis", "Compliance Mechanism": "Binding GEI targets (tCO₂e/unit) vs FY 2023–24 baseline", "Offset Mechanism": "Approved BEE offset methodologies"},
-                        {"Feature": "Boundary / Scope", "Compliance Mechanism": "Gate-to-gate Scope 1, Scope 2 & intermediary flows", "Offset Mechanism": "Project-level boundary per methodology"},
-                        {"Feature": "Outcome", "Compliance Mechanism": "Beat target → Surplus CCCs; Miss → Buy CCCs or 2× Penalty", "Offset Mechanism": "Earn voluntary CCCs upon ACVA verification"},
-                    ])
-                    st.dataframe(_mech_df, use_container_width=True, hide_index=True)
-                    st.warning("**Critical Rule for Multi-Plant Groups:** Compliance is assessed strictly **per plant/facility**, not at corporate group level—**inter-plant netting is not permitted**. Production growth is not penalized directly; carbon inefficiency is.")
+                _mech_df = pd.DataFrame([
+                    {"Feature": "Participants", "Compliance Mechanism": "Obligated entities (notified industrial plants)", "Offset Mechanism": "Non-obligated entities & voluntary project developers"},
+                    {"Feature": "Target / Basis", "Compliance Mechanism": "Binding GEI targets (tCO₂e/unit) vs FY 2023–24 baseline", "Offset Mechanism": "Approved BEE offset methodologies"},
+                    {"Feature": "Boundary / Scope", "Compliance Mechanism": "Gate-to-gate Scope 1, Scope 2 & intermediary flows", "Offset Mechanism": "Project-level boundary per methodology"},
+                    {"Feature": "Outcome", "Compliance Mechanism": "Beat target → Surplus CCCs; Miss → Buy CCCs or 2× Penalty", "Offset Mechanism": "Earn voluntary CCCs upon ACVA verification"},
+                ])
+                st.dataframe(_mech_df, use_container_width=True, hide_index=True)
+                st.warning("**Critical Rule for Multi-Plant Groups:** Compliance is assessed strictly **per plant/facility**, not at corporate group level—**inter-plant netting is not permitted**. Production growth is not penalized directly; carbon inefficiency is.")
 
-                with g_t4:
-                    st.markdown("#### Verification Capacity (ACVAs), Offsets & UK CBAM Link")
-                    st.markdown("""
+                st.divider()
+                st.markdown("#### 4. Verification Capacity (ACVAs), Offsets & UK CBAM Link")
+                st.markdown("""
 - **18 Accredited ACVAs (`ACVA001`–`ACVA018`):** 3 Final (5-yr) and 15 Provisional (1-yr, 1 on hold). **6 verify offset projects** (Bureau Veritas India, TUV India, KBS Certification, VKU, Earthood, URS). **Bureau Veritas India** is currently dual-accredited for *both* compliance and offsets; **0 agencies** accredited for CCUS yet.
 - **Offset Mechanism (10 Sectors across 2 Phases):** Phase 1 active (Energy, Industries, Waste, Agriculture, Forestry, Transport); Phase 2 scheduled (Construction, Fugitive Emissions, Solvent Use, CCUS). **12 Approved Methodologies** & **17 Methodological Tools** in force (7 items in consultation).
 - **Registry Status:** Live ICM registry currently holds **zero registered offset projects** (only test record `Test1308`). No CCC has traded yet—any price figure in the market today is a modeled estimate.
-                    """)
-                    st.success("**UK CBAM Recognition (SI 2026/809 — 27 Aug 2026):** HMRC listed India’s CCTS as a qualifying carbon pricing scheme effective **1 Jan 2027** for aluminium, cement, fertiliser, hydrogen, and iron & steel. *Caveat:* Relief applies strictly to an **effective carbon price actually paid** (intensity targets met without buying CCCs incur ₹0 cash paid).")
+                """)
+                st.success("**UK CBAM Recognition (SI 2026/809 — 27 Aug 2026):** HMRC listed India’s CCTS as a qualifying carbon pricing scheme effective **1 Jan 2027** for aluminium, cement, fertiliser, hydrogen, and iron & steel. *Caveat:* Relief applies strictly to an **effective carbon price actually paid** (intensity targets met without buying CCCs incur ₹0 cash paid).")
 
-                with g_t5:
-                    st.markdown("#### Practical 5-Step Readiness Checklist & Key Challenges")
-                    st.markdown("""
+                st.divider()
+                st.markdown("#### 5. Practical 5-Step Readiness Checklist & Key Challenges")
+                st.markdown("""
 1. **Verify Facility Coverage:** Check individual plant names against `G.S.R. 739(E)`, `25(E)`, `794(E)`, or draft `517(E)`.
 2. **Lock Your Baseline:** Audit FY 2023–24 production, fuels, grid/captive electricity, and gate-to-gate process emissions.
 3. **Model Your Compliance Gap:** Compare current intensity against FY 2025–26 & FY 2026–27 targets per Reg ID.
 4. **Build Your Abatement Curve (MACC):** Prioritize WHRS, RE, and fuel switching costing less than expected CCC prices or the 2× penalty.
 5. **Prepare Audit-Ready MRV:** Standardize data logging and engage an accredited **ACVA** early ahead of verification bottlenecks.
-                    """)
-                    st.info("**Key Market Challenges Ahead:** Avoiding thin liquidity seen in PAT/ESCerts • Predictable MRV & issuance cycles • Balanced target calibration • Audit integrity to retain UK CBAM qualifying status.")
+                """)
+                st.info("**Key Market Challenges Ahead:** Avoiding thin liquidity seen in PAT/ESCerts • Predictable MRV & issuance cycles • Balanced target calibration • Audit integrity to retain UK CBAM qualifying status.")
 
             with pc2:
                 st.markdown("""<div style="background:linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); border-radius:14px; padding:24px; border:1.5px solid #a7f3d0; box-shadow:0 6px 18px rgba(4,120,87,0.08); margin-bottom:14px;">
@@ -2496,46 +2488,102 @@ Sign in to your isolated <strong style="color:#0f172a;">Corporate Portal</strong
                 st.markdown("#### Latest Regulatory Briefs")
                 _pub_news = load_market_news()
                 if _pub_news:
-                    for _ni in _pub_news[:2]:
-                        st.info(f"**{_ni.get('title', '')}** *({_ni.get('date', '')})*\n\n{_ni.get('summary', '')}")
+                    for _ni in _pub_news[:4]:
+                        st.info(f"**{_ni.get('date', '')} | {_ni.get('title', '')}**\n\n{_ni.get('summary', '')}")
                 else:
                     st.info("**CCTS Status:** Targets & CERC Regulations notified; awaiting exchange go-live and price band approval.")
                 st.caption("🔒 Detailed plant calibration, clearing analytics, and sector peer rankings require Corporate Login.")
 
         elif _pub_tab == "About CLIC":
-            a_left, a_right = st.columns([1.2, 1.3], gap="large")
+            a_left, a_right = st.columns([1.05, 1.55], gap="large")
             with a_left:
-                st.markdown("""<div style="background:linear-gradient(135deg,#064e3b,#0f172a); color:#ffffff; border-radius:14px; padding:28px; height:100%; border:1px solid #047857;">
+                st.markdown("""<div style="background:linear-gradient(135deg,#064e3b,#0f172a); color:#ffffff; border-radius:14px; padding:28px; border:1px solid #047857; margin-bottom:14px;">
 <div style="font-size:12px; font-weight:800; color:#6ee7b7; letter-spacing:1px;">CLIMACTIO SERVICES PVT. LTD.</div>
 <h3 style="color:#ffffff; margin-top:8px;">23+ Years of Financial Audit &amp; ESG Assurance Leadership</h3>
 <p style="color:#e2e8f0; font-size:14px; line-height:1.65;">Under the leadership of Kaustav Dutta (FCA), Climactio pairs statutory audit rigor with enterprise carbon compliance intelligence across CBAM, CCTS, and ESG assurance.</p>
 </div>""", unsafe_allow_html=True)
+                st.info("**Built for Real-World Compliance Decisions**\n\n- **No Noise, Just Decisions:** Advanced model parameters sit neatly tucked inside collapsible controls, keeping the main workspace fast and readable for CXOs, sustainability heads, and plant teams.\n- **Range-Based Realism:** Instead of pretending a single speculative price exists before trading opens, CLIC models realistic clearing ranges so teams can stress-test budgets responsibly.\n- **Ready for Monthly Exchange Cycles:** Built with India’s power-exchange settlement structure in mind, helping obligated plants prepare well ahead of live CCC trading.")
             with a_right:
-                st.markdown("### ABOUT CLIC")
-                st.write("CLIC supports obligated entities across all **9 core CCTS sectors** (Cement, Iron & Steel, Aluminium, Refining, Petrochemicals, Textiles, Pulp & Paper, Chlor-Alkali, and Fertiliser).")
-                st.success("**1. Compliance Clarity:** Translate verified plant performance into clear financial exposure ranges.")
-                st.info("**2. Abatement & Treasury Planning:** Prioritize internal decarbonization options before entering exchange auctions.")
-                st.warning("**3. Exchange Readiness:** Track monthly market signals and 2030 compliance pathways in one workspace.")
+                st.markdown("### About CLIC")
+                st.markdown("**Decision Intelligence for India’s Carbon Credit Trading Scheme (CCTS)**")
+                st.write("**CLIC** is Climactio’s interactive market intelligence and compliance modeling platform built for Indian industrial plants covered under the **Carbon Credit Trading Scheme (CCTS)**. Because no Carbon Credit Certificate (CCC) has traded yet, obligated entities are forced to plan compliance, capex, and treasury budgets without a market price signal. CLIC closes that gap by turning raw Gazette schedules and plant-level intensity data into a clear, scenario-driven strategy.")
+                st.markdown("#### What CLIC Does — In Three Guided Steps")
+                st.success("**1. Plant Baseline & Exposure:** Select your facility and verify its FY 2023–24 baseline and notified GEI targets. Choose how you want to run your position—using projected sector ranges, your own verified plant inputs, or a custom CCC volume range—to immediately see whether you are heading for a **surplus** or **shortfall**.")
+                st.info("**2. MACC Levers & Rational Bidding:** Evaluate your Marginal Abatement Cost Curve (MACC) options alongside market bidding thresholds. See where internal abatement beats buying credits, and how much volume to bank, sell, or procure.")
+                st.warning("**3. Simulation & 2030 Outlook:** Run a single, streamlined simulation across obligated facilities to generate clear **price-discovery ranges, net cashflow exposure, and a visual compliance outlook**—complete with a downloadable 2030 strategy report.")
+                st.caption("*Important Note: CLIC is a strategic modeling and scenario-planning tool built on publicly notified Gazette schedules and user-supplied inputs. Modeled CCC price ranges are analytical projections—not official market prices or financial advice.*")
 
         elif _pub_tab == "Services":
-            st.markdown("#### Climactio Carbon Market Services")
-            s_c1, s_c2, s_c3 = st.columns(3)
-            s_c1.info("**CLIC Platform Access**\n\nIsolated 4-tab Corporate Workspace, grouped MACC optimization, CCC Inventory Ledger & 7-Page Board PDF.")
-            s_c2.success("**Day-One Calibration & Readiness**\n\n15-minute neutral calibration session producing a 2-page Reg-ID exposure & limit-order ceiling brief.")
-            s_c3.warning("**Monthly Market & Exchange Desk**\n\nMonthly retainer covering post-auction ticker updates, tranche signals & Phase-2 execution support.")
+            st.markdown("### Climactio Carbon Market Services")
+            st.caption("From compliance uncertainty to board-ready execution under India’s Carbon Credit Trading Scheme (CCTS).")
+            s_c1, s_c2, s_c3 = st.columns(3, gap="medium")
+            with s_c1:
+                st.markdown("""<div style="background:#ffffff; border:1.5px solid #cbd5e1; border-top:4px solid #047857; border-radius:12px; padding:20px; height:100%;">
+<div style="font-size:11px; font-weight:800; color:#047857; text-transform:uppercase;">START HERE</div>
+<div style="font-size:18px; font-weight:900; color:#0f172a; margin:4px 0 8px 0;">1. Day-One Calibration &amp; Readiness</div>
+<p style="font-size:13px; color:#334155; line-height:1.55;">Know your exact plant exposure before the first trading window opens.</p>
+<p style="font-size:12.5px; color:#1e293b; line-height:1.55;"><strong>What it is:</strong> A focused 15-minute neutral calibration session built around your notified plant(s).</p>
+<p style="font-size:12.5px; color:#1e293b; line-height:1.55;"><strong>What you get:</strong> A 2-page Executive Exposure Brief mapping your facility’s baseline and GEI target gap, indicative CCC surplus or shortfall range, and rational bid/ask ceiling.</p>
+<p style="font-size:12.5px; color:#047857; font-weight:700;">Best for: Obligated plants wanting a fast, low-friction reality check.</p>
+</div>""", unsafe_allow_html=True)
+            with s_c2:
+                st.markdown("""<div style="background:#ffffff; border:1.5px solid #cbd5e1; border-top:4px solid #0284c7; border-radius:12px; padding:20px; height:100%;">
+<div style="font-size:11px; font-weight:800; color:#0284c7; text-transform:uppercase;">SOFTWARE &amp; MODELING</div>
+<div style="font-size:18px; font-weight:900; color:#0f172a; margin:4px 0 8px 0;">2. CLIC Platform Access</div>
+<p style="font-size:13px; color:#334155; line-height:1.55;">Your private workspace for plant-level compliance, abatement, and price-discovery modeling.</p>
+<ul style="font-size:12.5px; color:#1e293b; line-height:1.55; padding-left:18px;">
+<li>Private, single-company corporate workspace (no cross-client sharing).</li>
+<li>Plant-by-plant surplus/shortfall &amp; MACC prioritization.</li>
+<li>Live CCC Inventory Ledger across facilities.</li>
+<li>One-click 7-Page Board-Ready 2030 Strategy PDF.</li>
+</ul>
+<p style="font-size:12.5px; color:#0284c7; font-weight:700;">Best for: Multi-plant groups &amp; sustainability/finance teams.</p>
+</div>""", unsafe_allow_html=True)
+            with s_c3:
+                st.markdown("""<div style="background:#ffffff; border:1.5px solid #cbd5e1; border-top:4px solid #b45309; border-radius:12px; padding:20px; height:100%;">
+<div style="font-size:11px; font-weight:800; color:#b45309; text-transform:uppercase;">ADVISORY RETAINER</div>
+<div style="font-size:18px; font-weight:900; color:#0f172a; margin:4px 0 8px 0;">3. Monthly Market &amp; Exchange Desk</div>
+<p style="font-size:13px; color:#334155; line-height:1.55;">Ongoing execution support once live CCC trading begins on India’s power exchanges.</p>
+<ul style="font-size:12.5px; color:#1e293b; line-height:1.55; padding-left:18px;">
+<li><strong>Post-Auction Briefs:</strong> Clearing prices, volumes &amp; sector trends.</li>
+<li><strong>Tranche Signals:</strong> Data-backed guidance on when to buy, sell, or bank.</li>
+<li><strong>Regulatory Support:</strong> BEE notifications, CERC bands &amp; filing updates.</li>
+</ul>
+<p style="font-size:12.5px; color:#b45309; font-weight:700;">Best for: Commercial, treasury &amp; operations teams.</p>
+</div>""", unsafe_allow_html=True)
+
+            st.markdown("<br>", unsafe_allow_html=True)
+            st.info("**How Most Teams Work With Us:** **Step 1:** Book a 15-minute Day-One Calibration → **Step 2:** Activate CLIC Platform Access for internal team & board modeling → **Step 3:** Add the Monthly Market & Exchange Desk ahead of live exchange trading.")
+            if st.button("📅 Book a 15-Minute Calibration Session →", type="primary", key="btn_book_cal_srv"):
+                st.session_state["pub_nav_tab"] = "Contact Us"
+                st.rerun()
 
         elif _pub_tab == "Contact Us":
             st.markdown("#### Contact Climactio Advisory")
-            with st.form("pub_contact_form"):
-                cf1, cf2 = st.columns(2)
-                _cn = cf1.text_input("Name")
-                _ce = cf2.text_input("Work Email")
-                cf3, cf4 = st.columns(2)
-                _cc = cf3.text_input("Company & Sector")
-                _cr = cf4.selectbox("Request Type", ["15-Min Day-One Readiness Brief", "Try Neutral Sector Sandbox", "Monthly Advisory Retainer"])
-                if st.form_submit_button("Request Demo →", type="primary"):
-                    st.success("Thank you! Our team (Kaustav Dutta • kaustav@climactio.in • +91 86603 10017) will reach out shortly.")
-            st.caption("Climactio Services Private Limited • 3rd Floor, Raj Pinnacle, Doddanekundi Industrial Area, Bangalore – 560048")
+            ct_l, ct_r = st.columns([1.4, 1.0], gap="large")
+            with ct_l:
+                with st.form("pub_contact_form"):
+                    cf1, cf2 = st.columns(2)
+                    _cn = cf1.text_input("Name")
+                    _ce = cf2.text_input("Work Email")
+                    cf3, cf4 = st.columns(2)
+                    _cc = cf3.text_input("Company & Sector")
+                    _cr = cf4.selectbox("Request Type", ["15-Min Day-One Readiness Brief", "Try Neutral Sector Sandbox", "Monthly Advisory Retainer"])
+                    if st.form_submit_button("Request Demo →", type="primary"):
+                        st.success("Thank you! Our team (Kaustav Dutta • kaustav@climactio.in • connect@climactio.in • +91 86603 10017) will reach out shortly.")
+            with ct_r:
+                st.markdown("""<div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:20px 22px;">
+<div style="font-size:12px; font-weight:800; color:#047857; text-transform:uppercase; margin-bottom:6px;">DIRECT CONTACT</div>
+<div style="font-size:17px; font-weight:900; color:#0f172a; margin-bottom:8px;">Kaustav Dutta</div>
+<div style="font-size:13.5px; color:#334155; line-height:1.7;">
+✉️ <strong>Email:</strong> kaustav@climactio.in &nbsp;|&nbsp; connect@climactio.in<br>
+📞 <strong>Phone:</strong> +91 86603 10017<br>
+🔗 <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/company/climactioservices" target="_blank">linkedin.com/company/climactioservices</a><br>
+🌐 <strong>Visit:</strong> <a href="https://climactio.in/" target="_blank">https://climactio.in/</a><br><br>
+🏢 <strong>Regd. Office:</strong><br>
+3rd floor, Raj Pinnacle, (Behind Teleradiology Solutions), Plot No. 7F, Phase 1, 6th Cross, Doddanekundi Industrial Area, Bangalore – 560048
+</div>
+</div>""", unsafe_allow_html=True)
 
     elif portal_view == "client":
         if st.button("← Back to Portal Selection", key="btn_back_to_menu_client", type="secondary"):
