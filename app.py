@@ -2428,8 +2428,14 @@ Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</s
             _pub_tk = load_ccts_ticker_data()
             st.markdown(render_ccts_ticker_strip_html(_pub_tk), unsafe_allow_html=True)
             st.plotly_chart(build_ccts_ticker_compact_fig(_pub_tk), use_container_width=True)
-            pc1, pc2 = st.columns([1.85, 1.05], gap="large")
-            with pc1:
+            st.markdown("""<div style="background:linear-gradient(135deg,#ffffff 0%,#f0fdf4 100%); border:1.5px solid #a7f3d0; border-left:5px solid #047857; border-radius:12px; padding:18px 22px; margin:8px 0 18px 0; box-shadow:0 3px 12px rgba(4,120,87,0.06);">
+<div style="font-size:12px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px;">INDIA'S NATIONAL CARBON MARKET • OVERVIEW</div>
+<div style="font-size:19px; font-weight:900; color:#0f172a; margin-bottom:8px;">What is India’s Carbon Credit Trading Scheme (CCTS)?</div>
+<div style="font-size:14px; color:#1e293b; line-height:1.65;">
+India’s <strong>Carbon Credit Trading Scheme (CCTS)</strong> is the country’s flagship national carbon pricing framework establishing the <strong>Indian Carbon Market (ICM)</strong>. Enacted via the <strong>Energy Conservation (Amendment) Act, 2022</strong> and officially notified in <strong>June 2023</strong> (with Detailed Compliance Procedures adopted in <strong>July 2024</strong>), CCTS transitions India from the legacy Perform, Achieve and Trade (PAT) energy-efficiency scheme into a binding, intensity-based greenhouse gas (GHG) compliance market designed to accelerate industrial decarbonization and meet India’s 2030 NDC commitment—a <strong>45% reduction in GDP emissions intensity</strong> from 2005 levels. Under CCTS, notified industrial plants receive binding plant-level <strong>GHG Emission Intensity (GEI, tCO₂e/tonne)</strong> targets: facilities that beat their target earn bankable, tradable <strong>Carbon Credit Certificates (1 CCC = 1 tCO₂e)</strong>, while facilities that miss their target must buy and surrender CCCs on Indian power exchanges (or face a <strong>2× Environmental Compensation</strong> statutory penalty).
+</div>
+</div>""", unsafe_allow_html=True)
+            if True:
                 st.markdown("#### 1. CCTS Rollout Timeline & Current Status *(As of December 2026)*")
                 _tl_items = [
                     ("Oct 2025 – Jan 2026", "Targets Notified (G.S.R. 739(E) & G.S.R. 25(E))", "Final GEI targets issued for 490 plants across 7 sectors, including the 248 core facilities active in Year 1 (Cement, Aluminium, Chlor-alkali, Pulp & Paper).", "#047857"),
@@ -2501,27 +2507,6 @@ Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</s
 5. **Prepare Audit-Ready MRV:** Standardize data logging and engage an accredited **ACVA** early ahead of verification bottlenecks.
                 """)
                 st.info("**Key Market Challenges Ahead:** Avoiding thin liquidity seen in PAT/ESCerts • Predictable MRV & issuance cycles • Balanced target calibration • Audit integrity to retain UK CBAM qualifying status.")
-
-            with pc2:
-                st.markdown("""<div style="background:linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); border-radius:14px; padding:24px; border:1.5px solid #a7f3d0; box-shadow:0 6px 18px rgba(4,120,87,0.08); margin-bottom:14px;">
-<div style="font-size:11.5px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.9px; margin-bottom:6px;">DAY-ONE READINESS</div>
-<div style="font-size:21px; font-weight:900; color:#0f172a; margin-bottom:8px;">Access Your Compliance Workspace</div>
-<div style="font-size:14px; color:#334155; line-height:1.6;">
-Sign in to your isolated <strong style="color:#0f172a;">Corporate Portal</strong> or launch a neutral <strong style="color:#0f172a;">Sector Sandbox</strong> to model plant exposure, MACC savings, and Board PDFs.
-</div>
-</div>""", unsafe_allow_html=True)
-                if st.button("🚀 Launch Corporate Portal / Sector Sandbox →", type="primary", use_container_width=True, key="btn_cta_corp_home"):
-                    st.session_state["portal_selection_view"] = "client"
-                    st.rerun()
-
-                st.markdown("#### Latest Regulatory Briefs")
-                _pub_news = load_market_news()
-                if _pub_news:
-                    for _ni in _pub_news[:4]:
-                        st.info(f"**{_ni.get('date', '')} | {_ni.get('title', '')}**\n\n{_ni.get('summary', '')}")
-                else:
-                    st.info("**CCTS Status:** Targets & CERC Regulations notified; awaiting exchange go-live and price band approval.")
-                st.caption("🔒 Detailed plant calibration, clearing analytics, and sector peer rankings require Corporate Login.")
 
         elif _pub_tab == "About CLIC":
             a_left, a_right = st.columns([1.05, 1.55], gap="large")
