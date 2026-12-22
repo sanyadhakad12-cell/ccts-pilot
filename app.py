@@ -3456,14 +3456,12 @@ if _ss("role") == "corp":
             # Range-Only Display & No Inter-Plant Netting: aggregate Deficit Buy (P10/P50/P90) & Surplus Sell (P10/P50/P90) separately
             _buy_lo_w = _buy_p50_w = _buy_hi_w = _sell_lo_w = _sell_p50_w = _sell_hi_w = 0.0
             if not _ex_w.empty:
-                _def_rows = _ex_w[_ex_w["Mean_Net_Position_CCC"] < 0]
-                _sup_rows = _ex_w[_ex_w["Mean_Net_Position_CCC"] >= 0]
-                _buy_lo_w = float(np.maximum(0.0, -_def_rows["P90_Net_Position"]).sum())
-                _buy_p50_w = float(np.maximum(0.0, -_def_rows["Median_Net_Position"]).sum())
-                _buy_hi_w = float(np.maximum(0.0, -_def_rows["P10_Net_Position"]).sum())
-                _sell_lo_w = float(np.maximum(0.0, _sup_rows["P10_Net_Position"]).sum())
-                _sell_p50_w = float(np.maximum(0.0, _sup_rows["Median_Net_Position"]).sum())
-                _sell_hi_w = float(np.maximum(0.0, _sup_rows["P90_Net_Position"]).sum())
+                _buy_lo_w = float(np.maximum(0.0, -_ex_w["P90_Net_Position"]).sum())
+                _buy_p50_w = float(np.maximum(0.0, -_ex_w["Median_Net_Position"]).sum())
+                _buy_hi_w = float(np.maximum(0.0, -_ex_w["P10_Net_Position"]).sum())
+                _sell_lo_w = float(np.maximum(0.0, _ex_w["P10_Net_Position"]).sum())
+                _sell_p50_w = float(np.maximum(0.0, _ex_w["Median_Net_Position"]).sum())
+                _sell_hi_w = float(np.maximum(0.0, _ex_w["P90_Net_Position"]).sum())
             _pen_lo_w = _buy_lo_w * (_p10_w if _p10_w > 0 else float(corp_price_cap)) * 2.0
             _pen_hi_w = _buy_hi_w * (_p90_w if _p90_w > 0 else float(corp_price_cap)) * 2.0
 
