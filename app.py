@@ -2687,8 +2687,8 @@ if _ss("role") == "corp":
     render_company_header(display_comp, compliance_year=compliance_yr_curr)
     corp_ticker_slot = st.empty()
 
-    # Dedicated Regulatory Box (Hidden by default; visible only when Advanced Tabs are opened)
-    if st.session_state.get("corp_analyst_full_tabs", False):
+    # Dedicated Regulatory Updates Dropdown (Collapsed by default at top of Corporate Dashboard)
+    with st.expander("📢 Regulatory & Market Updates", expanded=False):
         render_news_banner()
 
     from engine.data_pipeline import load_main_sheet_from_excel, add_sector_column, apply_sidebar_adjustments
