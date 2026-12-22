@@ -2815,10 +2815,9 @@ if _ss("role") == "corp":
     corp_price_cap = float(DEFAULT_PRICE_CAP)
     corp_engine = ENGINE_MACC
 
-    with st.sidebar.expander("⚙️ Advanced Settings & Market Tools (Optional)", expanded=False):
-        banking_carry_pct = st.slider("Banking Carry-Forward %", 0, 100, 0, step=5, key="corp_banking_slider", help="Percentage of surplus CCCs carried forward into future cycles.")
-        cuf_shock_val = st.slider("Sector CUF Shock (%)", -20, 20, 0, step=1, key="corp_cuf_shock_slider", help="Capacity Utilisation Factor shock applied to plant production volumes.")
-        policy_uplift_pct = st.slider("CCTS Policy Effort Uplift (%)", 0.0, 2.0, 1.0, step=0.25, key="corp_policy_uplift_slider", help="Proportional efficiency uplift driven by binding carbon pricing.")
+    banking_carry_pct = st.sidebar.slider("Banking Carry-Forward %", 0, 100, 0, step=5, key="corp_banking_slider", help="Percentage of surplus CCCs carried forward into future cycles.")
+    cuf_shock_val = st.sidebar.slider("Sector CUF Shock (%)", -20, 20, 0, step=1, key="corp_cuf_shock_slider", help="Capacity Utilisation Factor shock applied to plant production volumes.")
+    policy_uplift_pct = st.sidebar.slider("CCTS Policy Effort Uplift (%)", 0.0, 2.0, 1.0, step=0.25, key="corp_policy_uplift_slider", help="Proportional efficiency uplift driven by binding carbon pricing.")
 
     is_future_yr = (compliance_yr > 2026)
 
@@ -3294,42 +3293,53 @@ if _ss("role") == "corp":
                 st.rerun()
 
         else:
-            st.caption("⚠️ **Price-Taker Mode & No Inter-Plant Netting:** Enter your expected CCC range in one box per Reg-ID. Prefix with **`-`** for **Deficit** (e.g. `-70000 to -50000`), or positive numbers for **Surplus** (e.g. `40000 to 60000`).")
-            oc1, oc2 = st.columns([1.4, 1.8])
+            st.caption("⚠️ **Price-Taker Mode & No Inter-Plant Netting:** Enter expected CCCs in **either Deficit (Buy)** or **Surplus (Sell)** for each Reg-ID (leave the other blank or 0).")
+            oc1, oc2, oc3 = st.columns([1.3, 1.2, 1.2])
             _o3_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:24]} ({r['Reg_Number']})" for _, r in my_active_plants.iterrows()}
             _o3_reg = oc1.selectbox("Select Reg-ID", options=list(_o3_map.keys()), format_func=lambda k: _o3_map[k], key=f"wiz_o3_reg_{comp}_{compliance_yr}")
             _prev_o3 = opt3_ov.get(_o3_reg)
-            _def_o3_str = (
-                f"{'-' if _prev_o3['side'] == 'Deficit' else ''}{_prev_o3['min_ccc']:,.0f} to {'-' if _prev_o3['side'] == 'Deficit' else ''}{_prev_o3['max_ccc']:,.0f}"
-                if _prev_o3 else "-70000 to -50000"
-            )
-            _o3_range_txt = oc2.text_input("Expected CCC Range (use '-' for Deficit)", value=_def_o3_str, key=f"wiz_o3_txt_{comp}_{compliance_yr}_{_o3_reg}_{st.session_state[grid_ver_key]}")
+            _def_def_str = f"{_prev_o3['min_ccc']:,.0f} to {_prev_o3['max_ccc']:,.0f}" if (_prev_o3 and _prev_o3.get("side") == "Deficit") else ""
+            _def_sup_str = f"{_prev_o3['min_ccc']:,.0f} to {_prev_o3['max_ccc']:,.0f}" if (_prev_o3 and _prev_o3.get("side") == "Surplus") else ""
+            _o3_def_txt = oc2.text_input("Deficit Range (Buy CCCs)", value=_def_def_str, placeholder="e.g. 50000 to 70000", key=f"wiz_o3_def_{comp}_{compliance_yr}_{_o3_reg}_{st.session_state[grid_ver_key]}")
+            _o3_sup_txt = oc3.text_input("Surplus Range (Sell CCCs)", value=_def_sup_str, placeholder="e.g. 40000 to 60000", key=f"wiz_o3_sup_{comp}_{compliance_yr}_{_o3_reg}_{st.session_state[grid_ver_key]}")
             _o3_b1, _o3_b2 = st.columns(2)
             if _o3_b1.button("✅ Apply Credit Range for This Reg-ID", type="primary", use_container_width=True, key=f"wiz_opt3_apply_{comp}_{compliance_yr}"):
                 import re
-                _raw_s = str(_o3_range_txt or "").strip()
-                _parts = [p.strip() for p in re.split(r"\s+to\s+|–|—|\s+-\s+|,", _raw_s, flags=re.IGNORECASE) if p.strip()]
-                if len(_parts) == 1 and re.match(r"^\d[\d,]*\s*-\s*\d[\d,]*$", _parts[0]):
-                    _parts = [x.strip() for x in _parts[0].split("-")]
-                _vals = []
-                for _pt in _parts:
-                    _m = re.search(r"-?\d[\d,]*(?:\.\d+)?", _pt)
-                    if _m:
-                        _vals.append(float(_m.group(0).replace(",", "")))
-                if not _vals:
-                    st.error("Please enter a valid CCC range (e.g. `-70000 to -50000` or `40000 to 60000`).")
-                else:
-                    if len(_vals) == 1:
-                        _vals = [_vals[0], _vals[0]]
-                    _is_def = any(v < 0 for v in _vals) or _raw_s.startswith("-")
-                    _mags = [abs(v) for v in _vals[:2]]
-                    _lo_c, _hi_c = min(_mags), max(_mags)
+                def _parse_ccc_box(txt_val):
+                    _s = str(txt_val or "").strip()
+                    if not _s:
+                        return []
+                    _pts = [p.strip() for p in re.split(r"\s+to\s+|–|—|-|,", _s, flags=re.IGNORECASE) if p.strip()]
+                    _out = []
+                    for _pt in _pts:
+                        _m = re.search(r"\d[\d,]*(?:\.\d+)?", _pt)
+                        if _m:
+                            _out.append(float(_m.group(0).replace(",", "")))
+                    return _out
+                _d_vals = _parse_ccc_box(_o3_def_txt)
+                _s_vals = _parse_ccc_box(_o3_sup_txt)
+                if _d_vals and _s_vals and max(_d_vals) > 0 and max(_s_vals) > 0:
+                    st.error("Please enter either a **Deficit** range OR a **Surplus** range for a single Reg-ID (not both).")
+                elif _d_vals and max(_d_vals) > 0:
+                    if len(_d_vals) == 1:
+                        _d_vals = [_d_vals[0], _d_vals[0]]
                     user_ov.pop(_o3_reg, None)
-                    opt3_ov[_o3_reg] = {"side": "Deficit" if _is_def else "Surplus", "min_ccc": _lo_c, "max_ccc": _hi_c}
+                    opt3_ov[_o3_reg] = {"side": "Deficit", "min_ccc": min(_d_vals[:2]), "max_ccc": max(_d_vals[:2])}
                     st.session_state[ov_storage_key] = user_ov
                     st.session_state[opt3_storage_key] = opt3_ov
                     st.session_state[grid_ver_key] += 1
                     st.rerun()
+                elif _s_vals and max(_s_vals) > 0:
+                    if len(_s_vals) == 1:
+                        _s_vals = [_s_vals[0], _s_vals[0]]
+                    user_ov.pop(_o3_reg, None)
+                    opt3_ov[_o3_reg] = {"side": "Surplus", "min_ccc": min(_s_vals[:2]), "max_ccc": max(_s_vals[:2])}
+                    st.session_state[ov_storage_key] = user_ov
+                    st.session_state[opt3_storage_key] = opt3_ov
+                    st.session_state[grid_ver_key] += 1
+                    st.rerun()
+                else:
+                    st.error("Please enter a valid CCC range (e.g. `50000 to 70000`) in either the Deficit or Surplus box.")
             if _o3_b2.button("🧹 Clear Direct CCC Ranges", type="secondary", use_container_width=True, key=f"wiz_opt3_clear_{comp}_{compliance_yr}"):
                 st.session_state[opt3_storage_key] = {}
                 st.session_state[grid_ver_key] += 1
@@ -3349,7 +3359,7 @@ if _ss("role") == "corp":
                 st.rerun()
 
         with st.expander("📋 Optional: Historical Performance & Committed CapEx Intake (FY23–FY25)", expanded=False):
-            st.caption("Optional advisory intake stored securely in Climactio Admin Hub to calibrate multi-year BAU trends and sanctioned CapEx.")
+            st.caption("Optional advisory intake stored securely for Climactio to calibrate multi-year BAU trends and sanctioned CapEx.")
             _hi_c1, _hi_c2 = st.columns(2)
             _hi_resp = _hi_c1.text_input("Respondent Name & Role", placeholder="e.g. VP Sustainability / Plant Head", key=f"s1_hi_resp_{comp}")
             _hi_email = _hi_c2.text_input("Official Email", placeholder="sustainability@company.com", key=f"s1_hi_mail_{comp}")
@@ -3357,8 +3367,38 @@ if _ss("role") == "corp":
             _hi_proj = _hi_p1.text_input("Primary Committed Initiative", placeholder="e.g. 20 MW WHRS / AFR / Solar PPA", key=f"s1_hi_proj_{comp}")
             _hi_cap = _hi_p2.number_input("Committed CapEx (₹ Cr)", min_value=0.0, value=0.0, step=10.0, key=f"s1_hi_cap_{comp}")
             _hi_ab = _hi_p3.number_input("Expected Abatement (tCO₂/yr)", min_value=0.0, value=0.0, step=1000.0, format="%.0f", key=f"s1_hi_ab_{comp}")
-            if st.button("💾 Save CapEx Intake Note", key=f"s1_hi_save_{comp}"):
-                st.success(f"Saved CapEx note ({_hi_proj or 'General'} • ₹{_hi_cap:,.0f} Cr • {_hi_ab:,.0f} tCO₂/yr) for {comp}.")
+            _hi_notes = st.text_area(
+                "Additional Notes / Custom Data / Message to Climactio",
+                placeholder="Write anything you would like to send to Climactio (e.g., historical production/GEI notes, upcoming CapEx, shutdowns, or questions)...",
+                height=110,
+                key=f"s1_hi_notes_{comp}",
+            )
+            if st.button("📩 Save & Send to Climactio", type="primary", key=f"s1_hi_save_{comp}"):
+                import json as _json_hi
+                from datetime import datetime as _dt_hi
+                _notes_path = os.path.join(CONFIG_DIR, "client_intake_notes.json")
+                try:
+                    os.makedirs(CONFIG_DIR, exist_ok=True)
+                    _existing_hi = []
+                    if os.path.exists(_notes_path):
+                        with open(_notes_path, "r", encoding="utf-8") as _rf:
+                            _existing_hi = _json_hi.load(_rf) or []
+                    _existing_hi.append({
+                        "timestamp": _dt_hi.now().strftime("%Y-%m-%d %H:%M:%S"),
+                        "company": str(comp),
+                        "cycle_year": int(compliance_yr),
+                        "respondent": str(_hi_resp or ""),
+                        "email": str(_hi_email or ""),
+                        "initiative": str(_hi_proj or ""),
+                        "capex_cr": float(_hi_cap),
+                        "abatement_tco2": float(_hi_ab),
+                        "message": str(_hi_notes or ""),
+                    })
+                    with open(_notes_path, "w", encoding="utf-8") as _wf:
+                        _json_hi.dump(_existing_hi, _wf, indent=2)
+                except Exception:
+                    pass
+                st.success(f"Sent to Climactio ({_hi_proj or 'General'} • ₹{_hi_cap:,.0f} Cr • {_hi_ab:,.0f} tCO₂/yr) for {comp}.")
 
         st.divider()
         _s1_b1, _s1_b2 = st.columns(2)
@@ -3457,6 +3497,13 @@ if _ss("role") == "corp":
                     f'Sell P10–P90: {_sell_lo_w:,.0f} – {_sell_hi_w:,.0f}</div>'
                 )
 
+            def _fmt_inr_smart(val_inr: float, signed: bool = True) -> str:
+                if abs(val_inr) < 1e-6:
+                    return "₹0.00 Cr"
+                if abs(val_inr) < 1e5:
+                    return f"₹{val_inr:+,.0f}" if signed else f"₹{val_inr:,.0f}"
+                return f"₹{val_inr/1e7:+,.2f} Cr" if signed else f"₹{val_inr/1e7:,.2f} Cr"
+
             _k_style = "background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px; padding:16px 18px; min-height:152px; box-shadow:0 2px 6px rgba(15,23,42,0.04);"
             w1, w2, w3, w4 = st.columns(4)
             w1.markdown(f"""<div style="{_k_style}">
@@ -3472,14 +3519,14 @@ if _ss("role") == "corp":
 </div>""", unsafe_allow_html=True)
             w3.markdown(f"""<div style="{_k_style}">
 <div style="font-size:12.5px; font-weight:800; color:#475569; text-transform:uppercase;">Financial Exposure</div>
-<div style="font-size:23px; font-weight:900; color:#047857; margin-top:8px;">P50: <span style="background:#ecfdf5; padding:2px 8px; border-radius:6px;">₹{_cf_exp_w/1e7:+,.2f} Cr</span></div>
-<div style="font-size:13.5px; font-weight:700; color:#334155; margin-top:8px;">P10: ₹{_cf_low_w/1e7:+,.2f} | P90: ₹{_cf_high_w/1e7:+,.2f} Cr</div>
+<div style="font-size:23px; font-weight:900; color:#047857; margin-top:8px;">P50: <span style="background:#ecfdf5; padding:2px 8px; border-radius:6px;">{_fmt_inr_smart(_cf_exp_w, True)}</span></div>
+<div style="font-size:13.5px; font-weight:700; color:#334155; margin-top:8px;">P10: {_fmt_inr_smart(_cf_low_w, True)} | P90: {_fmt_inr_smart(_cf_high_w, True)}</div>
 <div style="font-size:13px; font-weight:600; color:#0284c7; margin-top:4px;">Market + MACC Net Outlay</div>
 </div>""", unsafe_allow_html=True)
             w4.markdown(f"""<div style="{_k_style}">
 <div style="font-size:12.5px; font-weight:800; color:#475569; text-transform:uppercase;">2× Penalty Risk (Sec. 14A)</div>
-<div style="font-size:23px; font-weight:900; color:#b91c1c; margin-top:8px;">P50: <span style="background:#fef2f2; padding:2px 8px; border-radius:6px;">₹{_pen_tot_w/1e7:,.2f} Cr</span></div>
-<div style="font-size:13.5px; font-weight:700; color:#334155; margin-top:8px;">P10: ₹{_pen_lo_w/1e7:,.2f} | P90: ₹{_pen_hi_w/1e7:,.2f} Cr</div>
+<div style="font-size:23px; font-weight:900; color:#b91c1c; margin-top:8px;">P50: <span style="background:#fef2f2; padding:2px 8px; border-radius:6px;">{_fmt_inr_smart(_pen_tot_w, False)}</span></div>
+<div style="font-size:13.5px; font-weight:700; color:#334155; margin-top:8px;">P10: {_fmt_inr_smart(_pen_lo_w, False)} | P90: {_fmt_inr_smart(_pen_hi_w, False)}</div>
 <div style="font-size:13px; font-weight:600; color:#475569; margin-top:4px;">Market Fill Rate: {_fill_w*100:.1f}%</div>
 </div>""", unsafe_allow_html=True)
 
