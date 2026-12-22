@@ -496,3 +496,281 @@ def generate_dynamic_wizard_pdf(
             plt.close(fig3)
 
     return buf.getvalue()
+
+
+# ---------------------------------------------------------------------------
+# CCTS Last-Thursday Monthly Trading Ticker & Settlement Graph Helpers
+# ---------------------------------------------------------------------------
+
+def get_next_last_thursday(ref_date=None):
+    """Return (date_obj, days_away) for the upcoming Last Thursday of the month."""
+    import calendar
+    from datetime import date, timedelta
+
+    today = ref_date or date.today()
+
+    def _last_thu_of_month(yr: int, mo: int) -> date:
+        last_day = calendar.monthrange(yr, mo)[1]
+        d = date(yr, mo, last_day)
+        # Thursday is weekday() == 3
+        offset = (d.weekday() - 3) % 7
+        return d - timedelta(days=offset)
+
+    candidate = _last_thu_of_month(today.year, today.month)
+    if candidate < today:
+        nxt_mo = 1 if today.month == 12 else today.month + 1
+        nxt_yr = today.year + 1 if today.month == 12 else today.year
+        candidate = _last_thu_of_month(nxt_yr, nxt_mo)
+    days_away = (candidate - today).days
+    return candidate, days_away
+
+
+def load_ccts_ticker_data(status_mode: str = "PREVIEW MODE") -> dict:
+    """
+    Isolated data loader for the CCTS Last-Thursday Monthly Trading Ticker.
+    -----------------------------------------------------------------------
+    HOW TO PLUG IN LIVE EXCHANGE DATA LATER (Post March-April 2027 Go-Live):
+    1. Replace `monthly_rows` below with a fetch from `load_monthly_auctions()`
+       or an IEX/PXIL settlement CSV/API feed keyed by Last-Thursday dates.
+    2. Set `status_mode = "LIVE"` to switch the badge from PREVIEW MODE to LIVE.
+    """
+    next_thu, days_away = get_next_last_thursday()
+
+    # Illustrative 12-month Last-Thursday settlement series + upcoming month projection
+    monthly_rows = [
+        {"date": "2026-01-29", "label": "Jan 29", "price_inr": 820,  "volume_m": 1.45, "band_low": 770,  "band_high": 870,  "is_forecast": False},
+        {"date": "2026-02-26", "label": "Feb 26", "price_inr": 850,  "volume_m": 1.62, "band_low": 800,  "band_high": 905,  "is_forecast": False},
+        {"date": "2026-03-26", "label": "Mar 26", "price_inr": 940,  "volume_m": 2.18, "band_low": 885,  "band_high": 995,  "is_forecast": False},
+        {"date": "2026-04-30", "label": "Apr 30", "price_inr": 910,  "volume_m": 1.74, "band_low": 860,  "band_high": 965,  "is_forecast": False},
+        {"date": "2026-05-28", "label": "May 28", "price_inr": 980,  "volume_m": 2.05, "band_low": 925,  "band_high": 1040, "is_forecast": False},
+        {"date": "2026-06-25", "label": "Jun 25", "price_inr": 1090, "volume_m": 2.41, "band_low": 1020, "band_high": 1150, "is_forecast": False},
+        {"date": "2026-07-30", "label": "Jul 30", "price_inr": 1020, "volume_m": 1.88, "band_low": 960,  "band_high": 1085, "is_forecast": False},
+        {"date": "2026-08-27", "label": "Aug 27", "price_inr": 1140, "volume_m": 2.52, "band_low": 1075, "band_high": 1205, "is_forecast": False},
+        {"date": "2026-09-24", "label": "Sep 24", "price_inr": 1165, "volume_m": 2.34, "band_low": 1100, "band_high": 1230, "is_forecast": False},
+        {"date": "2026-10-29", "label": "Oct 29", "price_inr": 1120, "volume_m": 2.26, "band_low": 1060, "band_high": 1185, "is_forecast": False},
+        {"date": "2026-11-26", "label": "Nov 26", "price_inr": 1210, "volume_m": 2.84, "band_low": 1145, "band_high": 1275, "is_forecast": False},
+        {"date": next_thu.strftime("%Y-%m-%d"), "label": f"{next_thu.strftime('%b %d')} (Proj)", "price_inr": 1280, "volume_m": 3.10, "band_low": 1240, "band_high": 1320, "is_forecast": True},
+    ]
+    df_m = pd.DataFrame(monthly_rows)
+    df_m["mom_pct"] = df_m["price_inr"].pct_change().fillna(0.0) * 100.0
+
+    # 2030 Horizon Outlook trajectory (illustrative multi-year tightening curve)
+    horizon_rows = [
+        {"date": "2026-11-26", "label": "FY26 (Spot)",    "price_inr": 1210, "volume_m": 2.84, "band_low": 1145, "band_high": 1275, "is_forecast": False},
+        {"date": "2027-06-24", "label": "FY27 (Steel In)", "price_inr": 1380, "volume_m": 4.90, "band_low": 1260, "band_high": 1520, "is_forecast": True},
+        {"date": "2028-06-29", "label": "FY28 (Tighten)",  "price_inr": 1590, "volume_m": 6.40, "band_low": 1410, "band_high": 1790, "is_forecast": True},
+        {"date": "2029-06-28", "label": "FY29 (Deep Cut)", "price_inr": 1820, "volume_m": 7.80, "band_low": 1580, "band_high": 2080, "is_forecast": True},
+        {"date": "2030-06-27", "label": "FY30 (NDC)",      "price_inr": 2100, "volume_m": 9.20, "band_low": 1800, "band_high": 2450, "is_forecast": True},
+    ]
+    df_h = pd.DataFrame(horizon_rows)
+    df_h["mom_pct"] = df_h["price_inr"].pct_change().fillna(0.0) * 100.0
+
+    actual_df = df_m[~df_m["is_forecast"]]
+    last_row = actual_df.iloc[-1]
+    proj_row = df_m[df_m["is_forecast"]].iloc[0]
+
+    return {
+        "status": status_mode,
+        "badge": "Illustrative Preview — Live Exchange Feed Activates on Market Launch",
+        "last_price": float(last_row["price_inr"]),
+        "last_mom_pct": float(last_row["mom_pct"]),
+        "last_volume_m": float(last_row["volume_m"]),
+        "last_label": str(last_row["label"]),
+        "next_thu_str": next_thu.strftime("%b %d, %Y"),
+        "days_away": int(days_away),
+        "forward_low": float(proj_row["band_low"]),
+        "forward_high": float(proj_row["band_high"]),
+        "forward_mid": float(proj_row["price_inr"]),
+        "monthly_df": df_m,
+        "horizon_2030_df": df_h,
+    }
+
+
+def render_ccts_ticker_strip_html(ticker_data: dict) -> str:
+    """Return HTML for the sleek horizontal CCTS Last-Thursday ticker bar + 4 KPI cards."""
+    lp = ticker_data["last_price"]
+    mom = ticker_data["last_mom_pct"]
+    vol = ticker_data["last_volume_m"]
+    next_s = ticker_data["next_thu_str"]
+    days_a = ticker_data["days_away"]
+    f_lo = ticker_data["forward_low"]
+    f_hi = ticker_data["forward_high"]
+    status = ticker_data["status"]
+    badge = ticker_data["badge"]
+    mom_clr = "#10b981" if mom >= 0 else "#ef4444"
+    mom_arrow = "▲" if mom >= 0 else "▼"
+    status_bg = "#064e3b" if status == "LIVE" else "#78350f"
+    status_fg = "#6ee7b7" if status == "LIVE" else "#fde68a"
+
+    return f"""
+<div style="background:linear-gradient(135deg,#0f172a 0%,#064e3b 100%); border:1.5px solid #047857; border-radius:14px; padding:16px 20px; margin-bottom:14px; color:#ffffff; box-shadow:0 6px 20px rgba(15,23,42,0.12);">
+  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid rgba(167,243,208,0.2); padding-bottom:10px; margin-bottom:12px;">
+    <div style="font-size:12.5px; font-weight:800; letter-spacing:0.8px; color:#6ee7b7; text-transform:uppercase;">
+      📈 CCTS Monthly Clearing Ticker (Last-Thursday Exchange Cycle)
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span style="font-size:11.5px; color:#cbd5e1;">{badge}</span>
+      <span style="background:{status_bg}; color:{status_fg}; border:1px solid rgba(255,255,255,0.2); font-size:11px; font-weight:900; padding:3px 10px; border-radius:999px; letter-spacing:0.6px;">{status}</span>
+    </div>
+  </div>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px;">
+    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(167,243,208,0.18); border-radius:10px; padding:12px 14px;">
+      <div style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Last Settlement ({ticker_data['last_label']})</div>
+      <div style="font-size:22px; font-weight:900; color:#ffffff; margin:3px 0;">₹{lp:,.0f} <span style="font-size:12px; font-weight:600; color:#cbd5e1;">/ CCC</span></div>
+      <div style="font-size:12.5px; font-weight:800; color:{mom_clr};">{mom_arrow} {mom:+.1f}% MoM</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(167,243,208,0.18); border-radius:10px; padding:12px 14px;">
+      <div style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Last Traded Volume</div>
+      <div style="font-size:22px; font-weight:900; color:#ffffff; margin:3px 0;">{vol:.2f}M <span style="font-size:12px; font-weight:600; color:#cbd5e1;">CCCs</span></div>
+      <div style="font-size:12px; color:#cbd5e1;">Closed Double-Sided Auction</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(167,243,208,0.18); border-radius:10px; padding:12px 14px;">
+      <div style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Next Trading Session</div>
+      <div style="font-size:20px; font-weight:900; color:#6ee7b7; margin:3px 0;">{next_s}</div>
+      <div style="font-size:12px; font-weight:700; color:#fde68a;">Last Thursday • {days_a} Days Away</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(167,243,208,0.18); border-radius:10px; padding:12px 14px;">
+      <div style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Simulated Forward Range</div>
+      <div style="font-size:20px; font-weight:900; color:#ffffff; margin:3px 0;">₹{f_lo:,.0f} – ₹{f_hi:,.0f}</div>
+      <div style="font-size:12px; color:#cbd5e1;">Predicted Clearing Corridor</div>
+    </div>
+  </div>
+</div>
+"""
+
+
+def build_ccts_ticker_compact_fig(ticker_data: dict):
+    """Compact Plotly Last-Thursday settlement line + forward corridor for Public Dashboard."""
+    import plotly.graph_objects as go
+
+    df = ticker_data["monthly_df"].copy()
+    act = df[~df["is_forecast"]]
+    proj = df[df["is_forecast"]]
+
+    fig = go.Figure()
+    # Shaded predicted clearing corridor
+    fig.add_trace(go.Scatter(
+        x=pd.concat([df["label"], df["label"][::-1]]),
+        y=pd.concat([df["band_high"], df["band_low"][::-1]]),
+        fill="toself",
+        fillcolor="rgba(16, 185, 129, 0.12)",
+        line=dict(color="rgba(255,255,255,0)"),
+        hoverinfo="skip",
+        name="Predicted Clearing Corridor",
+    ))
+    # Actual / illustrative Last-Thursday settlement line
+    fig.add_trace(go.Scatter(
+        x=act["label"],
+        y=act["price_inr"],
+        mode="lines+markers",
+        name="Last-Thursday Settlement",
+        line=dict(color="#047857", width=3),
+        marker=dict(size=9, color="#10b981", line=dict(width=2, color="#ffffff")),
+        customdata=np.stack([act["date"], act["mom_pct"], act["volume_m"]], axis=-1),
+        hovertemplate="<b>%{x}</b> (%{customdata[0]})<br>Settlement: <b>₹%{y:,.0f}/CCC</b><br>MoM: %{customdata[1]:+.1f}%<br>Volume: %{customdata[2]:.2f}M CCCs<extra></extra>",
+    ))
+    # Connector to upcoming forecast session
+    if not proj.empty and not act.empty:
+        conn_x = [act["label"].iloc[-1], proj["label"].iloc[0]]
+        conn_y = [act["price_inr"].iloc[-1], proj["price_inr"].iloc[0]]
+        fig.add_trace(go.Scatter(
+            x=conn_x, y=conn_y,
+            mode="lines+markers",
+            name="Upcoming Session Projection",
+            line=dict(color="#0284c7", width=2.5, dash="dot"),
+            marker=dict(size=10, color="#0284c7", symbol="diamond"),
+            hovertemplate="<b>%{x}</b><br>Projected Mid: <b>₹%{y:,.0f}/CCC</b><extra></extra>",
+        ))
+
+    fig.update_layout(
+        title="CCTS Monthly Settlement Trend — Last-Thursday Sessions (Illustrative Preview)",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(248,250,252,0.65)",
+        font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=12),
+        yaxis=dict(title="Price (₹ / CCC)", gridcolor="rgba(148,163,184,0.22)", tickprefix="₹"),
+        xaxis=dict(title="", showgrid=False),
+        height=310,
+        margin=dict(t=42, b=24, l=50, r=20),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    )
+    return fig
+
+
+def build_ccts_ticker_expanded_fig(ticker_data: dict, view_mode: str = "12-Month View", macc_breakeven_inr: Optional[float] = None):
+    """Dual-panel Plotly chart (Price + Shaded Corridor + MACC line; Volume bars below) for Client Portal."""
+    import plotly.graph_objects as go
+    from plotly.subplots import make_subplots
+
+    df = (ticker_data["horizon_2030_df"] if view_mode == "2030 Horizon Outlook" else ticker_data["monthly_df"]).copy()
+    act = df[~df["is_forecast"]]
+    proj = df[df["is_forecast"]]
+
+    fig = make_subplots(
+        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08, row_heights=[0.70, 0.30]
+    )
+    # Shaded forward clearing fan
+    fig.add_trace(go.Scatter(
+        x=pd.concat([df["label"], df["label"][::-1]]),
+        y=pd.concat([df["band_high"], df["band_low"][::-1]]),
+        fill="toself",
+        fillcolor="rgba(16, 185, 129, 0.14)",
+        line=dict(color="rgba(255,255,255,0)"),
+        hoverinfo="skip",
+        name="Clearing Corridor (Low–High)",
+    ), row=1, col=1)
+
+    if not act.empty:
+        fig.add_trace(go.Scatter(
+            x=act["label"], y=act["price_inr"],
+            mode="lines+markers",
+            name="Settlement Price (Last Thursday)",
+            line=dict(color="#047857", width=3),
+            marker=dict(size=9, color="#10b981", line=dict(width=2, color="#ffffff")),
+            customdata=np.stack([act["date"], act["mom_pct"], act["volume_m"]], axis=-1),
+            hovertemplate="<b>%{x}</b> (%{customdata[0]})<br>MCP: <b>₹%{y:,.0f}/CCC</b><br>Change: %{customdata[1]:+.1f}%<br>Volume: %{customdata[2]:.2f}M CCCs<extra></extra>",
+        ), row=1, col=1)
+
+    if not proj.empty:
+        px_x = ([act["label"].iloc[-1]] if not act.empty else []) + list(proj["label"])
+        px_y = ([act["price_inr"].iloc[-1]] if not act.empty else []) + list(proj["price_inr"])
+        fig.add_trace(go.Scatter(
+            x=px_x, y=px_y,
+            mode="lines+markers",
+            name="Projected Trajectory",
+            line=dict(color="#0284c7", width=2.5, dash="dot"),
+            marker=dict(size=9, color="#0284c7", symbol="diamond"),
+            hovertemplate="<b>%{x}</b><br>Projected: <b>₹%{y:,.0f}/CCC</b><extra></extra>",
+        ), row=1, col=1)
+
+    if macc_breakeven_inr is not None and macc_breakeven_inr > 0:
+        fig.add_hline(
+            y=float(macc_breakeven_inr),
+            line_dash="dash",
+            line_color="#dc2626",
+            line_width=2,
+            annotation_text=f"Your Avg MACC Breakeven: ₹{macc_breakeven_inr:,.0f}/CCC",
+            annotation_position="top left",
+            row=1, col=1,
+        )
+
+    bar_colors = ["#94a3b8" if f else "#059669" for f in df["is_forecast"]]
+    fig.add_trace(go.Bar(
+        x=df["label"], y=df["volume_m"],
+        name="Traded Volume (M CCCs)",
+        marker_color=bar_colors,
+        hovertemplate="<b>%{x}</b><br>Volume: <b>%{y:.2f}M CCCs</b><extra></extra>",
+    ), row=2, col=1)
+
+    fig.update_layout(
+        title=f"CCTS Monthly Settlement & Volume — {view_mode}",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(248,250,252,0.65)",
+        font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=12),
+        height=470,
+        margin=dict(t=45, b=25, l=55, r=20),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+    )
+    fig.update_yaxes(title_text="Price (₹/CCC)", gridcolor="rgba(148,163,184,0.22)", tickprefix="₹", row=1, col=1)
+    fig.update_yaxes(title_text="Vol (M)", gridcolor="rgba(148,163,184,0.18)", row=2, col=1)
+    fig.update_xaxes(showgrid=False, row=2, col=1)
+    return fig

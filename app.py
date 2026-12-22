@@ -69,6 +69,10 @@ from engine.v2_features import (
     build_sector_peer_leaderboard,
     generate_day1_readiness_pdf,
     generate_dynamic_wizard_pdf,
+    load_ccts_ticker_data,
+    render_ccts_ticker_strip_html,
+    build_ccts_ticker_compact_fig,
+    build_ccts_ticker_expanded_fig,
 )
 from engine.online_db import (
     is_cloud_db_configured,
@@ -2421,6 +2425,9 @@ Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</s
 
         _pub_tab = st.session_state["pub_nav_tab"]
         if _pub_tab == "Market & Updates":
+            _pub_tk = load_ccts_ticker_data()
+            st.markdown(render_ccts_ticker_strip_html(_pub_tk), unsafe_allow_html=True)
+            st.plotly_chart(build_ccts_ticker_compact_fig(_pub_tk), use_container_width=True)
             pc1, pc2 = st.columns([1.85, 1.05], gap="large")
             with pc1:
                 st.markdown("#### 1. CCTS Rollout Timeline & Current Status *(As of December 2026)*")
@@ -3729,6 +3736,24 @@ if _ss("role") == "corp":
                 _inv_tr_da["Q3 Buy 30% (CCC)"] = _inv_tr_da["Expected_Purchases_Demand"] * 0.30
                 _inv_tr_da["Registry Status"] = np.where(_inv_tr_da["Expected_Purchases_Demand"] > 0, "Pending Exchange Surrender", "Surplus Eligible for Issuance")
                 st.dataframe(_inv_tr_da.style.format({"Expected_Credits_Surplus": "{:,.0f}", "Banked Carry-Forward (CCC)": "{:,.0f}", "Available to Sell (CCC)": "{:,.0f}", "Expected_Purchases_Demand": "{:,.0f}", "Q1 Buy 35% (CCC)": "{:,.0f}", "Q2 Buy 35% (CCC)": "{:,.0f}", "Q3 Buy 30% (CCC)": "{:,.0f}"}), use_container_width=True, hide_index=True)
+
+                st.divider()
+                st.markdown("**📈 CCTS Last-Thursday Monthly Clearing Ticker & Forward Exposure**")
+                _cli_tk = load_ccts_ticker_data()
+                st.markdown(render_ccts_ticker_strip_html(_cli_tk), unsafe_allow_html=True)
+                _tk_c1, _tk_c2 = st.columns([1.2, 2.2])
+                _tk_view = _tk_c1.radio("Ticker Horizon", ["12-Month View", "2030 Horizon Outlook"], horizontal=True, key=f"cli_tk_view_{comp}_{compliance_yr}")
+                _tot_m_ab = float((corp_effective_summary or {}).get("total_macc_abated", 0.0) or 0.0)
+                _tot_m_cost = float((corp_effective_summary or {}).get("total_macc_cost", 0.0) or 0.0)
+                _avg_macc_be = (_tot_m_cost / _tot_m_ab) if _tot_m_ab > 0 else None
+                _lp_tk = _cli_tk["last_price"]
+                _exp_lo_tk = (_sell_lo_w - _buy_hi_w) * _lp_tk
+                _exp_hi_tk = (_sell_hi_w - _buy_lo_w) * _lp_tk
+                _tk_c2.info(
+                    f"**At Latest Preview Clearing (`₹{_lp_tk:,.0f}/CCC`):** Your plant range (`Buy {_buy_lo_w:,.0f}–{_buy_hi_w:,.0f}` | `Sell {_sell_lo_w:,.0f}–{_sell_hi_w:,.0f}` CCCs) "
+                    f"implies a mark-to-market cashflow band of **{_fmt_inr_smart(_exp_lo_tk, True)} to {_fmt_inr_smart(_exp_hi_tk, True)}**."
+                )
+                st.plotly_chart(build_ccts_ticker_expanded_fig(_cli_tk, view_mode=_tk_view, macc_breakeven_inr=_avg_macc_be), use_container_width=True)
 
                 _m_u = load_monthly_auctions()
                 _ms_u = compute_monthly_tranche_signal(_m_u)
