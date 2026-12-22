@@ -2513,7 +2513,7 @@ India’s <strong>Carbon Credit Trading Scheme (CCTS)</strong> is the country’
             with a_left:
                 st.markdown("""<div style="background:linear-gradient(135deg,#064e3b,#0f172a); color:#ffffff; border-radius:14px; padding:28px; border:1px solid #047857; margin-bottom:14px;">
 <div style="font-size:12px; font-weight:800; color:#6ee7b7; letter-spacing:1px;">CLIMACTIO SERVICES PVT. LTD.</div>
-<h3 style="color:#ffffff; margin-top:8px;">23+ Years of Financial Audit &amp; ESG Assurance Leadership</h3>
+<div style="font-size:21px; font-weight:900; color:#ffffff; margin:8px 0 10px 0; line-height:1.3;">23+ Years of Financial Audit &amp; ESG Assurance Leadership</div>
 <p style="color:#e2e8f0; font-size:14px; line-height:1.65;">Under the leadership of Kaustav Dutta (FCA), Climactio pairs statutory audit rigor with enterprise carbon compliance intelligence across CBAM, CCTS, and ESG assurance.</p>
 </div>""", unsafe_allow_html=True)
                 st.info("**Built for Real-World Compliance Decisions**\n\n- **No Noise, Just Decisions:** Advanced model parameters sit neatly tucked inside collapsible controls, keeping the main workspace fast and readable for CXOs, sustainability heads, and plant teams.\n- **Range-Based Realism:** Instead of pretending a single speculative price exists before trading opens, CLIC models realistic clearing ranges so teams can stress-test budgets responsibly.\n- **Ready for Monthly Exchange Cycles:** Built with India’s power-exchange settlement structure in mind, helping obligated plants prepare well ahead of live CCC trading.")
