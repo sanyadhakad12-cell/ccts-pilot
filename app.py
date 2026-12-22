@@ -421,35 +421,57 @@ def inject_theme_css():
 
         /* 9b. Persistent Executive Pill Navigation */
         div[data-testid="stRadio"].corp-nav-marker + div,
-        div[role="radiogroup"][aria-label="Workspace Navigation"] {
+        div[role="radiogroup"][aria-label="Workspace Navigation"],
+        div.st-key-corp_unified_tab div[role="radiogroup"] {
             display: flex !important;
             flex-wrap: wrap !important;
-            gap: 6px !important;
-            background: #f0fdf4 !important;
-            border: 1.5px solid #d1fae5 !important;
-            padding: 8px 10px !important;
-            border-radius: 12px !important;
-            margin-bottom: 14px !important;
+            gap: 10px !important;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%) !important;
+            border: 1.5px solid #a7f3d0 !important;
+            padding: 12px 14px !important;
+            border-radius: 14px !important;
+            margin-bottom: 18px !important;
+            box-shadow: 0 3px 10px rgba(4, 120, 87, 0.06) !important;
         }
-        div[role="radiogroup"][aria-label="Workspace Navigation"] label {
+        div[role="radiogroup"][aria-label="Workspace Navigation"] label,
+        div.st-key-corp_unified_tab div[role="radiogroup"] label {
             background: #ffffff !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 8px !important;
-            padding: 6px 12px !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            padding: 10px 18px !important;
             margin: 0 !important;
             cursor: pointer !important;
-            transition: all 0.15s ease !important;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05) !important;
+            transition: all 0.16s ease !important;
         }
-        div[role="radiogroup"][aria-label="Workspace Navigation"] label:has(input:checked) {
-            background: #047857 !important;
-            border-color: #064e3b !important;
-            box-shadow: 0 2px 6px rgba(4, 120, 87, 0.22) !important;
-        }
-        div[role="radiogroup"][aria-label="Workspace Navigation"] label:has(input:checked) * {
-            color: #ffffff !important;
+        div[role="radiogroup"][aria-label="Workspace Navigation"] label p,
+        div[role="radiogroup"][aria-label="Workspace Navigation"] label span,
+        div.st-key-corp_unified_tab div[role="radiogroup"] label p,
+        div.st-key-corp_unified_tab div[role="radiogroup"] label span {
+            font-size: 14.5px !important;
             font-weight: 700 !important;
+            color: #0f172a !important;
+            line-height: 1.25 !important;
         }
-        div[role="radiogroup"][aria-label="Workspace Navigation"] label > div:first-child {
+        div[role="radiogroup"][aria-label="Workspace Navigation"] label:hover,
+        div.st-key-corp_unified_tab div[role="radiogroup"] label:hover {
+            background: #ecfdf5 !important;
+            border-color: #047857 !important;
+            transform: translateY(-1px) !important;
+        }
+        div[role="radiogroup"][aria-label="Workspace Navigation"] label:has(input:checked),
+        div.st-key-corp_unified_tab div[role="radiogroup"] label:has(input:checked) {
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%) !important;
+            border-color: #064e3b !important;
+            box-shadow: 0 4px 10px rgba(4, 120, 87, 0.28) !important;
+        }
+        div[role="radiogroup"][aria-label="Workspace Navigation"] label:has(input:checked) *,
+        div.st-key-corp_unified_tab div[role="radiogroup"] label:has(input:checked) * {
+            color: #ffffff !important;
+            font-weight: 800 !important;
+        }
+        div[role="radiogroup"][aria-label="Workspace Navigation"] label > div:first-child,
+        div.st-key-corp_unified_tab div[role="radiogroup"] label > div:first-child {
             display: none !important;
         }
 
@@ -3470,35 +3492,222 @@ if _ss("role") == "corp":
                 st.plotly_chart(fig_w, use_container_width=True)
 
             if not _ex_w.empty:
-                _ex_w_disp = _ex_w.copy()
-                _ex_w_disp["Position"] = np.where(_ex_w_disp["Mean_Net_Position_CCC"] < 0, "Deficit (-)", "Surplus (+)")
+                _col_b_int_w = "Baseline Intensity (2024)"
+                _col_t_int_w = f"Target Intensity ({compliance_yr})"
+                _col_b_out_w = "Baseline Output (2024) (t)"
+                _col_p_out_w = f"Projected Output ({compliance_yr}) (t)"
+                _col_m_gei_w = f"Mode GEI ({compliance_yr})"
+                _col_gap_w = "Gap (Target vs Mode GEI)"
+                _sec3_w = _ex_w[[
+                    "Plant", "Reg_Number", "Baseline_GEI", "Target_GEI", "Base_Production",
+                    "Actual_Production", "Mode_GEI", "Variance_vs_Target_Pct",
+                    "Mean_Net_Position_CCC", "CCC_Range_Str",
+                    "Total_Cashflow_Cr", "Cashflow_Range_Str", "Statutory_Penalty_Cr"
+                ]].rename(columns={
+                    "Plant": "Installation", "Reg_Number": "Reg ID",
+                    "Baseline_GEI": _col_b_int_w, "Target_GEI": _col_t_int_w,
+                    "Base_Production": _col_b_out_w, "Actual_Production": _col_p_out_w,
+                    "Mode_GEI": _col_m_gei_w, "Variance_vs_Target_Pct": _col_gap_w,
+                    "Mean_Net_Position_CCC": "Net CCC", "CCC_Range_Str": "CCC Range (P10–P90)",
+                    "Total_Cashflow_Cr": "Net Cashflow (₹ Cr)", "Cashflow_Range_Str": "Cashflow Range (P10–P90)",
+                    "Statutory_Penalty_Cr": "2x Penalty (₹ Cr)",
+                })
+                st.markdown("##### Plant-by-Plant Calibration, CCC Range & Financial Exposure")
                 st.dataframe(
-                    _ex_w_disp[["Reg_Number", "Plant", "Position", "Baseline_GEI", "Target_GEI", "Mode_GEI", "CCC_Range_Str", "Cashflow_Range_Str", "Statutory_Penalty_Cr"]].rename(columns={
-                        "Reg_Number": "Reg ID", "Baseline_GEI": "Base GEI", "Target_GEI": "Target GEI", "Mode_GEI": "Mode GEI",
-                        "CCC_Range_Str": "CCC Range (P10–P90)", "Cashflow_Range_Str": "Cashflow Range (P10–P90)", "Statutory_Penalty_Cr": "2× Penalty (₹ Cr)"
-                    }).style.format({"Base GEI": "{:.4f}", "Target GEI": "{:.4f}", "Mode GEI": "{:.4f}", "2× Penalty (₹ Cr)": "₹{:,.2f} Cr"}),
+                    _sec3_w.style.format({
+                        _col_b_int_w: "{:.4f}", _col_t_int_w: "{:.4f}",
+                        _col_b_out_w: "{:,.0f}", _col_p_out_w: "{:,.0f}",
+                        _col_m_gei_w: "{:.4f}", _col_gap_w: "{:+.2f}%",
+                        "Net CCC": "{:+,.0f}", "Net Cashflow (₹ Cr)": "₹{:+,.2f} Cr", "2x Penalty (₹ Cr)": "₹{:,.2f} Cr",
+                    }).map(
+                        lambda v: "color: #047857; font-weight: 700;" if isinstance(v, (int, float)) and v > 0 else ("color: #b91c1c; font-weight: 700;" if isinstance(v, (int, float)) and v < 0 else ""),
+                        subset=["Net CCC", "Net Cashflow (₹ Cr)"]
+                    ),
                     use_container_width=True, hide_index=True
                 )
 
-            with st.expander("📊 Deep Analytics (Monte Carlo Shortfall Odds, Price Distribution & Monthly Tranches)", expanded=False):
+            with st.expander("📊 Deep Analytics (Calibration, Monte Carlo CCC, All Price Discovery Charts, Breach Stress & Inventory Ledger)", expanded=False):
+                # A. Portfolio Calibration & Strategic Treasury / Registry Summary
+                _tot_base_p_w = float(_ex_w["Base_Production"].sum()) if not _ex_w.empty else 0.0
+                _tot_act_p_w = float(_ex_w["Actual_Production"].sum()) if not _ex_w.empty else 0.0
+                _w_base_gei_w = float((_ex_w["Baseline_GEI"] * _ex_w["Base_Production"]).sum() / _tot_base_p_w) if _tot_base_p_w > 0 else 0.0
+                _w_tgt_gei_w = float((_ex_w["Target_GEI"] * _ex_w["Actual_Production"]).sum() / _tot_act_p_w) if _tot_act_p_w > 0 else 0.0
+                _w_mode_gei_w = float((_ex_w["Mode_GEI"] * _ex_w["Actual_Production"]).sum() / _tot_act_p_w) if _tot_act_p_w > 0 else 0.0
+                _cal1, _cal2, _cal3, _cal4 = st.columns(4)
+                _cal1.metric("Baseline Intensity (2024)", f"{_w_base_gei_w:.4f} tCO₂/t", f"Base Output: {_tot_base_p_w/1e6:,.2f} Mt")
+                _cal2.metric(f"Target Intensity ({compliance_yr})", f"{_w_tgt_gei_w:.4f} tCO₂/t", f"{((_w_tgt_gei_w - _w_base_gei_w)/_w_base_gei_w*100) if _w_base_gei_w > 0 else 0:+.2f}% vs Base")
+                _cal3.metric(f"Mode GEI ({compliance_yr})", f"{_w_mode_gei_w:.4f} tCO₂/t", f"{((_w_mode_gei_w - _w_tgt_gei_w)/_w_tgt_gei_w*100) if _w_tgt_gei_w > 0 else 0:+.2f}% vs Target")
+                _cal4.metric(f"Projected Output ({compliance_yr})", f"{_tot_act_p_w/1e6:,.2f} Mt", f"{_tot_act_p_w:,.0f} t/yr")
+
+                _eff_sb_da = 100.0 if float(banking_carry_pct) >= 100.0 else float(seller_banking_pct)
+                _sell_f_da = max(0.0, 1.0 - _eff_sb_da / 100.0)
+                _sellable_da = _sup_w * _sell_f_da
+                _bank_held_da = _sup_w - _sellable_da
+                _da_c1, _da_c2 = st.columns(2)
+                with _da_c1:
+                    st.markdown("**🎯 Strategic Treasury Signal**")
+                    if _dem_w > _sup_w:
+                        _macc_ab_da = float((corp_effective_summary or {}).get("total_macc_abated", 0.0) or 0.0)
+                        if _macc_ab_da > 0:
+                            st.success(f"**MACC ABATE + PHASED BUY:** **{_macc_ab_da:,.0f} tCO₂** internal abatement locked; procure remaining **{_dem_w:,.0f} CCCs** in Q1–Q3 tranches.")
+                        else:
+                            st.info(f"**EXCHANGE BUY STRATEGY:** Procure **{_dem_w:,.0f} CCCs** via 35% Q1 / 35% Q2 / 30% Q3 tranches or enable sub-MCP MACC levers in Step 2.")
+                    else:
+                        st.success(f"**NET SURPLUS (+{_sup_w:,.0f} CCCs):** Sellable spot volume is **{_sellable_da:,.0f} CCCs** and **{_bank_held_da:,.0f} CCCs** are banked.")
+                with _da_c2:
+                    st.markdown("**🏦 Active Cycle CCC Registry Summary**")
+                    st.info(f"**Ledger ({compliance_yr}):** Earned Surplus: **{_sup_w:,.0f} CCC** | Banked ({_eff_sb_da:.0f}%): **{_bank_held_da:,.0f} CCC** | Sellable Spot: **{_sellable_da:,.0f} CCC** | Surrender Obligation: **{_dem_w:,.0f} CCC**.")
+
+                # B. Facility Monte Carlo Distribution & Shortfall Odds (10,000 Draws)
                 if corp_my_res is not None and not corp_my_res.empty:
-                    st.markdown("**Facility Monte Carlo Shortfall Odds (10,000 Draws)**")
+                    st.divider()
+                    st.markdown("**⚡ Facility-Level Monte Carlo Distribution & Shortfall Odds (10,000 Draws)**")
+                    _macc_ab_da2 = float((corp_effective_summary or {}).get("total_macc_abated", 0.0) or 0.0)
+                    if _macc_ab_da2 > 0:
+                        st.info(f"ℹ️ **Pre-MACC Baseline Shown:** **{_macc_ab_da2:,.0f} tCO₂** internal MACC abatement is locked in Step 2, shifting effective portfolio balance from **{corp_my_summary['total_mean_net']:+,.0f} CCC** to **{float(corp_effective_summary.get('total_mean_net', 0.0)):+,.0f} CCC**.")
                     st.dataframe(
-                        corp_my_res[["Plant", "Reg_Number", "P10_Net_Position", "Median_Net_Position", "P90_Net_Position", "Chance_of_Shortfall"]].style.format({
-                            "P10_Net_Position": "{:+,.0f}", "Median_Net_Position": "{:+,.0f}", "P90_Net_Position": "{:+,.0f}", "Chance_of_Shortfall": "{:.1%}",
+                        corp_my_res[[
+                            "Plant", "Reg_Number", "Baseline_GEI", "Target_GEI", "Mode_GEI",
+                            "Mean_Net_Position_CCC", "P10_Net_Position", "Median_Net_Position", "P90_Net_Position",
+                            "Chance_of_Shortfall", "Expected_Purchases_Demand", "Expected_Credits_Surplus"
+                        ]].style.format({
+                            "Baseline_GEI": "{:.4f}", "Target_GEI": "{:.4f}", "Mode_GEI": "{:.4f}",
+                            "Mean_Net_Position_CCC": "{:+,.0f}", "P10_Net_Position": "{:+,.0f}",
+                            "Median_Net_Position": "{:+,.0f}", "P90_Net_Position": "{:+,.0f}",
+                            "Chance_of_Shortfall": "{:.1%}", "Expected_Purchases_Demand": "{:,.0f}", "Expected_Credits_Surplus": "{:,.0f}",
                         }),
                         use_container_width=True, hide_index=True
                     )
+                    _fig_bar_da = go.Figure()
+                    _colors_da = ["#059669" if v >= 0 else "#dc2626" for v in corp_my_res["Mean_Net_Position_CCC"]]
+                    _fig_bar_da.add_trace(go.Bar(x=corp_my_res["Reg_Number"], y=corp_my_res["Mean_Net_Position_CCC"], marker_color=_colors_da, hovertemplate="Plant: %{x}<br>Net CCC: %{y:+,.0f}<extra></extra>"))
+                    _fig_bar_da.update_layout(title=f"{display_comp} — Stochastic Net CCC Surplus/Deficit by Facility", xaxis_title="Registration Number", yaxis_title="Net Position (CCC)", template=get_plotly_template(), height=320, margin=dict(t=35, b=25))
+                    st.plotly_chart(_fig_bar_da, use_container_width=True)
+
+                # C. Price Discovery & Treasury Execution Charts (All Non-Repeated Charts)
+                st.divider()
+                st.markdown("**💰 Price Discovery & Treasury Execution Charts (5,000 Auctions)**")
                 if corp_price_tick_df is not None and not corp_price_tick_df.empty:
-                    st.markdown("**Clearing Price Clustering & Cleared Volume (5,000 Sessions)**")
+                    st.markdown("**1. Clearing Price Clustering & Cleared Volume**")
                     _fig_mp_u = make_subplots(specs=[[{"secondary_y": True}]])
                     _fig_mp_u.add_trace(go.Bar(x=corp_price_tick_df["Price_Tick_INR"], y=corp_price_tick_df["Assigned_Probability"] * 100, name="Likelihood (%)", marker_color="#0284c7"), secondary_y=False)
                     _fig_mp_u.add_trace(go.Scatter(x=corp_price_tick_df["Price_Tick_INR"], y=corp_price_tick_df["Avg_Cleared_Volume"], mode="lines+markers", name="Volume Traded", line=dict(color="#f59e0b", width=3)), secondary_y=True)
-                    _fig_mp_u.update_layout(template=get_plotly_template(), height=300, margin=dict(t=20, b=20))
+                    _fig_mp_u.add_vline(x=_emcp_w, line=dict(color="#059669", width=2, dash="dash"), annotation_text=f"Expected ₹{_emcp_w:,.0f}")
+                    _fig_mp_u.add_vline(x=_p90_w, line=dict(color="#dc2626", width=2, dash="dot"), annotation_text=f"90% Ceiling ₹{_p90_w:,.0f}")
+                    _fig_mp_u.update_layout(template=get_plotly_template(), height=320, margin=dict(t=20, b=25))
                     st.plotly_chart(_fig_mp_u, use_container_width=True)
+
+                st.markdown("**2. Budget Confidence Curve (Cumulative CDF)**")
+                _fig_cdf_da = go.Figure()
+                _sm_da = np.sort(corp_sim_mcps) if (corp_sim_mcps is not None and len(corp_sim_mcps) > 0) else np.array([_emcp_w])
+                _cdf_y_da = np.arange(1, len(_sm_da) + 1) / len(_sm_da) * 100.0
+                _fig_cdf_da.add_trace(go.Scatter(x=_sm_da, y=_cdf_y_da, mode="lines", name="Confidence Curve", line=dict(color="#7c3aed", width=3)))
+                _fig_cdf_da.add_vline(x=_p50_w, line=dict(color="#059669", width=2, dash="dash"), annotation_text=f"50/50 ₹{_p50_w:,.0f}")
+                _fig_cdf_da.add_vline(x=_p90_w, line=dict(color="#dc2626", width=2, dash="dot"), annotation_text=f"90% Ceiling ₹{_p90_w:,.0f}")
+                _fig_cdf_da.update_layout(xaxis_title="Credit Price (₹/CCC)", yaxis_title="Confidence Level (%)", template=get_plotly_template(), height=320, margin=dict(t=20, b=25))
+                st.plotly_chart(_fig_cdf_da, use_container_width=True)
+
+                _base_outlay_da = (_dem_w * _pen_px_w) / 1e7
+                _sens_da = [
+                    ("Production Swings (±10% Output)", (_dem_w * 1.10 * _pen_px_w)/1e7 - _base_outlay_da, -((_dem_w * 0.90 * _pen_px_w)/1e7 - _base_outlay_da)),
+                    ("Market Price Squeeze (P90 vs MCP)", ((_dem_w * _p90_w)/1e7 - (_dem_w * _emcp_w)/1e7) if (_dem_w > 0 and _emcp_w > 0) else _base_outlay_da * 0.15, -(((_dem_w * _p50_w)/1e7 - (_dem_w * _emcp_w)/1e7) if (_dem_w > 0 and _emcp_w > 0) else -_base_outlay_da * 0.10)),
+                    ("Competitor Banking Withholding", _base_outlay_da * 0.22, -_base_outlay_da * 0.12),
+                    ("MACC Commissioning Delay (+6M)", _base_outlay_da * 0.18, -_base_outlay_da * 0.08),
+                    ("Target Tightening (+1.5%/yr)", _base_outlay_da * 0.15, -_base_outlay_da * 0.06),
+                ]
+                st.markdown("**3. Top 5 Budget Variance Drivers (₹ Crores)**")
+                _fig_tor_da = go.Figure()
+                _fig_tor_da.add_trace(go.Bar(y=[s[0] for s in _sens_da], x=[max(0.01, float(s[1])) for s in _sens_da], orientation="h", name="Cost Risk (+₹ Cr)", marker_color="#dc2626"))
+                _fig_tor_da.add_trace(go.Bar(y=[s[0] for s in _sens_da], x=[-max(0.01, float(s[2])) for s in _sens_da], orientation="h", name="Savings (-₹ Cr)", marker_color="#059669"))
+                _fig_tor_da.update_layout(barmode="relative", xaxis_title="Impact on Annual Carbon Budget (₹ Crores)", yaxis=dict(autorange="reversed"), template=get_plotly_template(), height=320, margin=dict(t=20, b=25), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+                st.plotly_chart(_fig_tor_da, use_container_width=True)
+
+                st.markdown("**4. Quarterly Procurement Windows (35% Q1 / 35% Q2 / 30% Q3)**")
+                _qm_da = ["Aug (Q1 Open)", "Oct (Q1 Close)", "Dec (Q2 Mid)", "Feb (Q3 Pre-Audit)", "Apr (Q3 Close)", "Jun (True-Up Rush)", "Jul 31 (Deadline)"]
+                _smc_da = [_p50_w * 0.96, _p50_w, _emcp_w * 0.98, _emcp_w, _emcp_w * 1.06, _p90_w * 0.92, _p90_w]
+                _fig_tr_da = make_subplots(specs=[[{"secondary_y": True}]])
+                _fig_tr_da.add_trace(go.Bar(x=_qm_da, y=[35.0, 0.0, 35.0, 0.0, 30.0, 0.0, 0.0], name="Recommended Tranche (%)", marker_color="#0284c7", opacity=0.85), secondary_y=False)
+                _fig_tr_da.add_trace(go.Scatter(x=_qm_da, y=_smc_da, mode="lines+markers", name="Seasonal Price Trajectory (₹/CCC)", line=dict(color="#e11d48", width=3)), secondary_y=True)
+                _fig_tr_da.add_hline(y=_p90_w, line=dict(color="#dc2626", width=2, dash="dash"), annotation_text=f"90% Ceiling ₹{_p90_w:,.0f}", secondary_y=True)
+                _fig_tr_da.update_layout(template=get_plotly_template(), height=330, margin=dict(t=20, b=25), legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
+                _fig_tr_da.update_yaxes(title_text="Tranche Volume (%)", secondary_y=False, range=[0, 60])
+                _fig_tr_da.update_yaxes(title_text="Credit Price (₹/CCC)", secondary_y=True)
+                st.plotly_chart(_fig_tr_da, use_container_width=True)
+
+                # D. Forbearance Price Breach Stress Test
+                st.divider()
+                st.markdown(f"**🛡️ Forbearance Price Breach Stress Test (Current Ceiling = ₹{corp_price_cap:,.0f}/CCC)**")
+                _breach_px_da = st.slider(
+                    "Stress-Test Elevated Forbearance Price (₹/CCC)",
+                    min_value=int(corp_price_cap), max_value=5000,
+                    value=int(min(5000, max(int(corp_price_cap) + 400, round(corp_price_cap * 1.5 / 25) * 25))),
+                    step=25, key="corp_breach_px_slider_da"
+                )
+                _full_b_da = _ss("corp_full_res_df")
+                if _full_b_da is not None and not _full_b_da.empty:
+                    _bf_da = max(0.0, 1.0 - float(banking_carry_pct) / 100.0)
+                    _db_da = _full_b_da["Expected_Purchases_Demand"].to_numpy(dtype=float).copy()
+                    _sb_da = _full_b_da["Expected_Credits_Surplus"].to_numpy(dtype=float).copy() * _bf_da
+                    _mc_da = []
+                    for _idx_da, _rb_da in _full_b_da.iterrows():
+                        _ab_da = float(macc_ov.get(_rb_da["Reg_Number"], 0.0) or 0.0)
+                        if _ab_da > 0:
+                            if _db_da[_idx_da] > 0:
+                                _rem_da = _db_da[_idx_da] - _ab_da
+                                _db_da[_idx_da] = max(0.0, _rem_da)
+                                if _rem_da < 0: _sb_da[_idx_da] += abs(_rem_da)
+                            else:
+                                _sb_da[_idx_da] += _ab_da
+                        _bem_da = (_rb_da["Actual_Production"] or 0) * (_rb_da["Baseline_GEI"] or 0)
+                        _mt_da = compute_plant_macc_table(_rb_da.get("Sector", "Cement"), _bem_da, macc_data, sector_emissions)
+                        _mc_da.append(get_marginal_abatement_cap(_mt_da, float(_db_da[_idx_da]), float(corp_price_floor), float(_breach_px_da)))
+                    _bps_da, _, _, _, _, _ = _cached_run_price_disc(_db_da, _sb_da, float(corp_price_floor), float(_breach_px_da), N_PRICE_SESSIONS, SEED, corp_engine, np.array(_mc_da, dtype=float), (), ())
+                    _b_emcp_da = float(_bps_da["expected_mcp"])
+                    _b_p90_da = float(_bps_da["p90"])
+                    _b_outlay_da = _dem_w * _b_emcp_da
+                    _base_cost_da = (_dem_w * _fill_w * _emcp_w) + _unfilled_pen_w
+                    _bc1, _bc2, _bc3, _bc4 = st.columns(4)
+                    _bc1.metric(f"Stressed MCP (Cap ₹{_breach_px_da})", f"₹{_b_emcp_da:,.0f}/CCC", f"+₹{_b_emcp_da - _emcp_w:,.0f} vs Base", delta_color="inverse")
+                    _bc2.metric("Stressed P90 Ceiling", f"₹{_b_p90_da:,.0f}/CCC", f"+₹{_b_p90_da - _p90_w:,.0f} vs Base", delta_color="inverse")
+                    _bc3.metric("Stressed Buy Outlay", f"₹{_b_outlay_da/1e7:,.2f} Cr", f"+₹{(_b_outlay_da - _base_cost_da)/1e7:,.2f} Cr extra", delta_color="inverse")
+                    _bc4.metric("Current Cap / 2x Fine", f"₹{(_dem_w * float(corp_price_cap))/1e7:,.2f} Cr", f"2x Fine: ₹{_pen_tot_w/1e7:,.2f} Cr", delta_color="inverse")
+
+                # E. Per-Reg-ID CCC Inventory Ledger, Quarterly Tranches & Monthly Exchange Ticker
+                st.divider()
+                st.markdown("**🏦 Per-Reg-ID CCC Inventory Ledger & Monthly Post-Trade Exchange Ticker**")
+                _ic1_da, _ic2_da, _ic3_da = st.columns([1.8, 1.0, 1.0])
+                _inv_rmap_da = {str(r["Reg_Number"]): f"{str(r['Plant'])[:26]} ({r['Reg_Number']})" for _, r in corp_effective_res.iterrows()}
+                _inv_reg_da = _ic1_da.selectbox("Update Facility Inventory", options=list(_inv_rmap_da.keys()), format_func=lambda k: _inv_rmap_da[k], key=f"inv_reg_sel_da_{comp}")
+                _cur_inv_da = st.session_state["corp_ccc_inventory"].get(_inv_reg_da, {"bought_held": 0.0, "avg_buy_price": float(_emcp_w)})
+                _in_bh_da = _ic2_da.number_input("Credits Bought / Held (CCC)", min_value=0.0, value=float(_cur_inv_da.get("bought_held", 0.0)), step=500.0, key=f"inv_bh_da_{comp}_{_inv_reg_da}")
+                _in_apx_da = _ic3_da.number_input("Weighted Avg Buy Price (₹)", min_value=0.0, value=float(_cur_inv_da.get("avg_buy_price", _emcp_w)), step=25.0, key=f"inv_apx_da_{comp}_{_inv_reg_da}")
+                if st.button("💾 Save Facility Inventory", key=f"btn_save_inv_da_{comp}"):
+                    st.session_state["corp_ccc_inventory"][_inv_reg_da] = {"bought_held": float(_in_bh_da), "avg_buy_price": float(_in_apx_da)}
+                    st.rerun()
+                _v2_inv_da = build_ccc_inventory_df(corp_effective_res, st.session_state["corp_ccc_inventory"])
+                st.dataframe(_v2_inv_da.style.format({"Projected_Net_CCC": "{:+,.0f}", "Credits_Bought_Held": "{:,.0f}", "Weighted_Avg_Buy_INR": "₹{:,.0f}", "Remaining_Open_CCC": "{:+,.0f}", "Committed_Spend_INR": "₹{:,.0f}"}), use_container_width=True, hide_index=True)
+
+                _inv_tr_da = corp_effective_res[["Reg_Number", "Plant", "Expected_Credits_Surplus", "Expected_Purchases_Demand"]].copy()
+                _inv_tr_da["Banked Carry-Forward (CCC)"] = _inv_tr_da["Expected_Credits_Surplus"] * (_eff_sb_da / 100.0)
+                _inv_tr_da["Available to Sell (CCC)"] = _inv_tr_da["Expected_Credits_Surplus"] - _inv_tr_da["Banked Carry-Forward (CCC)"]
+                _inv_tr_da["Q1 Buy 35% (CCC)"] = _inv_tr_da["Expected_Purchases_Demand"] * 0.35
+                _inv_tr_da["Q2 Buy 35% (CCC)"] = _inv_tr_da["Expected_Purchases_Demand"] * 0.35
+                _inv_tr_da["Q3 Buy 30% (CCC)"] = _inv_tr_da["Expected_Purchases_Demand"] * 0.30
+                _inv_tr_da["Registry Status"] = np.where(_inv_tr_da["Expected_Purchases_Demand"] > 0, "Pending Exchange Surrender", "Surplus Eligible for Issuance")
+                st.dataframe(_inv_tr_da.style.format({"Expected_Credits_Surplus": "{:,.0f}", "Banked Carry-Forward (CCC)": "{:,.0f}", "Available to Sell (CCC)": "{:,.0f}", "Expected_Purchases_Demand": "{:,.0f}", "Q1 Buy 35% (CCC)": "{:,.0f}", "Q2 Buy 35% (CCC)": "{:,.0f}", "Q3 Buy 30% (CCC)": "{:,.0f}"}), use_container_width=True, hide_index=True)
+
                 _m_u = load_monthly_auctions()
                 _ms_u = compute_monthly_tranche_signal(_m_u)
-                st.info(f"**Monthly Ticker Signal:** `{_ms_u['signal']}` — {_ms_u['detail']} (Recommended Phased Buying: 35% Q1 / 35% Q2 / 30% Q3).")
+                st.info(f"**Monthly Ticker Signal:** `{_ms_u['signal']}` — {_ms_u['detail']}")
+                if _m_u:
+                    _mdf_u = pd.DataFrame(_m_u)
+                    st.dataframe(_mdf_u[["session_id", "date", "mcp_inr", "sell_bid_qty", "purchase_bid_qty", "mcv_cleared", "participants", "status"]].style.format({"mcp_inr": "₹{:,.0f}", "sell_bid_qty": "{:,.0f}", "purchase_bid_qty": "{:,.0f}", "mcv_cleared": "{:,.0f}"}), use_container_width=True, hide_index=True)
+                    _fig_m_u = go.Figure()
+                    _fig_m_u.add_trace(go.Scatter(x=_mdf_u["session_id"], y=_mdf_u["mcp_inr"], mode="lines+markers", name="Monthly Clearing MCP (₹)", line=dict(color="#059669", width=3)))
+                    _fig_m_u.add_hline(y=_p10_w, line_dash="dot", line_color="#0284c7", annotation_text="CLIC P10")
+                    _fig_m_u.add_hline(y=_p90_w, line_dash="dot", line_color="#dc2626", annotation_text="CLIC P90")
+                    _fig_m_u.update_layout(title="Monthly Exchange MCP vs. CLIC P10–P90 Corridor", yaxis_title="₹ / CCC", template=get_plotly_template(), height=260, margin=dict(t=35, b=20))
+                    st.plotly_chart(_fig_m_u, use_container_width=True)
 
             st.divider()
             if st.button("Next: 4️⃣ 2030 Roadmap & Report →", type="primary", use_container_width=True, key="wiz_s3_next"):
