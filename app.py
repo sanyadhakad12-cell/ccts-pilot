@@ -3015,6 +3015,8 @@ if _ss("role") == "corp":
         render_market_ticker_strip(comp_name=comp, compliance_year=compliance_yr)
 
     # Unified Post-MACC Effective Exposure (Single Source of Truth with P10–P90 Ranges)
+    _active_s1_mode = str(st.session_state.get(f"wiz_s1_mode_{comp}_{compliance_yr}", "Option 1"))
+    _is_opt3_active = _active_s1_mode.startswith("Option 3")
     corp_effective_res = corp_my_res.copy() if corp_my_res is not None else None
     if corp_effective_res is not None and not corp_effective_res.empty:
         eff_dem, eff_sup, eff_macc, eff_macc_c, eff_p10, eff_med, eff_p90, eff_mod_gei = [], [], [], [], [], [], [], []
@@ -3024,17 +3026,24 @@ if _ss("role") == "corp":
             _abc = float(macc_cost_ov.get(_rid, 0.0) or 0.0)
             _ap0 = float(_er.get("Actual_Production", 0.0) or 0.0)
             _mg0 = float(_er.get("Mode_GEI", 0.0) or 0.0)
-            if _rid in opt3_ov:
-                # Option 3 (Price-Taker Mode): Ignore Excel projection for client P&L; apply typed CCC range per Reg-ID
+            if _is_opt3_active and _rid in opt3_ov:
+                # Option 3 (Price-Taker Mode): Ignore Excel projection for client P&L; apply [ -Deficit, +Surplus ] range per Reg-ID
                 _o3e = opt3_ov[_rid]
-                _lo_m = min(float(_o3e.get("min_ccc", 0.0)), float(_o3e.get("max_ccc", 0.0)))
-                _hi_m = max(float(_o3e.get("min_ccc", 0.0)), float(_o3e.get("max_ccc", 0.0)))
-                if _o3e.get("side") == "Surplus":
-                    _p10_0, _med_0, _p90_0 = _lo_m, (_lo_m + _hi_m) / 2.0, _hi_m
-                    _s0, _d0 = (_lo_m + _hi_m) / 2.0, 0.0
+                if "deficit_ccc" in _o3e or "surplus_ccc" in _o3e:
+                    _p10_0 = -abs(float(_o3e.get("deficit_ccc", 0.0) or 0.0))
+                    _p90_0 = abs(float(_o3e.get("surplus_ccc", 0.0) or 0.0))
+                    _med_0 = (_p10_0 + _p90_0) / 2.0
+                    _d0 = abs(_med_0) if _med_0 < 0 else 0.0
+                    _s0 = _med_0 if _med_0 >= 0 else 0.0
                 else:
-                    _p10_0, _med_0, _p90_0 = -_hi_m, -((_lo_m + _hi_m) / 2.0), -_lo_m
-                    _d0, _s0 = (_lo_m + _hi_m) / 2.0, 0.0
+                    _lo_m = min(float(_o3e.get("min_ccc", 0.0)), float(_o3e.get("max_ccc", 0.0)))
+                    _hi_m = max(float(_o3e.get("min_ccc", 0.0)), float(_o3e.get("max_ccc", 0.0)))
+                    if _o3e.get("side") == "Surplus":
+                        _p10_0, _med_0, _p90_0 = _lo_m, (_lo_m + _hi_m) / 2.0, _hi_m
+                        _s0, _d0 = (_lo_m + _hi_m) / 2.0, 0.0
+                    else:
+                        _p10_0, _med_0, _p90_0 = -_hi_m, -((_lo_m + _hi_m) / 2.0), -_lo_m
+                        _d0, _s0 = (_lo_m + _hi_m) / 2.0, 0.0
             else:
                 _d0 = float(_er["Expected_Purchases_Demand"] or 0.0)
                 _s0 = float(_er["Expected_Credits_Surplus"] or 0.0)
@@ -3246,8 +3255,11 @@ if _ss("role") == "corp":
         )
         if user_ov:
             st.success(f"✅ Option 2 Verified Calibration active for **{len(user_ov)}** facility/facilities: `{', '.join(list(user_ov.keys()))}`")
-        if opt3_ov:
-            _o3_lbls = [f"{k} ({v['side']}: {v['min_ccc']:,.0f}–{v['max_ccc']:,.0f} CCC)" for k, v in opt3_ov.items()]
+        if _is_opt3_active and opt3_ov:
+            _o3_lbls = [
+                f"{k} (-{float(v.get('deficit_ccc', v.get('max_ccc', 0))):,.0f} to +{float(v.get('surplus_ccc', v.get('min_ccc', 0))):,.0f} CCC)"
+                for k, v in opt3_ov.items()
+            ]
             st.success(f"✅ Option 3 Price-Taker Direct CCC Range active for **{len(opt3_ov)}** Reg-ID(s): `{', '.join(_o3_lbls)}` (Market MCP discovered from 248 default Excel plants)")
 
         _s1_mode = st.radio(
@@ -3293,53 +3305,26 @@ if _ss("role") == "corp":
                 st.rerun()
 
         else:
-            st.caption("⚠️ **Price-Taker Mode & No Inter-Plant Netting:** Enter expected CCCs in **either Deficit (Buy)** or **Surplus (Sell)** for each Reg-ID (leave the other blank or 0).")
-            oc1, oc2, oc3 = st.columns([1.3, 1.2, 1.2])
+            st.caption("⚠️ **Price-Taker Mode & No Inter-Plant Netting:** Enter one number for **Deficit (Buy)** and one number for **Surplus (Sell)** per Reg-ID — together they form your `[-Deficit to +Surplus]` CCC range.")
+            oc1, oc2, oc3 = st.columns([1.4, 1.1, 1.1])
             _o3_map = {str(r["Reg_Number"]): f"{str(r['Plant'])[:24]} ({r['Reg_Number']})" for _, r in my_active_plants.iterrows()}
             _o3_reg = oc1.selectbox("Select Reg-ID", options=list(_o3_map.keys()), format_func=lambda k: _o3_map[k], key=f"wiz_o3_reg_{comp}_{compliance_yr}")
-            _prev_o3 = opt3_ov.get(_o3_reg)
-            _def_def_str = f"{_prev_o3['min_ccc']:,.0f} to {_prev_o3['max_ccc']:,.0f}" if (_prev_o3 and _prev_o3.get("side") == "Deficit") else ""
-            _def_sup_str = f"{_prev_o3['min_ccc']:,.0f} to {_prev_o3['max_ccc']:,.0f}" if (_prev_o3 and _prev_o3.get("side") == "Surplus") else ""
-            _o3_def_txt = oc2.text_input("Deficit Range (Buy CCCs)", value=_def_def_str, placeholder="e.g. 50000 to 70000", key=f"wiz_o3_def_{comp}_{compliance_yr}_{_o3_reg}_{st.session_state[grid_ver_key]}")
-            _o3_sup_txt = oc3.text_input("Surplus Range (Sell CCCs)", value=_def_sup_str, placeholder="e.g. 40000 to 60000", key=f"wiz_o3_sup_{comp}_{compliance_yr}_{_o3_reg}_{st.session_state[grid_ver_key]}")
+            _prev_o3 = opt3_ov.get(_o3_reg) or {}
+            _def_val = float(_prev_o3.get("deficit_ccc", 50000.0 if not _prev_o3 else 0.0))
+            _sup_val = float(_prev_o3.get("surplus_ccc", 0.0))
+            _in_def = oc2.number_input("Deficit (Buy CCCs)", min_value=0.0, value=_def_val, step=1000.0, format="%.0f", key=f"wiz_o3_def_n_{comp}_{compliance_yr}_{_o3_reg}_{st.session_state[grid_ver_key]}")
+            _in_sup = oc3.number_input("Surplus (Sell CCCs)", min_value=0.0, value=_sup_val, step=1000.0, format="%.0f", key=f"wiz_o3_sup_n_{comp}_{compliance_yr}_{_o3_reg}_{st.session_state[grid_ver_key]}")
             _o3_b1, _o3_b2 = st.columns(2)
             if _o3_b1.button("✅ Apply Credit Range for This Reg-ID", type="primary", use_container_width=True, key=f"wiz_opt3_apply_{comp}_{compliance_yr}"):
-                import re
-                def _parse_ccc_box(txt_val):
-                    _s = str(txt_val or "").strip()
-                    if not _s:
-                        return []
-                    _pts = [p.strip() for p in re.split(r"\s+to\s+|–|—|-|,", _s, flags=re.IGNORECASE) if p.strip()]
-                    _out = []
-                    for _pt in _pts:
-                        _m = re.search(r"\d[\d,]*(?:\.\d+)?", _pt)
-                        if _m:
-                            _out.append(float(_m.group(0).replace(",", "")))
-                    return _out
-                _d_vals = _parse_ccc_box(_o3_def_txt)
-                _s_vals = _parse_ccc_box(_o3_sup_txt)
-                if _d_vals and _s_vals and max(_d_vals) > 0 and max(_s_vals) > 0:
-                    st.error("Please enter either a **Deficit** range OR a **Surplus** range for a single Reg-ID (not both).")
-                elif _d_vals and max(_d_vals) > 0:
-                    if len(_d_vals) == 1:
-                        _d_vals = [_d_vals[0], _d_vals[0]]
-                    user_ov.pop(_o3_reg, None)
-                    opt3_ov[_o3_reg] = {"side": "Deficit", "min_ccc": min(_d_vals[:2]), "max_ccc": max(_d_vals[:2])}
-                    st.session_state[ov_storage_key] = user_ov
-                    st.session_state[opt3_storage_key] = opt3_ov
-                    st.session_state[grid_ver_key] += 1
-                    st.rerun()
-                elif _s_vals and max(_s_vals) > 0:
-                    if len(_s_vals) == 1:
-                        _s_vals = [_s_vals[0], _s_vals[0]]
-                    user_ov.pop(_o3_reg, None)
-                    opt3_ov[_o3_reg] = {"side": "Surplus", "min_ccc": min(_s_vals[:2]), "max_ccc": max(_s_vals[:2])}
-                    st.session_state[ov_storage_key] = user_ov
-                    st.session_state[opt3_storage_key] = opt3_ov
-                    st.session_state[grid_ver_key] += 1
-                    st.rerun()
+                if _in_def <= 0 and _in_sup <= 0:
+                    st.error("Please enter a positive number in Deficit and/or Surplus.")
                 else:
-                    st.error("Please enter a valid CCC range (e.g. `50000 to 70000`) in either the Deficit or Surplus box.")
+                    user_ov.pop(_o3_reg, None)
+                    opt3_ov[_o3_reg] = {"deficit_ccc": float(_in_def), "surplus_ccc": float(_in_sup)}
+                    st.session_state[ov_storage_key] = user_ov
+                    st.session_state[opt3_storage_key] = opt3_ov
+                    st.session_state[grid_ver_key] += 1
+                    st.rerun()
             if _o3_b2.button("🧹 Clear Direct CCC Ranges", type="secondary", use_container_width=True, key=f"wiz_opt3_clear_{comp}_{compliance_yr}"):
                 st.session_state[opt3_storage_key] = {}
                 st.session_state[grid_ver_key] += 1
