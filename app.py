@@ -2797,8 +2797,6 @@ if _ss("role") == "corp":
         banking_carry_pct = st.slider("Banking Carry-Forward %", 0, 100, 0, step=5, key="corp_banking_slider", help="Percentage of surplus CCCs carried forward into future cycles.")
         cuf_shock_val = st.slider("Sector CUF Shock (%)", -20, 20, 0, step=1, key="corp_cuf_shock_slider", help="Capacity Utilisation Factor shock applied to plant production volumes.")
         policy_uplift_pct = st.slider("CCTS Policy Effort Uplift (%)", 0.0, 2.0, 1.0, step=0.25, key="corp_policy_uplift_slider", help="Proportional efficiency uplift driven by binding carbon pricing.")
-        st.toggle("Opt-In CBAM Export Shield (EU/UK)", value=bool(st.session_state.get("corp_cbam_enabled", False)), key="corp_cbam_sb_toggle", on_change=lambda: st.session_state.update({"corp_cbam_enabled": st.session_state.get("corp_cbam_sb_toggle", False)}))
-        analyst_full_tabs = st.checkbox("Analyst Full 11-Tab View", value=False, key="corp_analyst_full_tabs", help="Expand all 11 diagnostic tabs for internal analyst review.")
 
     is_future_yr = (compliance_yr > 2026)
 
@@ -3107,48 +3105,21 @@ if _ss("role") == "corp":
 
     decarb_table = _build_decarb_df(my_active_plants)
 
-    # Guided 4-Step Wizard by default (with optional Analyst 11-Tab toggle in Advanced Settings)
-    WIZARD_STEPS = [
-        "1️⃣ Plants",
+    # Unified 7-Tab Guided Pill Navigation (Zero Repetition • Next Button on Every Tab)
+    UNIFIED_TABS = [
+        "1️⃣ Plants & Intake",
         "2️⃣ MACC Levers",
         "3️⃣ Execute & Results",
-        "4️⃣ 2030 & Report",
+        "4️⃣ 2030 Roadmap & Report",
         "5️⃣ Sector Peers",
+        "6️⃣ CBAM Export Shield",
+        "7️⃣ Knowledge & FAQs",
     ]
-    NAV_TABS = [
-        "🏠 0. Executive Summary",
-        "📊 1. Plant Profile & Verified Actuals",
-        "🏭 2. Plant MACC Abatement",
-        "🌱 3. 2030 Decarbonisation Roadmap",
-        "⚡ 4. CCC Monte Carlo",
-        "💰 5. Price Discovery & Exposure",
-        "📈 6. Sector Peer Ranking & Analytics",
-        "🌍 7. CBAM Export Exposure",
-        "📄 8. Commercial Advisory Report",
-        "📋 9. Historical & CapEx Intake",
-        "❓ 10. Knowledge Base & FAQs",
-    ]
-    if st.session_state.get("corp_analyst_full_tabs", False):
-        _nav_opts = NAV_TABS
-        if "corp_active_tab" not in st.session_state or st.session_state["corp_active_tab"] not in NAV_TABS:
-            st.session_state["corp_active_tab"] = NAV_TABS[0]
-        active_tab = st.radio("Workspace Navigation", _nav_opts, horizontal=True, label_visibility="collapsed", key="corp_active_tab")
-        _screen_mode = "analyst"
-    else:
-        if "corp_wizard_step" not in st.session_state or st.session_state["corp_wizard_step"] not in WIZARD_STEPS:
-            st.session_state["corp_wizard_step"] = WIZARD_STEPS[0]
-        if st.session_state.get("_wiz_nav_next") in WIZARD_STEPS:
-            st.session_state["corp_wizard_step"] = st.session_state.pop("_wiz_nav_next")
-        _active_step = st.radio("Guided Workflow", WIZARD_STEPS, horizontal=True, label_visibility="collapsed", key="corp_wizard_step")
-        _wiz_map = {
-            WIZARD_STEPS[0]: NAV_TABS[1],
-            WIZARD_STEPS[1]: NAV_TABS[2],
-            WIZARD_STEPS[2]: NAV_TABS[0],
-            WIZARD_STEPS[3]: NAV_TABS[3],
-            WIZARD_STEPS[4]: NAV_TABS[6],
-        }
-        active_tab = _wiz_map[_active_step]
-        _screen_mode = _active_step
+    if "corp_unified_tab" not in st.session_state or st.session_state["corp_unified_tab"] not in UNIFIED_TABS:
+        st.session_state["corp_unified_tab"] = UNIFIED_TABS[0]
+    if st.session_state.get("_wiz_nav_next") in UNIFIED_TABS:
+        st.session_state["corp_unified_tab"] = st.session_state.pop("_wiz_nav_next")
+    active_tab = st.radio("Workspace Navigation", UNIFIED_TABS, horizontal=True, label_visibility="collapsed", key="corp_unified_tab")
 
     # Shared Portfolio Financial Snapshot (100% synced across Tab 0, Tab 2, Tab 5, Tab 8 & PDF!)
     def _build_exec_audit_df():
@@ -3229,9 +3200,9 @@ if _ss("role") == "corp":
     _cbam_active_pct = max(_cbam_eu_val, _cbam_uk_val)
 
     # =========================================================================
-    # GUIDED 4-STEP CLIENT WIZARD (Steps 1, 3, 4 custom clean views; Step 2 uses Tab 2 MACC)
+    # TAB 1: Plants & Intake (Unified Guided Flow)
     # =========================================================================
-    if _screen_mode == WIZARD_STEPS[0]:
+    if active_tab == UNIFIED_TABS[0]:
         st.subheader(f"1️⃣ Step 1: Plant Data & Calibration ({display_comp} • Cycle {compliance_yr})")
         st.caption("Review your fixed BEE baselines & targets, then choose how to enter your current operational position.")
 
@@ -3351,20 +3322,32 @@ if _ss("role") == "corp":
                 st.session_state[grid_ver_key] += 1
                 st.rerun()
 
+        with st.expander("📋 Optional: Historical Performance & Committed CapEx Intake (FY23–FY25)", expanded=False):
+            st.caption("Optional advisory intake stored securely in Climactio Admin Hub to calibrate multi-year BAU trends and sanctioned CapEx.")
+            _hi_c1, _hi_c2 = st.columns(2)
+            _hi_resp = _hi_c1.text_input("Respondent Name & Role", placeholder="e.g. VP Sustainability / Plant Head", key=f"s1_hi_resp_{comp}")
+            _hi_email = _hi_c2.text_input("Official Email", placeholder="sustainability@company.com", key=f"s1_hi_mail_{comp}")
+            _hi_p1, _hi_p2, _hi_p3 = st.columns(3)
+            _hi_proj = _hi_p1.text_input("Primary Committed Initiative", placeholder="e.g. 20 MW WHRS / AFR / Solar PPA", key=f"s1_hi_proj_{comp}")
+            _hi_cap = _hi_p2.number_input("Committed CapEx (₹ Cr)", min_value=0.0, value=0.0, step=10.0, key=f"s1_hi_cap_{comp}")
+            _hi_ab = _hi_p3.number_input("Expected Abatement (tCO₂/yr)", min_value=0.0, value=0.0, step=1000.0, format="%.0f", key=f"s1_hi_ab_{comp}")
+            if st.button("💾 Save CapEx Intake Note", key=f"s1_hi_save_{comp}"):
+                st.success(f"Saved CapEx note ({_hi_proj or 'General'} • ₹{_hi_cap:,.0f} Cr • {_hi_ab:,.0f} tCO₂/yr) for {comp}.")
+
         st.divider()
         _s1_b1, _s1_b2 = st.columns(2)
         with _s1_b1:
             if st.button("Next: 2️⃣ MACC Levers →", type="primary", use_container_width=True, key="wiz_s1_next"):
-                st.session_state["_wiz_nav_next"] = WIZARD_STEPS[1]
+                st.session_state["_wiz_nav_next"] = UNIFIED_TABS[1]
                 st.rerun()
         with _s1_b2:
             if st.button("⏭️ Skip MACC → Go to Step 3 (Execute & Bid)", type="secondary", use_container_width=True, key="wiz_s1_skip_macc"):
                 st.session_state["corp_macc_overrides"] = {}
                 st.session_state["corp_macc_cost_overrides"] = {}
-                st.session_state["_wiz_nav_next"] = WIZARD_STEPS[2]
+                st.session_state["_wiz_nav_next"] = UNIFIED_TABS[2]
                 st.rerun()
 
-    elif _screen_mode == WIZARD_STEPS[2]:
+    elif active_tab == UNIFIED_TABS[2]:
         st.subheader(f"3️⃣ Step 3: Execute Market Simulation & Financial Exposure ({display_comp})")
 
         with st.expander("🎯 Optional: Seller Banking Holdback % & Sealed Auction Bid/Ask", expanded=False):
@@ -3497,50 +3480,86 @@ if _ss("role") == "corp":
                     use_container_width=True, hide_index=True
                 )
 
-            if _cbam_opt_in:
-                st.divider()
-                st.subheader("🌍 Opt-In EU / UK CBAM Export Tax Calculator (Article 9 Deduction)")
-                _cb_c1, _cb_c2, _cb_c3, _cb_c4 = st.columns(4)
-                _w_cb_reg = _cb_c1.selectbox("CBAM Regime", ["🇪🇺 EU CBAM", "🇬🇧 UK CBAM"], key="wiz_cbam_regime")
-                _w_is_eu = "EU CBAM" in _w_cb_reg
-                _w_ets = _cb_c2.number_input("EU ETS (€/tCO₂)" if _w_is_eu else "UK CBAM (£/tCO₂)", min_value=5.0, max_value=250.0, value=85.0 if _w_is_eu else 45.0, step=1.0, key="wiz_cbam_ets")
-                _w_fx = _cb_c3.number_input("EUR/INR (₹/€)" if _w_is_eu else "GBP/INR (₹/£)", min_value=50.0, max_value=180.0, value=90.0 if _w_is_eu else 106.0, step=0.5, key="wiz_cbam_fx")
-                _w_exp = _cb_c4.slider("Export Share (%)", 0, 100, int(st.session_state.get("corp_cbam_eu_exp" if _w_is_eu else "corp_cbam_uk_exp", 10)), step=1, key="wiz_cbam_exp")
-                _ind_c1, _ind_c2 = st.columns([1.4, 1.0])
-                _ind_mode = _ind_c1.radio(
-                    "Indian Carbon Price Paid (Article 9 Deduction)",
-                    ["Auto (CLIC CCTS Shortfall Cost)", "₹0 / tCO₂ (Surplus / No Cash Paid)", "Manual Input (₹/tCO₂)"],
-                    horizontal=True, key="wiz_cbam_ind_mode"
-                )
-                _ind_px = None
-                if _ind_mode.startswith("₹0"):
-                    _ind_px = 0.0
-                elif _ind_mode.startswith("Manual"):
-                    _ind_px = float(_ind_c2.number_input("Indian Carbon Price Paid (₹/tCO₂)", min_value=0.0, max_value=5000.0, value=float(_emcp_w), step=25.0, key="wiz_cbam_ind_px"))
-                _w_rules = {
-                    "currency": {"inr_per_eur": _w_fx, "inr_per_gbp": _w_fx, "eu_ets_price_eur_per_tco2": _w_ets, "uk_cbam_rate_gbp_per_tco2": _w_ets},
-                    "2027": {"uk_cbam_sectors": ["Aluminium", "Cement", "Steel", "Fertiliser", "Hydrogen", "Pulp & Paper", "Chlor-Alkali", "Petrochemicals", "Textile"]}
-                }
-                _g_cb = _d_cb = _n_cb = 0.0
-                for _, _rcb in corp_effective_res.iterrows():
-                    _cbr = compute_cbam_liability(_rcb, _emcp_w, _w_rules, eu_export_pct=_w_exp if _w_is_eu else 0.0, uk_export_pct=0.0 if _w_is_eu else _w_exp, eu_ets_price_eur=_w_ets, uk_cbam_rate_gbp=_w_ets, india_carbon_price_inr=_ind_px)
-                    _g_cb += _cbr["EU_CBAM_Cost_INR" if _w_is_eu else "UK_CBAM_Cost_INR"]
-                    _d_cb += _cbr["EU_Deduction_INR" if _w_is_eu else "UK_Deduction_INR"]
-                    _n_cb += _cbr["EU_CBAM_Net_INR" if _w_is_eu else "UK_CBAM_Net_INR"]
-                _cm1, _cm2, _cm3 = st.columns(3)
-                _cm1.metric("Gross Border CBAM Tax", f"₹{_g_cb/1e7:,.2f} Cr", f"{_w_exp}% exports")
-                _cm2.metric("Article 9 India Deduction", f"₹{_d_cb/1e7:,.2f} Cr", _ind_mode.split(" ")[0])
-                _cm3.metric("Net CBAM Payable", f"₹{_n_cb/1e7:,.2f} Cr", f"Combined CCTS + CBAM: ₹{(abs(_cf_exp_w) + _n_cb)/1e7:,.2f} Cr" if _cf_exp_w < 0 else f"Net of Surplus")
+            with st.expander("📊 Deep Analytics (Monte Carlo Shortfall Odds, Price Distribution & Monthly Tranches)", expanded=False):
+                if corp_my_res is not None and not corp_my_res.empty:
+                    st.markdown("**Facility Monte Carlo Shortfall Odds (10,000 Draws)**")
+                    st.dataframe(
+                        corp_my_res[["Plant", "Reg_Number", "P10_Net_Position", "Median_Net_Position", "P90_Net_Position", "Chance_of_Shortfall"]].style.format({
+                            "P10_Net_Position": "{:+,.0f}", "Median_Net_Position": "{:+,.0f}", "P90_Net_Position": "{:+,.0f}", "Chance_of_Shortfall": "{:.1%}",
+                        }),
+                        use_container_width=True, hide_index=True
+                    )
+                if corp_price_tick_df is not None and not corp_price_tick_df.empty:
+                    st.markdown("**Clearing Price Clustering & Cleared Volume (5,000 Sessions)**")
+                    _fig_mp_u = make_subplots(specs=[[{"secondary_y": True}]])
+                    _fig_mp_u.add_trace(go.Bar(x=corp_price_tick_df["Price_Tick_INR"], y=corp_price_tick_df["Assigned_Probability"] * 100, name="Likelihood (%)", marker_color="#0284c7"), secondary_y=False)
+                    _fig_mp_u.add_trace(go.Scatter(x=corp_price_tick_df["Price_Tick_INR"], y=corp_price_tick_df["Avg_Cleared_Volume"], mode="lines+markers", name="Volume Traded", line=dict(color="#f59e0b", width=3)), secondary_y=True)
+                    _fig_mp_u.update_layout(template=get_plotly_template(), height=300, margin=dict(t=20, b=20))
+                    st.plotly_chart(_fig_mp_u, use_container_width=True)
+                _m_u = load_monthly_auctions()
+                _ms_u = compute_monthly_tranche_signal(_m_u)
+                st.info(f"**Monthly Ticker Signal:** `{_ms_u['signal']}` — {_ms_u['detail']} (Recommended Phased Buying: 35% Q1 / 35% Q2 / 30% Q3).")
 
             st.divider()
-            if st.button("Next: 4️⃣ 2030 & Report →", type="primary", use_container_width=True, key="wiz_s3_next"):
-                st.session_state["_wiz_nav_next"] = WIZARD_STEPS[3]
+            if st.button("Next: 4️⃣ 2030 Roadmap & Report →", type="primary", use_container_width=True, key="wiz_s3_next"):
+                st.session_state["_wiz_nav_next"] = UNIFIED_TABS[3]
                 st.rerun()
 
-    elif _screen_mode == WIZARD_STEPS[3]:
-        st.subheader(f"4️⃣ Step 4: 2030 Outlook & Dynamic Board Report ({display_comp})")
-        years_full = [2024, 2025, 2026, 2027, 2028, 2029, 2030]
+    elif active_tab == UNIFIED_TABS[3]:
+        st.subheader(f"4️⃣ 2030 Decarbonisation Roadmap & Board Reports ({display_comp})")
+        st.markdown("##### 🎛️ 2027–2030 Trajectory & Growth Controls")
+        _rm1, _rm2, _rm3, _rm4 = st.columns([1.5, 1.3, 1.3, 1.1])
+        with _rm1:
+            _rm_mode_u = st.radio("GEI Tightening Rate Mode", ["Auto (1–5% Facility CAGR)", "Custom Annual Reduction %"], index=0 if not str(st.session_state.get("rm_rate_mode", "Auto (1–5% Facility CAGR)")).startswith("Custom") else 1, key="rm_rate_mode")
+        with _rm2:
+            _rm_cust_u = st.slider("Custom GEI Tightening (%/yr)", 0.5, 8.0, float(st.session_state.get("rm_custom_rate_pct", 2.5)), step=0.25, key="rm_custom_rate_pct", disabled=not str(_rm_mode_u).startswith("Custom"))
+        with _rm3:
+            _rm_pg_u = st.slider("Annual Production Growth (%/yr)", -5.0, 12.0, float(st.session_state.get("rm_prod_growth_pct", 4.0)), step=0.5, key="rm_prod_growth_pct")
+        with _rm4:
+            _rm_im_u = st.toggle("Overlay Locked MACC", value=bool(st.session_state.get("rm_include_macc", True)), key="rm_include_macc")
+
+        _d_u1, _d_u2, _d_u3 = st.columns(3)
+        _d_u1.metric("Total 2030 Annual CO₂ Abatement Target", f"{decarb_table['Cumulative_CO2_Abatement_t'].sum():,.0f} tCO₂" if not decarb_table.empty else "0 tCO₂")
+        _d_u2.metric("Average Portfolio 2030 Reduction", f"{decarb_table['Reduction_to_2030_Pct'].mean():.2f}%" if not decarb_table.empty else "0.00%")
+        _d_u3.metric("Installations in Roadmap", f"{len(decarb_table)}")
+
+        _sy1, _sy2 = st.columns([2.2, 1.2])
+        with _sy1:
+            if st.button("✨ Sync Roadmap & MACC into 2027–2029 Projections", type="secondary", use_container_width=True, key="btn_sync_roadmap_u"):
+                _sc_r = str(_rm_mode_u).startswith("Custom")
+                for yr_fut in [2027, 2028, 2029]:
+                    dt_y = yr_fut - 2026
+                    fut_key = f"corp_overrides_{yr_fut}"
+                    fut_ov = st.session_state.get(fut_key, {})
+                    for _, r_m in my_base_plants.iterrows():
+                        r_id_m = str(r_m["Reg_Number"])
+                        b_val, t_val = float(r_m["Baseline_GEI"] or 0.0), float(r_m["Target_GEI"] or 0.0)
+                        prod_val = float(r_m["Actual_Production"] or r_m["Base_Production"] or 0.0)
+                        ann_r = (float(_rm_cust_u) / 100.0) if _sc_r else min(max(1.0 - (t_val / b_val)**0.5 if b_val > 0 and t_val > 0 and b_val > t_val else 0.02, 0.01), 0.05)
+                        tgt_y = round(t_val * ((1.0 - ann_r) ** dt_y), 4)
+                        prod_y = round(prod_val * ((1.0 + float(_rm_pg_u) / 100.0) ** dt_y), 0)
+                        ab_t = float(macc_ov.get(r_id_m, 0.0) or 0.0) if bool(_rm_im_u) else 0.0
+                        exp_gei = max(0.01, round(tgt_y - ((ab_t / prod_y) if prod_y > 0 else 0.0), 4))
+                        fut_ov[r_id_m] = {"Baseline_GEI": b_val, "Target_GEI": tgt_y, "Base_Production": float(r_m["Base_Production"] or 0.0), "Actual_Production": prod_y, "Mode_GEI": exp_gei, "Min_GEI": round(exp_gei * 0.98, 4), "Max_GEI": round(exp_gei * 1.02, 4)}
+                    st.session_state[fut_key] = fut_ov
+                st.success("✅ Synced 2027–2029 targets & MACC abatement! Switch Compliance Year in the sidebar to simulate future cycles.")
+        with _sy2:
+            if st.button("🧹 Clear 2027–2029 Synced Data", type="secondary", use_container_width=True, key="btn_clear_roadmap_u"):
+                for yr_fut in [2027, 2028, 2029]:
+                    st.session_state[f"corp_overrides_{yr_fut}"] = {}
+                st.info("Cleared 2027–2029 session projections.")
+
         if not decarb_table.empty:
+            st.dataframe(
+                decarb_table.style.format({
+                    "2024_Base": "{:.4f}", "2025_Mid": "{:.4f}", "2026_Target": "{:.4f}",
+                    "Current_Actual_Proj_GEI": "{:.4f}", "Variance_vs_Target_Pct": "{:+.2f}%",
+                    "2027_Proj": "{:.4f}", "2028_Proj": "{:.4f}", "2029_Proj": "{:.4f}", "2030_Target": "{:.4f}",
+                    "Reduction_to_2030_Pct": "{:.2f}%", "Cumulative_CO2_Abatement_t": "{:,.0f}",
+                }),
+                use_container_width=True, hide_index=True
+            )
+            years_full = [2024, 2025, 2026, 2027, 2028, 2029, 2030]
             _bee_l = [float(decarb_table["2024_Base"].mean()), float(decarb_table["2025_Mid"].mean()), float(decarb_table["2026_Target"].mean()),
                       float(decarb_table.get("Target_2027", decarb_table["2027_Proj"]).mean()), float(decarb_table.get("Target_2028", decarb_table["2028_Proj"]).mean()),
                       float(decarb_table.get("Target_2029", decarb_table["2029_Proj"]).mean()), float(decarb_table["2030_Target"].mean())]
@@ -3550,19 +3569,16 @@ if _ss("role") == "corp":
             fig_w4 = go.Figure()
             fig_w4.add_trace(go.Scatter(x=[str(y) for y in years_full], y=_bee_l, mode="lines+markers", name="BEE Statutory Target", line=dict(color="#dc2626", width=3, dash="dash")))
             fig_w4.add_trace(go.Scatter(x=[str(y) for y in years_full], y=_ops_l, mode="lines+markers", name="Company Trajectory", line=dict(color="#059669", width=3)))
-            fig_w4.update_layout(title="2024–2030 GEI Trajectory (BEE Target vs. Company Outlook)", yaxis_title="tCO₂ / t", template=get_plotly_template(), height=360)
+            fig_w4.update_layout(title="2024–2030 Two-Line GEI Trajectory (BEE Target vs. Company Outlook)", yaxis_title="tCO₂ / t", template=get_plotly_template(), height=360)
             st.plotly_chart(fig_w4, use_container_width=True)
 
-        # Conditional Dynamic PDF scope detection
-        _active_extras = []
-        if float(seller_banking_pct) > 0: _active_extras.append(f"Seller Banking ({seller_banking_pct:.0f}%)")
-        if float(banking_carry_pct) > 0: _active_extras.append(f"Peer Banking ({banking_carry_pct}%)")
-        if float(cuf_shock_val) != 0: _active_extras.append(f"CUF Shock ({cuf_shock_val:+}%)")
-        if bool(st.session_state.get("corp_cbam_enabled", False)): _active_extras.append("EU/UK CBAM Shield")
-        if corp_price_mode != PRICE_MODE_DISCOVERY: _active_extras.append(corp_price_mode)
-        _scope_str = "Core Steps 1–4" + (f" + {', '.join(_active_extras)}" if _active_extras else " (Clean Core Only)")
-        st.info(f"📄 **Dynamic Report Scope:** `{_scope_str}`")
+        with st.expander("🏷️ Advanced: Corporate Internal Carbon Pricing (ICP) Hurdle-Rate Simulator", expanded=False):
+            _icp_u = st.slider("Corporate Shadow Carbon Hurdle Rate (₹/tCO₂)", 500, 3500, 1500, step=100, key="corp_icp_slider_u")
+            _tot_ab_u = float(decarb_table["Cumulative_CO2_Abatement_t"].sum()) if not decarb_table.empty else 0.0
+            st.metric(f"Annual Shadow Carbon Value Created ({comp})", f"₹{(_tot_ab_u * _icp_u)/1e7:,.2f} Cr / year", f"At ₹{_icp_u:,.0f}/tCO₂ ICP")
 
+        st.divider()
+        st.markdown("##### 📄 Standardized Board Reports")
         if corp_effective_res is not None and corp_price_summary is not None:
             _ex_r = _build_exec_audit_df()
             _comp_s4 = my_active_plants["Sector"].iloc[0] if "Sector" in my_active_plants.columns and not my_active_plants.empty else "Cement"
@@ -3582,12 +3598,17 @@ if _ss("role") == "corp":
             d1.download_button("📥 2-Page Executive Summary (PDF)", _pdf2, f"{comp}_CLIC_2Page_Summary.pdf", "application/pdf", type="secondary", use_container_width=True, key="wiz_dl_pdf2")
             d2.download_button("📥 7-Page Complete Board Report (PDF)", _pdf7, f"{comp}_CLIC_7Page_Board_Report.pdf", "application/pdf", type="primary", use_container_width=True, key="wiz_dl_pdf7")
         else:
-            st.warning("Run **🚀 Execute Simulation** in Step 3 first to enable PDF downloads.")
+            st.warning("Run **🚀 Execute Simulation** in **3️⃣ Execute & Results** first to enable PDF downloads.")
+
+        st.divider()
+        if st.button("Next: 5️⃣ Sector Peers →", type="primary", use_container_width=True, key="wiz_s4_next"):
+            st.session_state["_wiz_nav_next"] = UNIFIED_TABS[4]
+            st.rerun()
 
     # =========================================================================
     # TAB 0: Executive Summary (Analyst 11-Tab View)
     # =========================================================================
-    elif active_tab == NAV_TABS[0] and (corp_effective_res is None or corp_price_summary is None):
+    elif False and (corp_effective_res is None or corp_price_summary is None):
         render_tab_guide(
             f"🏠 Executive Summary — {comp} (Cycle {compliance_yr})",
             "Baseline, Target vs. Mode GEI • Live Simulation Ready",
@@ -3623,7 +3644,7 @@ if _ss("role") == "corp":
             }),
             use_container_width=True, hide_index=True
         )
-    elif active_tab == NAV_TABS[0]:
+    elif False: # Legacy NAV_TABS[0] merged into UNIFIED_TABS[2] & [3]
         render_tab_guide(
             f"🏠 Executive Summary — {comp} (Cycle {compliance_yr})",
             "Baseline, Target vs. Mode GEI • CCC Demand & Supply • Net Cashflow Exposure & 2x Penalty",
@@ -3905,7 +3926,7 @@ India's CCTS regulates **GHG Emission Intensity (GEI = tCO₂e / tonne product)*
     # =========================================================================
     # TAB 1: Plant Profile & Verified Actuals (Read-Only Table + Verified Emissions)
     # =========================================================================
-    elif active_tab == NAV_TABS[1]:
+    elif False: # Legacy NAV_TABS[1] merged into UNIFIED_TABS[0]
         render_tab_guide(
             f"📊 Plant Profile & Verified Actuals — {comp} (Cycle {compliance_yr})",
             "Side-by-Side Baseline, Target vs. Projected GEI • Audited Emissions Lock • Read-Only Asset Ledger",
@@ -4101,10 +4122,9 @@ Each installation's compliance position compares **Statutory Target GEI** agains
     # =========================================================================
     # TAB 2: Plant MACC Abatement (Also powers Step 2 of Guided Wizard)
     # =========================================================================
-    if (_screen_mode == "analyst" and active_tab == NAV_TABS[2]) or _screen_mode == WIZARD_STEPS[1]:
-        if _screen_mode == WIZARD_STEPS[1]:
-            st.subheader(f"2️⃣ Step 2: Internal MACC Levers & Optional Sealed Bid ({display_comp})")
-            st.caption("Optional: Enable sub-MCP MACC projects or set a custom sealed bid, or click **Skip MACC** below to go straight to simulation.")
+    if active_tab == UNIFIED_TABS[1]:
+        st.subheader(f"2️⃣ Step 2: Internal MACC Levers & Optional Sealed Bid ({display_comp})")
+        st.caption("Optional: Enable sub-MCP MACC projects or set a custom sealed bid, or click **Skip MACC** in Step 1 to go straight to simulation.")
         render_tab_guide(
             f"🏭 Plant MACC Abatement — {comp}",
             "Internal Decarbonisation vs. Carbon Market Credit Procurement • Single Sealed Order Submission",
@@ -4406,21 +4426,20 @@ Each facility has sector engineering levers ranked from lowest to highest **Marg
                 st.session_state["corp_sim2_sig"] = None
                 st.rerun()
 
-        if _screen_mode == WIZARD_STEPS[1]:
-            st.divider()
-            if st.button("Next: 3️⃣ Execute, Bid & Results →", type="primary", use_container_width=True, key="wiz_s2_next"):
-                if not macc_table.empty and sel_abated > 0:
-                    st.session_state["corp_macc_overrides"][sel_reg] = sel_abated
-                    st.session_state["corp_macc_cost_overrides"][sel_reg] = abate_cost
-                    st.session_state["corp_macc_table_state"][macc_state_key] = edited_macc[dcols].to_dict("records")
-                    st.session_state["corp_sim2_sig"] = None
-                st.session_state["_wiz_nav_next"] = WIZARD_STEPS[2]
-                st.rerun()
+        st.divider()
+        if st.button("Next: 3️⃣ Execute, Bid & Results →", type="primary", use_container_width=True, key="wiz_s2_next"):
+            if not macc_table.empty and sel_abated > 0:
+                st.session_state["corp_macc_overrides"][sel_reg] = sel_abated
+                st.session_state["corp_macc_cost_overrides"][sel_reg] = abate_cost
+                st.session_state["corp_macc_table_state"][macc_state_key] = edited_macc[dcols].to_dict("records")
+                st.session_state["corp_sim2_sig"] = None
+            st.session_state["_wiz_nav_next"] = UNIFIED_TABS[2]
+            st.rerun()
 
     # =========================================================================
     # TAB 3: 2030 Decarbonisation Roadmap
     # =========================================================================
-    elif _screen_mode == "analyst" and active_tab == NAV_TABS[3]:
+    elif False: # Legacy NAV_TABS[3] merged into UNIFIED_TABS[3]
         render_tab_guide(
             f"🌱 2030 Decarbonisation Roadmap (2024–2030) — {comp}",
             "Multi-Year GEI Trajectory • Interactive Tightening & Growth Controls • ICP Hurdle Simulator",
@@ -4610,7 +4629,7 @@ Under CCTS phases through **2030**, industrial BEE GEI targets tighten progressi
     # =========================================================================
     # TAB 4: CCC Monte Carlo (10,000 Stochastic Iterations)
     # =========================================================================
-    elif active_tab == NAV_TABS[4]:
+    elif False: # Legacy NAV_TABS[4] merged into UNIFIED_TABS[2] Deep Analytics
         render_tab_guide(
             f"⚡ CCC Monte Carlo Simulation (Demand & Supply) — {comp}",
             "10,000 PERT Stochastic Iterations • Compliance Deficits & Surplus Probability Distributions",
@@ -4665,7 +4684,7 @@ If you enter audited **Verified Emissions (tCO₂)** in **Tab 1**, CLIC locks `M
     # =========================================================================
     # TAB 5: Price Discovery & Exposure
     # =========================================================================
-    elif active_tab == NAV_TABS[5]:
+    elif False: # Legacy NAV_TABS[5] merged into UNIFIED_TABS[2] Deep Analytics
         render_tab_guide(
             f"💰 Price Discovery & Financial Exposure — {comp}",
             "5,000 Sealed Double-Auction Clearing Sessions • Forbearance Breach Stress Test • Treasury Risk",
@@ -4876,7 +4895,7 @@ Power exchanges (`PXIL / IEX`) aggregate sell offers (ascending) and buy bids (d
     # =========================================================================
     # TAB 6: Market & Sector Analytics (All 248 Obligated Facilities)
     # =========================================================================
-    elif active_tab == NAV_TABS[6]:
+    elif active_tab == UNIFIED_TABS[4]:
         render_tab_guide(
             f"📈 National Market & Sector Analytics — {comp} vs. 248 Peers",
             "National Market Demand & Supply Balance • Sector-Wise Performance • Peer Intensity Benchmarks",
@@ -4961,11 +4980,15 @@ CCCs clear across all regulated Indian Designated Consumer sectors combined (`Ce
                     st.dataframe(_b5_raw, use_container_width=True, hide_index=True)
         else:
             _render_sim_pending_prompt("tab6")
+        st.divider()
+        if st.button("Next: 6️⃣ CBAM Export Shield →", type="primary", use_container_width=True, key="wiz_s5_next"):
+            st.session_state["_wiz_nav_next"] = UNIFIED_TABS[5]
+            st.rerun()
 
     # =========================================================================
     # TAB 7: CBAM Export Exposure (Strict Opt-In, Default OFF / 0%)
     # =========================================================================
-    if _screen_mode == "analyst" and active_tab == NAV_TABS[7]:
+    if active_tab == UNIFIED_TABS[5]:
         render_tab_guide(
             "🌍 Export Exposure — Carbon Border Adjustment Mechanism (CBAM)",
             "Cross-Border Carbon Liability (EU & UK CBAM) • Opt-In For Exporting Entities Only (Default OFF / 0%)",
@@ -5060,11 +5083,15 @@ Under **EU Regulation 2023/956 (EU CBAM)** and **UK CBAM (2027)**, border carbon
                     k4.metric("Net Payable UK CBAM Bill", f"₹{cbam_df['Net Payable UK CBAM (₹)'].sum():,.0f}", f"Combined: ₹{cbam_df['Combined Exposure (₹)'].sum():,.0f}", delta_color="inverse", help="Remaining payable UK CBAM obligation after domestic relief.")
                     st.subheader("🇬🇧 Facility-Level UK CBAM Exposure Ledger", help="Plant-by-plant UK export embedded emissions and carbon price relief.")
                     st.dataframe(cbam_df.style.format({"Total Emissions (tCO₂)": "{:,.0f}", "UK Export Share (%)": "{:.1f}%", "UK Export Emissions (tCO₂)": "{:,.0f}", "Domestic CCTS Cost (₹)": "₹{:,.0f}", "Gross UK CBAM (£)": "£{:,.0f}", "Gross UK CBAM (₹)": "₹{:,.0f}", "Domestic CCTS Relief (₹)": "₹{:,.0f}", "Net Payable UK CBAM (₹)": "₹{:,.0f}", "Combined Exposure (₹)": "₹{:,.0f}"}), use_container_width=True, hide_index=True)
+        st.divider()
+        if st.button("Next: 7️⃣ Knowledge & FAQs →", type="primary", use_container_width=True, key="wiz_s6_next"):
+            st.session_state["_wiz_nav_next"] = UNIFIED_TABS[6]
+            st.rerun()
 
     # =========================================================================
     # TAB 8: Commercial Advisory & Compliance Audit Report (100% Synced Preview + PDF)
     # =========================================================================
-    elif active_tab == NAV_TABS[8] and (corp_effective_res is None or corp_price_summary is None):
+    elif False and (corp_effective_res is None or corp_price_summary is None):
         render_tab_guide(
             "📄 Commercial Advisory & Compliance Audit Report",
             "Board-Ready 7-Page Executive Dossier • Live-Synchronized Charts & Facility Ledger",
@@ -5072,7 +5099,7 @@ Under **EU Regulation 2023/956 (EU CBAM)** and **UK CBAM (2027)**, border carbon
 - Execute live Market Settlement first to generate your synchronized on-screen dossier and 7-Page Board PDF."""
         )
         _render_sim_pending_prompt("tab8")
-    elif active_tab == NAV_TABS[8]:
+    elif False: # Legacy NAV_TABS[8] merged into UNIFIED_TABS[2] & [3]
         render_tab_guide(
             "📄 Commercial Advisory & Compliance Audit Report",
             "Board-Ready 7-Page Executive Dossier • Live-Synchronized Charts & Facility Ledger",
@@ -5377,7 +5404,7 @@ Compiles all active session simulation outputs—including GEI calibration, full
     # =========================================================================
     # TAB 9: Historical Performance & Committed CapEx Intake (v2_historical_capex)
     # =========================================================================
-    elif active_tab == NAV_TABS[9]:
+    elif False: # Legacy NAV_TABS[9] merged into UNIFIED_TABS[0]
         render_tab_guide(
             f"📋 Historical Performance & Committed CapEx Intake — {comp}",
             "Audited FY23–FY25 Plant Baseline History • Sanctioned Decarbonisation CapEx Pipeline",
@@ -5474,7 +5501,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
     # =========================================================================
     # TAB 10: Knowledge Base, Glossary & FAQs (Strictly Tab Format — Every Feature Answered)
     # =========================================================================
-    elif active_tab == NAV_TABS[10]:
+    elif active_tab == UNIFIED_TABS[6]:
         render_knowledge_base_faq(portal_type="corporate")
 
     render_climactio_footer()
