@@ -2797,18 +2797,18 @@ if _ss("role") == "corp":
 
     corp_price_mode = st.sidebar.selectbox(
         "Market Price Mode",
-        [PRICE_MODE_DISCOVERY, PRICE_MODE_MANUAL, PRICE_MODE_HYBRID],
+        [PRICE_MODE_DISCOVERY, PRICE_MODE_MANUAL],
         index=0,
         key="corp_price_mode_select",
-        help="CLIC Forecast (Auction Discovery), Manual ₹/CCC input, or Hybrid Volatility Anchor."
+        help="CLIC Forecast (Auction Discovery) or Manual ₹/CCC input."
     )
     corp_manual_px = float(DEFAULT_PRICE_CAP)
-    if corp_price_mode in (PRICE_MODE_MANUAL, PRICE_MODE_HYBRID):
+    if corp_price_mode == PRICE_MODE_MANUAL:
         corp_manual_px = float(st.sidebar.number_input(
-            "Manual / Anchor Price (₹/CCC)",
+            "Manual Price (₹/CCC)",
             min_value=100.0, max_value=5000.0, value=1000.0, step=25.0,
             key="corp_manual_px_input",
-            help="Enter your internal estimate (e.g. ₹700) or latest monthly exchange clearing price."
+            help="Enter your internal CCC price assumption (e.g. ₹700 or ₹1,200/CCC)."
         ))
 
     corp_price_floor = float(DEFAULT_PRICE_FLOOR)
@@ -3141,6 +3141,10 @@ if _ss("role") == "corp":
         st.session_state["corp_unified_tab"] = UNIFIED_TABS[0]
     if st.session_state.get("_wiz_nav_next") in UNIFIED_TABS:
         st.session_state["corp_unified_tab"] = st.session_state.pop("_wiz_nav_next")
+    st.markdown(
+        '<div style="font-size:20px; font-weight:900; color:#047857; letter-spacing:1.5px; text-transform:uppercase; margin: 6px 0 8px 2px;">STEPS</div>',
+        unsafe_allow_html=True,
+    )
     active_tab = st.radio("Workspace Navigation", UNIFIED_TABS, horizontal=True, label_visibility="collapsed", key="corp_unified_tab")
 
     # Shared Portfolio Financial Snapshot (100% synced across Tab 0, Tab 2, Tab 5, Tab 8 & PDF!)
