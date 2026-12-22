@@ -2303,7 +2303,7 @@ if _ss("role") is None:
     </style>""", unsafe_allow_html=True)
 
     st.markdown("""<div class="clim-top-strip">
-<span>🌍 Leading the transition to a low-carbon future &nbsp;•&nbsp; <strong>CERC Hearing:</strong> 12 Jan 2027 &nbsp;•&nbsp; <strong>First Window:</strong> Mar–Apr 2027</span>
+<span>🌍 India Carbon Market Intelligence &nbsp;•&nbsp; <strong>745 Plants Named</strong> (490 Final / 255 Steel Draft) &nbsp;•&nbsp; <strong>CERC Regs:</strong> 27 Apr 2026 &nbsp;•&nbsp; <strong>Status:</strong> Trading Yet to Start</span>
 <span>✉️ kaustav@climactio.in &nbsp;|&nbsp; 📞 +91 86603 10017</span>
 </div>""", unsafe_allow_html=True)
 
@@ -2322,8 +2322,8 @@ if _ss("role") is None:
 <div style="font-size:14px; color:#334155; font-weight:600; margin-top:4px;">by Climactio Services Pvt. Ltd.</div>
 </div>
 </div>
-<div style="font-size:13.5px; color:#1e293b; font-weight:600; background:#f8fafc; border:1px solid #cbd5e1; padding:8px 14px; border-radius:10px;">
-Notified Units: <strong style="color:#047857;">248 → 490+</strong> &nbsp;•&nbsp; Monthly Exchange Ticker Active
+<div style="font-size:13px; color:#1e293b; font-weight:600; background:#f8fafc; border:1px solid #cbd5e1; padding:8px 14px; border-radius:10px;">
+Year 1 Active: <strong style="color:#047857;">248 Plants</strong> &nbsp;•&nbsp; Final Binding: <strong style="color:#0f172a;">490</strong> &nbsp;•&nbsp; As of Dec 2026
 </div>
 </div>""", unsafe_allow_html=True)
 
@@ -2354,51 +2354,153 @@ Notified Units: <strong style="color:#047857;">248 → 490+</strong> &nbsp;•&n
                 st.session_state["portal_selection_view"] = "admin"
                 st.rerun()
 
-        st.markdown("""<div style="background:linear-gradient(135deg, #064e3b 0%, #0b2538 55%, #040b16 100%); color:#ffffff; border-radius:16px; padding:42px 38px; margin:14px 0 20px 0; border:1px solid #059669; box-shadow:0 14px 32px rgba(6,78,59,0.18);">
-<div style="display:inline-block; background:rgba(52,211,153,0.16); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-size:11.5px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; padding:5px 14px; border-radius:999px; margin-bottom:14px;">CLIMACTIO INTELLIGENCE FOR CCTS</div>
-<div style="font-size:38px; font-weight:900; color:#ffffff; line-height:1.15; margin-bottom:14px; letter-spacing:-0.6px;">India’s Carbon Compliance &amp; CCC Treasury OS</div>
-<div style="font-size:16px; color:#d1fae5; max-width:820px; line-height:1.65; margin-bottom:24px;">
-Quantify statutory CCTS financial exposure, manage your Carbon Credit Certificate (CCC) inventory, and prepare for exchange auctions with institutional audit rigor.
+        st.markdown("""<div style="background:linear-gradient(135deg, #064e3b 0%, #0b2538 55%, #040b16 100%); color:#ffffff; border-radius:18px; padding:38px 36px; margin:14px 0 22px 0; border:1px solid #059669; box-shadow:0 16px 36px rgba(6,78,59,0.18);">
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px;">
+<div style="flex:1 1 540px;">
+<div style="display:inline-block; background:rgba(52,211,153,0.16); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-size:11.5px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; padding:5px 14px; border-radius:999px; margin-bottom:14px;">INDIAN CARBON MARKET (ICM) • STATUS TRACKER</div>
+<div style="font-size:36px; font-weight:900; color:#ffffff; line-height:1.15; margin-bottom:12px; letter-spacing:-0.6px;">India’s Carbon Credit Trading Scheme (CCTS): Complete Guide &amp; Treasury OS</div>
+<div style="font-size:15.5px; color:#d1fae5; max-width:760px; line-height:1.65;">
+Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</strong> from 2005 levels) as industry transitions from PAT into a binding, intensity-based GHG compliance market where <strong>1 CCC = 1 tCO₂e</strong>.
 </div>
-<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-top:8px;">
+</div>
+<div style="flex:0 0 auto; background:rgba(255,255,255,0.06); border:1px solid rgba(167,243,208,0.28); border-radius:14px; padding:16px 20px; text-align:center;">
+<svg width="88" height="88" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="44" cy="44" r="40" stroke="#34D399" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="44" cy="44" r="28" fill="rgba(16,185,129,0.18)" stroke="#6EE7B7" stroke-width="1.5"/>
+<path d="M28 46L39 56L60 33" stroke="#6EE7B7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<div style="font-size:11px; font-weight:800; color:#6ee7b7; letter-spacing:0.8px; margin-top:6px;">TRADING STATUS</div>
+<div style="font-size:13.5px; font-weight:800; color:#ffffff;">Regulations Live • Pre-Trade</div>
+</div>
+</div>
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-top:24px;">
 <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(167,243,208,0.22); border-radius:12px; padding:14px 16px;">
-<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase; letter-spacing:0.8px;">01 • Compliance Inventory</div>
-<div style="font-size:13.5px; color:#f8fafc; font-weight:600; margin-top:4px;">Per-Reg-ID surplus/deficit tracking across 9 CCTS sectors</div>
+<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">Notified Universe</div>
+<div style="font-size:24px; font-weight:900; color:#ffffff; margin:2px 0;">745 Plants</div>
+<div style="font-size:12px; color:#cbd5e1;">490 Final Binding • 255 Steel Draft</div>
 </div>
 <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(167,243,208,0.22); border-radius:12px; padding:14px 16px;">
-<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase; letter-spacing:0.8px;">02 • Market Intelligence</div>
-<div style="font-size:13.5px; color:#f8fafc; font-weight:600; margin-top:4px;">Clear P10–P90 price &amp; cashflow ranges for CFO budgeting</div>
+<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">First Cycle Active</div>
+<div style="font-size:24px; font-weight:900; color:#ffffff; margin:2px 0;">248 Plants</div>
+<div style="font-size:12px; color:#cbd5e1;">G.S.R. 739(E) Year 1 Core Pool</div>
 </div>
 <div style="background:rgba(255,255,255,0.07); border:1px solid rgba(167,243,208,0.22); border-radius:12px; padding:14px 16px;">
-<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase; letter-spacing:0.8px;">03 • Board Reporting</div>
-<div style="font-size:13.5px; color:#f8fafc; font-weight:600; margin-top:4px;">Instant 2-Page Executive &amp; 7-Page Board Advisory PDFs</div>
+<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">Verification Capacity</div>
+<div style="font-size:24px; font-weight:900; color:#ffffff; margin:2px 0;">18 ACVAs</div>
+<div style="font-size:12px; color:#cbd5e1;">6 Offset-Accredited • 1 Dual</div>
+</div>
+<div style="background:rgba(255,255,255,0.07); border:1px solid rgba(167,243,208,0.22); border-radius:12px; padding:14px 16px;">
+<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">Market Status (Dec 2026)</div>
+<div style="font-size:22px; font-weight:900; color:#fde68a; margin:2px 0;">Yet to Trade</div>
+<div style="font-size:12px; color:#cbd5e1;">Awaiting Price Band &amp; Exchange Go-Live</div>
 </div>
 </div>
 </div>""", unsafe_allow_html=True)
 
         _pub_tab = st.session_state["pub_nav_tab"]
         if _pub_tab == "Market & Updates":
-            pc1, pc2 = st.columns([1.7, 1.3], gap="large")
+            pc1, pc2 = st.columns([1.85, 1.05], gap="large")
             with pc1:
-                st.markdown("#### Regulatory Watch & Market Pulse")
-                _pub_news = load_market_news()
-                if _pub_news:
-                    for _ni in _pub_news[:2]:
-                        st.info(f"**{_ni.get('title', '')}** *({_ni.get('date', '')} • {_ni.get('category', '')})*\n\n{_ni.get('summary', '')}")
-                else:
-                    st.info("**CCTS Market Watch:** Tracking BEE Final Procedure, Exchange Affidavits, 12 Jan 2027 CERC Hearing & First Auction Window.")
-                st.caption("🔒 Detailed market clearing analytics, sector peer rankings, and plant-level exposure tools are available inside Corporate Login.")
+                g_t1, g_t2, g_t3, g_t4, g_t5 = st.tabs([
+                    "📅 Rollout Timeline",
+                    "🏭 Sector Coverage",
+                    "⚖️ Mechanisms & Law",
+                    "🛡️ ACVAs, Offsets & UK CBAM",
+                    "✅ 5-Step Checklist",
+                ])
+                with g_t1:
+                    st.markdown("#### CCTS Rollout Timeline & Current Status *(As of December 2026)*")
+                    _tl_items = [
+                        ("Oct 2025 – Jan 2026", "Targets Notified (G.S.R. 739(E) & G.S.R. 25(E))", "Final GEI targets issued for 490 plants across 7 sectors, including the 248 core facilities active in Year 1 (Cement, Aluminium, Chlor-alkali, Pulp & Paper).", "#047857"),
+                        ("21 Mar 2026", "ICM Portal Launched", "Official Indian Carbon Market portal went live for entity registration, compliance workflows, and GRID-INDIA registry tracking.", "#0284c7"),
+                        ("27 Apr 2026", "CERC Trading Regulations Notified", "CERC issued Terms & Conditions for Purchase & Sale of CCCs Regulations, 2026—establishing exchange trading with GRID-INDIA as official registry.", "#047857"),
+                        ("Jun – Sep 2026", "Steel Draft & Refinery/Textile Amendments", "Iron & Steel draft targets (G.S.R. 517(E), 255 plants) published in June 2026; G.S.R. 794(E) shifted Refinery & Textile first binding cycle to FY 2026–27.", "#0284c7"),
+                        ("Jul – Oct 2026", "First-Year Compliance Filings (Form A)", "Obligated entities entered verified emissions reporting for FY 2025–26 (initial deadline 31 July 2026, subsequently extended).", "#047857"),
+                        ("Current Status", "Trading Yet to Start", "Live CCC trading has not commenced—no CCC issued or traded yet. Market awaits final power-exchange onboarding, approved Floor/Forbearance bands, and first window opening.", "#b45309"),
+                    ]
+                    for _dt, _tt, _bd, _clr in _tl_items:
+                        st.markdown(f"""<div style="background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid {_clr}; border-radius:10px; padding:12px 16px; margin-bottom:10px; box-shadow:0 2px 6px rgba(15,23,42,0.03);">
+<div style="font-size:11.5px; font-weight:800; color:{_clr}; text-transform:uppercase;">{_dt}</div>
+<div style="font-size:15px; font-weight:800; color:#0f172a; margin:2px 0;">{_tt}</div>
+<div style="font-size:13px; color:#334155; line-height:1.5;">{_bd}</div>
+</div>""", unsafe_allow_html=True)
+
+                with g_t2:
+                    st.markdown("#### Sector Coverage & Gazette Notification Status *(745 Plants • 25 States/UTs)*")
+                    _sec_gaz_df = pd.DataFrame([
+                        {"Notification": "G.S.R. 739(E)", "Date": "8 Oct 2025", "Status": "Final", "Sectors Covered": "Aluminium, Cement, Chlor-alkali, Pulp & Paper", "Plants": "282 (248 active Yr 1)", "Avg Intensity Cut": "Chlor-alkali 6.1% • Paper 5.2% • Alu 4.8% • Cement 3.4%"},
+                        {"Notification": "G.S.R. 25(E)", "Date": "13 Jan 2026", "Status": "Final", "Sectors Covered": "Aluminium (2nd tranche), Petrochemicals", "Plants": "14 active", "Avg Intensity Cut": "Petrochemicals 3.5%"},
+                        {"Notification": "G.S.R. 794(E)", "Date": "7 Sep 2026", "Status": "Final (Amend.)", "Sectors Covered": "Petroleum Refinery, Textile", "Plants": "194", "Avg Intensity Cut": "Textile 5.5% • Refinery 3.5% (1st cycle FY27)"},
+                        {"Notification": "G.S.R. 517(E)", "Date": "26 Jun 2026", "Status": "Draft", "Sectors Covered": "Iron & Steel (awaiting final gazette)", "Plants": "255", "Avg Intensity Cut": "Iron & Steel 5.6% (draft)"},
+                    ])
+                    st.dataframe(_sec_gaz_df, use_container_width=True, hide_index=True)
+                    st.info("**Total Plants by Sector:** Iron & Steel (255, draft) · Cement (186) · Textile (173) · Pulp & Paper (53) · Chlor-alkali (30) · Petroleum Refinery (21) · Aluminium (16) · Petrochemicals (11).")
+                    st.markdown("""
+- **248 Active vs. 282 Listed:** Facilities with `0/nil` FY 2025–26 targets are excluded in Year 1, leaving **248 actively obligated facilities** (all 282 bind from FY 2026–27).
+- **Refineries & Textiles Shifted (`G.S.R. 794(E)`):** FY 2025–26 targets replaced with `–`, making **FY 2026–27** their first binding year.
+- **7 IOCL Refineries Adjusted:** Baselines & 2026–27 targets updated for Digboi, Gujarat, Guwahati, Haldia, Mathura (`8.6049 → 5.1336 tCO₂e/MBBLS/NRGF`), Panipat & Paradip.
+- **Fertiliser & Power:** Fertiliser awaits notification; thermal power plants (~40% of India's GHG emissions) remain outside CCTS compliance.
+                    """)
+
+                with g_t3:
+                    st.markdown("#### Legal Architecture & Two-Mechanism Design")
+                    st.markdown("""<div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:16px 18px; margin-bottom:14px;">
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; text-align:center;">
+<div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:11px; font-weight:800; color:#047857;">NSCICM</div><div style="font-size:12px; color:#334155;">MoP + MoEFCC Oversight</div></div>
+<div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:11px; font-weight:800; color:#047857;">BEE (Administrator)</div><div style="font-size:12px; color:#334155;">Targets, MRV &amp; ACVAs</div></div>
+<div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:11px; font-weight:800; color:#047857;">CERC (Regulator)</div><div style="font-size:12px; color:#334155;">2026 Trading Regs</div></div>
+<div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:11px; font-weight:800; color:#047857;">GRID-INDIA</div><div style="font-size:12px; color:#334155;">Official ICM Registry</div></div>
+</div>
+</div>""", unsafe_allow_html=True)
+                    _mech_df = pd.DataFrame([
+                        {"Feature": "Participants", "Compliance Mechanism": "Obligated entities (notified industrial plants)", "Offset Mechanism": "Non-obligated entities & voluntary project developers"},
+                        {"Feature": "Target / Basis", "Compliance Mechanism": "Binding GEI targets (tCO₂e/unit) vs FY 2023–24 baseline", "Offset Mechanism": "Approved BEE offset methodologies"},
+                        {"Feature": "Boundary / Scope", "Compliance Mechanism": "Gate-to-gate Scope 1, Scope 2 & intermediary flows", "Offset Mechanism": "Project-level boundary per methodology"},
+                        {"Feature": "Outcome", "Compliance Mechanism": "Beat target → Surplus CCCs; Miss → Buy CCCs or 2× Penalty", "Offset Mechanism": "Earn voluntary CCCs upon ACVA verification"},
+                    ])
+                    st.dataframe(_mech_df, use_container_width=True, hide_index=True)
+                    st.warning("**Critical Rule for Multi-Plant Groups:** Compliance is assessed strictly **per plant/facility**, not at corporate group level—**inter-plant netting is not permitted**. Production growth is not penalized directly; carbon inefficiency is.")
+
+                with g_t4:
+                    st.markdown("#### Verification Capacity (ACVAs), Offsets & UK CBAM Link")
+                    st.markdown("""
+- **18 Accredited ACVAs (`ACVA001`–`ACVA018`):** 3 Final (5-yr) and 15 Provisional (1-yr, 1 on hold). **6 verify offset projects** (Bureau Veritas India, TUV India, KBS Certification, VKU, Earthood, URS). **Bureau Veritas India** is currently dual-accredited for *both* compliance and offsets; **0 agencies** accredited for CCUS yet.
+- **Offset Mechanism (10 Sectors across 2 Phases):** Phase 1 active (Energy, Industries, Waste, Agriculture, Forestry, Transport); Phase 2 scheduled (Construction, Fugitive Emissions, Solvent Use, CCUS). **12 Approved Methodologies** & **17 Methodological Tools** in force (7 items in consultation).
+- **Registry Status:** Live ICM registry currently holds **zero registered offset projects** (only test record `Test1308`). No CCC has traded yet—any price figure in the market today is a modeled estimate.
+                    """)
+                    st.success("**UK CBAM Recognition (SI 2026/809 — 27 Aug 2026):** HMRC listed India’s CCTS as a qualifying carbon pricing scheme effective **1 Jan 2027** for aluminium, cement, fertiliser, hydrogen, and iron & steel. *Caveat:* Relief applies strictly to an **effective carbon price actually paid** (intensity targets met without buying CCCs incur ₹0 cash paid).")
+
+                with g_t5:
+                    st.markdown("#### Practical 5-Step Readiness Checklist & Key Challenges")
+                    st.markdown("""
+1. **Verify Facility Coverage:** Check individual plant names against `G.S.R. 739(E)`, `25(E)`, `794(E)`, or draft `517(E)`.
+2. **Lock Your Baseline:** Audit FY 2023–24 production, fuels, grid/captive electricity, and gate-to-gate process emissions.
+3. **Model Your Compliance Gap:** Compare current intensity against FY 2025–26 & FY 2026–27 targets per Reg ID.
+4. **Build Your Abatement Curve (MACC):** Prioritize WHRS, RE, and fuel switching costing less than expected CCC prices or the 2× penalty.
+5. **Prepare Audit-Ready MRV:** Standardize data logging and engage an accredited **ACVA** early ahead of verification bottlenecks.
+                    """)
+                    st.info("**Key Market Challenges Ahead:** Avoiding thin liquidity seen in PAT/ESCerts • Predictable MRV & issuance cycles • Balanced target calibration • Audit integrity to retain UK CBAM qualifying status.")
+
             with pc2:
-                st.markdown("""<div style="background:linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); border-radius:14px; padding:26px; border:1.5px solid #a7f3d0; box-shadow:0 6px 18px rgba(4,120,87,0.08); margin-bottom:12px;">
+                st.markdown("""<div style="background:linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); border-radius:14px; padding:24px; border:1.5px solid #a7f3d0; box-shadow:0 6px 18px rgba(4,120,87,0.08); margin-bottom:14px;">
 <div style="font-size:11.5px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.9px; margin-bottom:6px;">DAY-ONE READINESS</div>
 <div style="font-size:21px; font-weight:900; color:#0f172a; margin-bottom:8px;">Access Your Compliance Workspace</div>
 <div style="font-size:14px; color:#334155; line-height:1.6;">
-Sign in to your isolated <strong style="color:#0f172a;">Corporate Portal</strong> or test a neutral <strong style="color:#0f172a;">Sector Sandbox</strong> to evaluate your compliance standing.
+Sign in to your isolated <strong style="color:#0f172a;">Corporate Portal</strong> or launch a neutral <strong style="color:#0f172a;">Sector Sandbox</strong> to model plant exposure, MACC savings, and Board PDFs.
 </div>
 </div>""", unsafe_allow_html=True)
                 if st.button("🚀 Launch Corporate Portal / Sector Sandbox →", type="primary", use_container_width=True, key="btn_cta_corp_home"):
                     st.session_state["portal_selection_view"] = "client"
                     st.rerun()
+
+                st.markdown("#### Latest Regulatory Briefs")
+                _pub_news = load_market_news()
+                if _pub_news:
+                    for _ni in _pub_news[:2]:
+                        st.info(f"**{_ni.get('title', '')}** *({_ni.get('date', '')})*\n\n{_ni.get('summary', '')}")
+                else:
+                    st.info("**CCTS Status:** Targets & CERC Regulations notified; awaiting exchange go-live and price band approval.")
+                st.caption("🔒 Detailed plant calibration, clearing analytics, and sector peer rankings require Corporate Login.")
 
         elif _pub_tab == "About CLIC":
             a_left, a_right = st.columns([1.2, 1.3], gap="large")
