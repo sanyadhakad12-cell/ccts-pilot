@@ -634,31 +634,39 @@ def render_marquee_ticker_html(
     status = str(ticker_data.get("status", "PREVIEW MODE"))
 
     items = [
-        f"<span style='color:#6ee7b7;font-weight:800;'>[{status}]</span>",
-        f"<span>PRICE BAND: <b>₹{price_floor:,.0f} – ₹{price_cap:,.0f}/CCC</b></span>",
-        f"<span>INDICATIVE MCP: <b>₹{lp:,.0f}/CCC</b> <span style='color:{mom_clr};font-weight:800;'>({mom:+.1f}%)</span></span>",
-        f"<span>2027 FORWARD RANGE: <b>₹{f_lo:,.0f} – ₹{f_hi:,.0f}</b></span>",
-        f"<span>{fuel_cue}</span>",
-        f"<span>{grid_cue}</span>",
-        f"<span style='color:#fde68a;'>REG NOTICE: {reg_headline}</span>",
+        f"<span style='color:#6ee7b7 !important;font-weight:900 !important;'>[{status}]</span>",
+        f"<span style='color:#f8fafc !important;'>PRICE BAND: <b style='color:#ffffff !important;'>₹{price_floor:,.0f} – ₹{price_cap:,.0f}/CCC</b></span>",
+        f"<span style='color:#f8fafc !important;'>INDICATIVE MCP: <b style='color:#ffffff !important;'>₹{lp:,.0f}/CCC</b> <span style='color:{mom_clr} !important;font-weight:900 !important;'>({mom:+.1f}%)</span></span>",
+        f"<span style='color:#f8fafc !important;'>2027 FORWARD RANGE: <b style='color:#ffffff !important;'>₹{f_lo:,.0f} – ₹{f_hi:,.0f}</b></span>",
+        f"<span style='color:#e2e8f0 !important;'>{fuel_cue}</span>",
+        f"<span style='color:#e2e8f0 !important;'>{grid_cue}</span>",
+        f"<span style='color:#fde68a !important;font-weight:800 !important;'>REG NOTICE: {reg_headline}</span>",
     ]
-    joined = "&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;".join(items)
+    joined = "&nbsp;&nbsp;&nbsp;&nbsp;<span style='color:#6ee7b7 !important;'>|</span>&nbsp;&nbsp;&nbsp;&nbsp;".join(items)
     return f"""
 <style>
 .clic-marquee-wrap {{
   width: 100%;
   overflow: hidden;
   white-space: nowrap;
-  background: #0f172a;
-  color: #f8fafc;
+  background: #0f172a !important;
+  color: #f8fafc !important;
   border-top: 2px solid #10b981;
   border-bottom: 2px solid #10b981;
   border-radius: 8px;
-  padding: 9px 0;
+  padding: 10px 0;
   margin: 6px 0 12px 0;
-  font-size: 13.5px;
+  font-size: 14px !important;
+  font-weight: 600 !important;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  box-shadow: 0 2px 8px rgba(15,23,42,0.14);
+  box-shadow: 0 2px 8px rgba(15,23,42,0.16);
+}}
+.clic-marquee-wrap span, .clic-marquee-wrap div {{
+  color: #f8fafc !important;
+}}
+.clic-marquee-wrap b, .clic-marquee-wrap strong {{
+  color: #ffffff !important;
+  font-weight: 800 !important;
 }}
 .clic-marquee-track {{
   display: inline-block;
@@ -674,7 +682,7 @@ def render_marquee_ticker_html(
 }}
 </style>
 <div class="clic-marquee-wrap" title="Hover to pause ticker">
-  <div class="clic-marquee-track">{joined}&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;{joined}</div>
+  <div class="clic-marquee-track">{joined}&nbsp;&nbsp;&nbsp;&nbsp;<span style='color:#6ee7b7 !important;'>|</span>&nbsp;&nbsp;&nbsp;&nbsp;{joined}</div>
 </div>
 """
 

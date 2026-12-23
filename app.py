@@ -2387,55 +2387,60 @@ Year 1 Active: <strong style="color:#047857;">248 Plants</strong> &nbsp;•&nbsp
                 st.session_state["portal_selection_view"] = "admin"
                 st.rerun()
 
-        st.markdown("""<div style="background:linear-gradient(135deg, #064e3b 0%, #0b2538 55%, #040b16 100%); color:#ffffff; border-radius:18px; padding:38px 36px; margin:14px 0 22px 0; border:1px solid #059669; box-shadow:0 16px 36px rgba(6,78,59,0.18);">
+        st.markdown("""<style>
+.clic-dark-hero, .clic-dark-hero div, .clic-dark-hero span { color: #f8fafc !important; }
+.clic-dark-hero strong, .clic-dark-hero b { color: #6ee7b7 !important; font-weight: 800 !important; }
+</style>
+<div class="clic-dark-hero" style="background:linear-gradient(135deg, #064e3b 0%, #0b2538 55%, #040b16 100%); border-radius:18px; padding:36px 36px; margin:14px 0 16px 0; border:1px solid #059669; box-shadow:0 16px 36px rgba(6,78,59,0.18);">
 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px;">
 <div style="flex:1 1 540px;">
-<div style="display:inline-block; background:rgba(52,211,153,0.16); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-size:11.5px; font-weight:800; letter-spacing:1.4px; text-transform:uppercase; padding:5px 14px; border-radius:999px; margin-bottom:14px;">INDIAN CARBON MARKET (ICM) • STATUS TRACKER</div>
-<div style="font-size:36px; font-weight:900; color:#ffffff; line-height:1.15; margin-bottom:12px; letter-spacing:-0.6px;">India’s Carbon Credit Trading Scheme (CCTS): Complete Guide &amp; Treasury OS</div>
-<div style="font-size:15.5px; color:#d1fae5; max-width:760px; line-height:1.65;">
+<div style="display:inline-block; background:rgba(52,211,153,0.18); border:1px solid rgba(52,211,153,0.5); color:#6ee7b7 !important; font-size:12.5px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; padding:6px 15px; border-radius:999px; margin-bottom:14px;">INDIAN CARBON MARKET (ICM) • STATUS TRACKER</div>
+<div style="font-size:36px; font-weight:900; color:#ffffff !important; line-height:1.18; margin-bottom:12px; letter-spacing:-0.6px;">India’s Carbon Credit Trading Scheme (CCTS): Complete Guide &amp; Treasury OS</div>
+<div style="font-size:16px; color:#e2e8f0 !important; max-width:760px; line-height:1.68;">
 Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</strong> from 2005 levels) as industry transitions from PAT into a binding, intensity-based GHG compliance market where <strong>1 CCC = 1 tCO₂e</strong>.
 </div>
 </div>
-<div style="flex:0 0 auto; background:rgba(255,255,255,0.06); border:1px solid rgba(167,243,208,0.28); border-radius:14px; padding:16px 20px; text-align:center;">
-<svg width="88" height="88" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+<div style="flex:0 0 auto; background:rgba(255,255,255,0.08); border:1px solid rgba(167,243,208,0.32); border-radius:14px; padding:16px 22px; text-align:center;">
+<svg width="84" height="84" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg">
 <circle cx="44" cy="44" r="40" stroke="#34D399" stroke-width="2" stroke-dasharray="5 4"/>
 <circle cx="44" cy="44" r="28" fill="rgba(16,185,129,0.18)" stroke="#6EE7B7" stroke-width="1.5"/>
 <path d="M28 46L39 56L60 33" stroke="#6EE7B7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-<div style="font-size:11px; font-weight:800; color:#6ee7b7; letter-spacing:0.8px; margin-top:6px;">TRADING STATUS</div>
-<div style="font-size:13.5px; font-weight:800; color:#ffffff;">Regulations Live • Pre-Trade</div>
+<div style="font-size:12px; font-weight:800; color:#6ee7b7 !important; letter-spacing:0.8px; margin-top:6px;">TRADING STATUS</div>
+<div style="font-size:14.5px; font-weight:800; color:#ffffff !important;">Regulations Live • Pre-Trade</div>
 </div>
 </div>
-<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:12px; margin-top:24px;">
-<div style="background:rgba(255,255,255,0.07); border:1px solid rgba(167,243,208,0.22); border-radius:12px; padding:14px 16px;">
-<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">Notified Universe</div>
-<div style="font-size:24px; font-weight:900; color:#ffffff; margin:2px 0;">745 Plants</div>
-<div style="font-size:12px; color:#cbd5e1;">490 Final Binding • 255 Steel Draft</div>
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-top:24px;">
+<div style="background:rgba(255,255,255,0.08); border:1px solid rgba(167,243,208,0.25); border-radius:12px; padding:15px 17px;">
+<div style="font-size:12.5px; font-weight:800; color:#6ee7b7 !important; text-transform:uppercase;">Notified Universe</div>
+<div style="font-size:25px; font-weight:900; color:#ffffff !important; margin:3px 0;">745 Plants</div>
+<div style="font-size:13.5px; color:#e2e8f0 !important;">490 Final Binding • 255 Steel Draft</div>
 </div>
-<div style="background:rgba(255,255,255,0.07); border:1px solid rgba(167,243,208,0.22); border-radius:12px; padding:14px 16px;">
-<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">First Cycle Active</div>
-<div style="font-size:24px; font-weight:900; color:#ffffff; margin:2px 0;">248 Plants</div>
-<div style="font-size:12px; color:#cbd5e1;">G.S.R. 739(E) Year 1 Core Pool</div>
+<div style="background:rgba(255,255,255,0.08); border:1px solid rgba(167,243,208,0.25); border-radius:12px; padding:15px 17px;">
+<div style="font-size:12.5px; font-weight:800; color:#6ee7b7 !important; text-transform:uppercase;">First Cycle Active</div>
+<div style="font-size:25px; font-weight:900; color:#ffffff !important; margin:3px 0;">248 Plants</div>
+<div style="font-size:13.5px; color:#e2e8f0 !important;">G.S.R. 739(E) Year 1 Core Pool</div>
 </div>
-<div style="background:rgba(255,255,255,0.07); border:1px solid rgba(167,243,208,0.22); border-radius:12px; padding:14px 16px;">
-<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">Verification Capacity</div>
-<div style="font-size:24px; font-weight:900; color:#ffffff; margin:2px 0;">18 ACVAs</div>
-<div style="font-size:12px; color:#cbd5e1;">6 Offset-Accredited • 1 Dual</div>
+<div style="background:rgba(255,255,255,0.08); border:1px solid rgba(167,243,208,0.25); border-radius:12px; padding:15px 17px;">
+<div style="font-size:12.5px; font-weight:800; color:#6ee7b7 !important; text-transform:uppercase;">Offset Mechanism</div>
+<div style="font-size:25px; font-weight:900; color:#ffffff !important; margin:3px 0;">12 Methods</div>
+<div style="font-size:13.5px; color:#e2e8f0 !important;">10 Sectors Across 2 Phases</div>
 </div>
-<div style="background:rgba(255,255,255,0.07); border:1px solid rgba(167,243,208,0.22); border-radius:12px; padding:14px 16px;">
-<div style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">Market Status (Dec 2026)</div>
-<div style="font-size:22px; font-weight:900; color:#fde68a; margin:2px 0;">Yet to Trade</div>
-<div style="font-size:12px; color:#cbd5e1;">Awaiting Price Band &amp; Exchange Go-Live</div>
+<div style="background:rgba(255,255,255,0.08); border:1px solid rgba(167,243,208,0.25); border-radius:12px; padding:15px 17px;">
+<div style="font-size:12.5px; font-weight:800; color:#6ee7b7 !important; text-transform:uppercase;">Market Status</div>
+<div style="font-size:24px; font-weight:900; color:#fde68a !important; margin:3px 0;">Yet to Trade</div>
+<div style="font-size:13.5px; color:#e2e8f0 !important;">Awaiting Price Band &amp; Exchange Go-Live</div>
 </div>
 </div>
 </div>""", unsafe_allow_html=True)
 
+        _pub_tk = load_ccts_ticker_data()
+        _pub_news_mq = sorted([n for n in load_market_news() if n.get("active", True)], key=lambda x: str(x.get("date", "")), reverse=True)
+        _reg_hl_pub = f"{format_dd_mmm(_pub_news_mq[0].get('date',''))} — {_pub_news_mq[0].get('title','')}" if _pub_news_mq else "CERC trading bands pending"
+        st.markdown(render_marquee_ticker_html(_pub_tk, DEFAULT_PRICE_FLOOR, DEFAULT_PRICE_CAP, None, _reg_hl_pub), unsafe_allow_html=True)
+
         _pub_tab = st.session_state["pub_nav_tab"]
         if _pub_tab == "Market & Updates":
-            _pub_tk = load_ccts_ticker_data()
-            _pub_news_mq = sorted([n for n in load_market_news() if n.get("active", True)], key=lambda x: str(x.get("date", "")), reverse=True)
-            _reg_hl_pub = f"{format_dd_mmm(_pub_news_mq[0].get('date',''))} — {_pub_news_mq[0].get('title','')}" if _pub_news_mq else "CERC trading bands pending"
-            st.markdown(render_marquee_ticker_html(_pub_tk, DEFAULT_PRICE_FLOOR, DEFAULT_PRICE_CAP, None, _reg_hl_pub), unsafe_allow_html=True)
             st.plotly_chart(build_ccts_ticker_compact_fig(_pub_tk), use_container_width=True)
             st.markdown("""<div style="background:linear-gradient(135deg,#ffffff 0%,#f0fdf4 100%); border:1.5px solid #a7f3d0; border-left:5px solid #047857; border-radius:12px; padding:18px 22px; margin:8px 0 18px 0; box-shadow:0 3px 12px rgba(4,120,87,0.06);">
 <div style="font-size:12.5px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px;">INDIA'S NATIONAL CARBON MARKET • OVERVIEW</div>
@@ -2496,7 +2501,7 @@ Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</s
                 st.markdown("""<div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:16px 18px; margin-bottom:14px;">
 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; text-align:center;">
 <div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:11px; font-weight:800; color:#047857;">NSCICM</div><div style="font-size:12px; color:#334155;">MoP + MoEFCC Oversight</div></div>
-<div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:11px; font-weight:800; color:#047857;">BEE (Administrator)</div><div style="font-size:12px; color:#334155;">Targets, MRV &amp; ACVAs</div></div>
+<div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:12px; font-weight:800; color:#047857;">BEE (Administrator)</div><div style="font-size:13px; color:#334155;">Targets, MRV &amp; Compliance</div></div>
 <div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:11px; font-weight:800; color:#047857;">CERC (Regulator)</div><div style="font-size:12px; color:#334155;">2026 Trading Regs</div></div>
 <div style="background:#ffffff; border:1px solid #d1fae5; border-radius:8px; padding:10px;"><div style="font-size:11px; font-weight:800; color:#047857;">GRID-INDIA</div><div style="font-size:12px; color:#334155;">Official ICM Registry</div></div>
 </div>
@@ -2505,15 +2510,14 @@ Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</s
                     {"Feature": "Participants", "Compliance Mechanism": "Obligated entities (notified industrial plants)", "Offset Mechanism": "Non-obligated entities & voluntary project developers"},
                     {"Feature": "Target / Basis", "Compliance Mechanism": "Binding GEI targets (tCO₂e/unit) vs FY 2023–24 baseline", "Offset Mechanism": "Approved BEE offset methodologies"},
                     {"Feature": "Boundary / Scope", "Compliance Mechanism": "Gate-to-gate Scope 1, Scope 2 & intermediary flows", "Offset Mechanism": "Project-level boundary per methodology"},
-                    {"Feature": "Outcome", "Compliance Mechanism": "Beat target → Surplus CCCs; Miss → Buy CCCs or 2× Penalty", "Offset Mechanism": "Earn voluntary CCCs upon ACVA verification"},
+                    {"Feature": "Outcome", "Compliance Mechanism": "Beat target → Surplus CCCs; Miss → Buy CCCs or 2× Penalty", "Offset Mechanism": "Earn voluntary CCCs upon independent verification"},
                 ])
                 st.dataframe(_mech_df, use_container_width=True, hide_index=True)
                 st.warning("**Critical Rule for Multi-Plant Groups:** Compliance is assessed strictly **per plant/facility**, not at corporate group level—**inter-plant netting is not permitted**. Production growth is not penalized directly; carbon inefficiency is.")
 
                 st.divider()
-                st.markdown("#### 4. Verification Capacity (ACVAs), Offsets & UK CBAM Link")
+                st.markdown("#### 4. Offsets & UK CBAM Link")
                 st.markdown("""
-- **18 Accredited ACVAs (`ACVA001`–`ACVA018`):** 3 Final (5-yr) and 15 Provisional (1-yr, 1 on hold). **6 verify offset projects** (Bureau Veritas India, TUV India, KBS Certification, VKU, Earthood, URS). **Bureau Veritas India** is currently dual-accredited for *both* compliance and offsets; **0 agencies** accredited for CCUS yet.
 - **Offset Mechanism (10 Sectors across 2 Phases):** Phase 1 active (Energy, Industries, Waste, Agriculture, Forestry, Transport); Phase 2 scheduled (Construction, Fugitive Emissions, Solvent Use, CCUS). **12 Approved Methodologies** & **17 Methodological Tools** in force (7 items in consultation).
 - **Registry Status:** Live ICM registry currently holds **zero registered offset projects** (only test record `Test1308`). No CCC has traded yet—any price figure in the market today is a modeled estimate.
                 """)
@@ -2526,7 +2530,7 @@ Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</s
 2. **Lock Your Baseline:** Audit FY 2023–24 production, fuels, grid/captive electricity, and gate-to-gate process emissions.
 3. **Model Your Compliance Gap:** Compare current intensity against FY 2025–26 & FY 2026–27 targets per Reg ID.
 4. **Build Your Abatement Curve (MACC):** Prioritize WHRS, RE, and fuel switching costing less than expected CCC prices or the 2× penalty.
-5. **Prepare Audit-Ready MRV:** Standardize data logging and engage an accredited **ACVA** early ahead of verification bottlenecks.
+5. **Prepare Audit-Ready MRV:** Standardize data logging and prepare independent third-party verification early ahead of bottlenecks.
                 """)
                 st.info("**Key Market Challenges Ahead:** Avoiding thin liquidity seen in PAT/ESCerts • Predictable MRV & issuance cycles • Balanced target calibration • Audit integrity to retain UK CBAM qualifying status.")
 
@@ -2707,12 +2711,11 @@ if _ss("role") == "corp":
     display_comp = sbx_display_name if (is_sandbox and sbx_display_name) else comp
     compliance_yr_curr = st.session_state.get("corp_compliance_yr", 2026)
     render_company_header(display_comp, compliance_year=compliance_yr_curr)
-    corp_ticker_slot = st.empty()
     _corp_tk_data = load_ccts_ticker_data()
     _corp_news_list = sorted([n for n in load_market_news() if n.get("active", True)], key=lambda x: str(x.get("date", "")), reverse=True)
     _corp_reg_hl = f"{format_dd_mmm(_corp_news_list[0].get('date',''))} — {_corp_news_list[0].get('title','')}" if _corp_news_list else "CERC trading bands pending"
     _live_mcp_hdr = float(_ss("corp_price_summary")["expected_mcp"]) if _ss("corp_price_summary") else None
-    corp_ticker_slot.markdown(
+    st.markdown(
         render_marquee_ticker_html(_corp_tk_data, DEFAULT_PRICE_FLOOR, DEFAULT_PRICE_CAP, _live_mcp_hdr, _corp_reg_hl),
         unsafe_allow_html=True,
     )
@@ -3074,9 +3077,6 @@ if _ss("role") == "corp":
     corp_curves_df = _ss("corp_curves_df")
     corp_sim_mcps = _ss("corp_sim_mcps")
 
-    with corp_ticker_slot.container():
-        render_market_ticker_strip(comp_name=comp, compliance_year=compliance_yr)
-
     # Unified Post-MACC Effective Exposure (Single Source of Truth with P10–P90 Ranges)
     _active_s1_mode = str(st.session_state.get(f"wiz_s1_mode_{comp}_{compliance_yr}", "Option 1"))
     _is_opt3_active = _active_s1_mode.startswith("Option 3")
@@ -3341,19 +3341,21 @@ if _ss("role") == "corp":
 
         if _s1_mode.startswith("Option 1"):
             st.info("🏷️ **Public-Data Estimate (Pre-Calibration):** Outside-in 4-year BRSR trend + per-sector CCTS effort uplift (`default CUF: 65%`, P10–P90 range across 248 plants).")
-            st.markdown("##### Sector-Wise CCTS Effort Lever (`0% – 2%`, Default `1%`) & Transparent Formula")
-            _ec_cols = st.columns(4)
-            _new_eff_map = {}
-            for _ei, _esec in enumerate(FOUR_CORE_SECTORS):
-                _cur_ev = float(st.session_state["corp_sector_effort_map"].get(_esec, 1.0))
+            st.markdown("##### Your Sector CCTS Effort Lever (`0% – 2%`, Default `1%`) & Transparent Formula")
+            _client_secs = sorted([s for s in my_active_plants["Sector"].astype(str).unique().tolist() if s]) if ("Sector" in my_active_plants.columns and not my_active_plants.empty) else ["Cement"]
+            _ec_cols = st.columns(max(1, len(_client_secs)))
+            _new_eff_map = dict(st.session_state["corp_sector_effort_map"])
+            for _ei, _esec in enumerate(_client_secs):
+                _cur_ev = float(_new_eff_map.get(_esec, 1.0))
                 _new_eff_map[_esec] = float(_ec_cols[_ei].slider(
                     f"{_esec} Effort (%)", 0.0, 2.0, _cur_ev, step=0.25,
                     key=f"s1_eff_{_esec}_{comp}_{compliance_yr}"
                 ))
             st.session_state["corp_sector_effort_map"] = _new_eff_map
             if corp_sector_formula_df is not None and not corp_sector_formula_df.empty:
+                _cf_tbl = corp_sector_formula_df[corp_sector_formula_df["Sector"].isin(_client_secs)]
                 st.dataframe(
-                    corp_sector_formula_df[["Sector", "Baseline GEI", "Effort (%)", "Formula", "Avg Reduction (tCO₂e/t)"]],
+                    (_cf_tbl if not _cf_tbl.empty else corp_sector_formula_df)[["Sector", "Baseline GEI", "Effort (%)", "Formula", "Avg Reduction (tCO₂e/t)"]],
                     use_container_width=True, hide_index=True,
                 )
 
@@ -5979,7 +5981,8 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
             _myom_cap = st.number_input("Forbearance Price Override (₹/CCC)", min_value=200.0, max_value=5000.0, value=float(DEFAULT_PRICE_CAP), step=25.0, key="myom_sbx_cap")
         with _mx2:
             _myom_macc_shock = st.slider("MACC Cost Curve Shock (%)", -20, 20, 0, step=5, key="myom_macc_shock", help="Scale marginal abatement costs up or down (±20% CapEx / fuel-cost shock).")
-            _myom_bid_mode = st.selectbox("Bidding Behavior Model", [ENGINE_MACC, ENGINE_RANDOM], index=0, key="myom_bid_mode", help="Compare rational MACC-anchored bidding vs. uniform random tick clearing.")
+            _myom_bid_mode = ENGINE_MACC
+            st.info("**Clearing Engine:** MACC-Anchored Rational Bidding (fixed fundamental fair-value anchor).")
             _myom_res_prem = st.slider("Seller Reservation Premium (%)", 0, 30, 0, step=5, key="myom_res_prem", help="Markup demanded by sellers under hoarding or compliance-deadline tightness.")
         with _mx3:
             _myom_target_px = st.number_input("Price-to-Market Backward Check (₹/CCC)", min_value=100.0, max_value=5000.0, value=1200.0, step=25.0, key="myom_bwd_px", help="Read backward along the aggregate MACC curve without mutating plant data.")
