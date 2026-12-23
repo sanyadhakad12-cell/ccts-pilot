@@ -3,15 +3,19 @@
     "id": "news_20261221",
     "title": "Ministry of Power Year-End Review",
     "category": "Ministry of Power",
-    "summary": "The Ministry of Power issued its 2026 year-end review summarizing the operational rollout of the Indian Carbon Market (ICM) following CCTS notification, covering status as of 5 December 2026.",
+    "is_regulatory": true,
+    "url": "https://powermin.gov.in/",
+    "summary": "MoP issued its 2026 year-end review covering operational rollout of the Indian Carbon Market (ICM) and CCTS status as of 5 Dec.",
     "date": "2026-12-21",
     "active": true
   },
   {
     "id": "news_20261214",
-    "title": "No CCC Issuance or Trading Yet",
+    "title": "CERC Trading Window & Price Band Pending",
     "category": "CERC / Exchange",
-    "summary": "As of mid-December 2026, no Carbon Credit Certificates (CCCs) have been issued or traded, and CERC has not yet approved the floor and forbearance price bands or BEE's draft monthly auction procedure—with the first trading window likely to open in early 2027.",
+    "is_regulatory": true,
+    "url": "https://cercind.gov.in/",
+    "summary": "No CCCs issued or traded yet; awaiting CERC approval of floor/forbearance price bands and BEE monthly auction procedure (expected early 2027).",
     "date": "2026-12-14",
     "active": true
   }

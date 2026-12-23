@@ -73,6 +73,13 @@ from engine.v2_features import (
     render_ccts_ticker_strip_html,
     build_ccts_ticker_compact_fig,
     build_ccts_ticker_expanded_fig,
+    format_dd_mmm,
+    render_marquee_ticker_html,
+    apply_sector_market_overrides,
+    load_simulation_history,
+    save_simulation_snapshot,
+    compute_price_to_market_backward_check,
+    FOUR_CORE_SECTORS,
 )
 from engine.online_db import (
     is_cloud_db_configured,
@@ -2426,14 +2433,29 @@ Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</s
         _pub_tab = st.session_state["pub_nav_tab"]
         if _pub_tab == "Market & Updates":
             _pub_tk = load_ccts_ticker_data()
-            st.markdown(render_ccts_ticker_strip_html(_pub_tk), unsafe_allow_html=True)
+            _pub_news_mq = sorted([n for n in load_market_news() if n.get("active", True)], key=lambda x: str(x.get("date", "")), reverse=True)
+            _reg_hl_pub = f"{format_dd_mmm(_pub_news_mq[0].get('date',''))} — {_pub_news_mq[0].get('title','')}" if _pub_news_mq else "CERC trading bands pending"
+            st.markdown(render_marquee_ticker_html(_pub_tk, DEFAULT_PRICE_FLOOR, DEFAULT_PRICE_CAP, None, _reg_hl_pub), unsafe_allow_html=True)
             st.plotly_chart(build_ccts_ticker_compact_fig(_pub_tk), use_container_width=True)
             st.markdown("""<div style="background:linear-gradient(135deg,#ffffff 0%,#f0fdf4 100%); border:1.5px solid #a7f3d0; border-left:5px solid #047857; border-radius:12px; padding:18px 22px; margin:8px 0 18px 0; box-shadow:0 3px 12px rgba(4,120,87,0.06);">
-<div style="font-size:12px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px;">INDIA'S NATIONAL CARBON MARKET • OVERVIEW</div>
-<div style="font-size:19px; font-weight:900; color:#0f172a; margin-bottom:8px;">What is India’s Carbon Credit Trading Scheme (CCTS)?</div>
-<div style="font-size:14px; color:#1e293b; line-height:1.65;">
-India’s <strong>Carbon Credit Trading Scheme (CCTS)</strong> is the country’s flagship national carbon pricing framework establishing the <strong>Indian Carbon Market (ICM)</strong>. Enacted via the <strong>Energy Conservation (Amendment) Act, 2022</strong> and officially notified in <strong>June 2023</strong> (with Detailed Compliance Procedures adopted in <strong>July 2024</strong>), CCTS transitions India from the legacy Perform, Achieve and Trade (PAT) energy-efficiency scheme into a binding, intensity-based greenhouse gas (GHG) compliance market designed to accelerate industrial decarbonization and meet India’s 2030 NDC commitment—a <strong>45% reduction in GDP emissions intensity</strong> from 2005 levels. Under CCTS, notified industrial plants receive binding plant-level <strong>GHG Emission Intensity (GEI, tCO₂e/tonne)</strong> targets: facilities that beat their target earn bankable, tradable <strong>Carbon Credit Certificates (1 CCC = 1 tCO₂e)</strong>, while facilities that miss their target must buy and surrender CCCs on Indian power exchanges (or face a <strong>2× Environmental Compensation</strong> statutory penalty).
-</div>
+<div style="font-size:12.5px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px;">INDIA'S NATIONAL CARBON MARKET • OVERVIEW</div>
+<div style="font-size:21px; font-weight:900; color:#0f172a; margin-bottom:8px;">What is India’s Carbon Credit Trading Scheme (CCTS)?</div>
+<ul style="font-size:15px; color:#0f172a; line-height:1.7; margin:0; padding-left:20px;">
+<li><strong>What &amp; When:</strong> Flagship framework for the <strong>Indian Carbon Market (ICM)</strong> — enacted via the <strong>Energy Conservation (Amendment) Act, 2022</strong>, notified in <strong>Jun 2023</strong>, detailed rules in <strong>Jul 2024</strong>.</li>
+<li><strong>Why:</strong> Transitions legacy PAT into a binding GHG compliance market supporting India’s 2030 NDC (<strong>45% GDP emissions-intensity cut</strong> vs. 2005).</li>
+<li><strong>How It Works:</strong> Plant-level <strong>GEI targets (tCO₂e/t)</strong> with <strong>1 CCC = 1 tCO₂e</strong> — beat target to earn bankable/tradable CCCs; miss target to buy CCCs or pay <strong>2× Environmental Compensation</strong>.</li>
+</ul>
+</div>""", unsafe_allow_html=True)
+            if _pub_news_mq:
+                st.markdown("#### Latest Regulatory Updates")
+                for _rn in _pub_news_mq:
+                    _rd_lbl = format_dd_mmm(_rn.get("date", ""))
+                    _rt_lbl = str(_rn.get("title", ""))
+                    _rs_lbl = str(_rn.get("summary", ""))
+                    _r_url = str(_rn.get("url", "")).strip() if _rn.get("is_regulatory", True) else ""
+                    _link_html = f' <a href="{_r_url}" target="_blank" style="color:#047857; font-weight:700; text-decoration:underline;">Source ↗</a>' if _r_url else ""
+                    st.markdown(f"""<div style="background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid #047857; border-radius:8px; padding:11px 16px; margin-bottom:8px; font-size:14.5px; color:#0f172a; line-height:1.55;">
+<strong>{_rd_lbl}</strong> &nbsp;•&nbsp; <strong>{_rt_lbl}</strong>: {_rs_lbl}{_link_html}
 </div>""", unsafe_allow_html=True)
             if True:
                 st.markdown("#### 1. CCTS Rollout Timeline & Current Status *(As of December 2026)*")
@@ -2686,10 +2708,14 @@ if _ss("role") == "corp":
     compliance_yr_curr = st.session_state.get("corp_compliance_yr", 2026)
     render_company_header(display_comp, compliance_year=compliance_yr_curr)
     corp_ticker_slot = st.empty()
-
-    # Dedicated Regulatory Updates Dropdown (Collapsed by default at top of Corporate Dashboard)
-    with st.expander("📢 Regulatory & Market Updates", expanded=False):
-        render_news_banner()
+    _corp_tk_data = load_ccts_ticker_data()
+    _corp_news_list = sorted([n for n in load_market_news() if n.get("active", True)], key=lambda x: str(x.get("date", "")), reverse=True)
+    _corp_reg_hl = f"{format_dd_mmm(_corp_news_list[0].get('date',''))} — {_corp_news_list[0].get('title','')}" if _corp_news_list else "CERC trading bands pending"
+    _live_mcp_hdr = float(_ss("corp_price_summary")["expected_mcp"]) if _ss("corp_price_summary") else None
+    corp_ticker_slot.markdown(
+        render_marquee_ticker_html(_corp_tk_data, DEFAULT_PRICE_FLOOR, DEFAULT_PRICE_CAP, _live_mcp_hdr, _corp_reg_hl),
+        unsafe_allow_html=True,
+    )
 
     from engine.data_pipeline import load_main_sheet_from_excel, add_sector_column, apply_sidebar_adjustments
     from engine.macc_cbam import load_macc, get_sector_emissions_mtco2, compute_plant_macc_table, get_marginal_abatement_cap, compute_cbam_liability
@@ -2807,9 +2833,34 @@ if _ss("role") == "corp":
     corp_price_cap = float(DEFAULT_PRICE_CAP)
     corp_engine = ENGINE_MACC
 
-    banking_carry_pct = st.sidebar.slider("Banking Carry-Forward %", 0, 100, 0, step=5, key="corp_banking_slider", help="Percentage of surplus CCCs carried forward into future cycles.")
-    cuf_shock_val = st.sidebar.slider("Sector CUF Shock (%)", -20, 20, 0, step=1, key="corp_cuf_shock_slider", help="Capacity Utilisation Factor shock applied to plant production volumes.")
-    policy_uplift_pct = st.sidebar.slider("CCTS Policy Effort Uplift (%)", 0.0, 2.0, 1.0, step=0.25, key="corp_policy_uplift_slider", help="Proportional efficiency uplift driven by binding carbon pricing.")
+    # Defaults held cleanly under the hood (advanced sliders live in Tab 1 Option 1 & Tab 9 Make Your Own Market)
+    banking_carry_pct = int(st.session_state.get("myom_banking_pct", 0))
+    cuf_shock_val = 0
+    policy_uplift_pct = 0.0
+    if "corp_sector_effort_map" not in st.session_state:
+        st.session_state["corp_sector_effort_map"] = {s: 1.0 for s in FOUR_CORE_SECTORS}
+    if "corp_sector_ccc_overrides" not in st.session_state:
+        st.session_state["corp_sector_ccc_overrides"] = {}
+    if "corp_sector_cuf_map" not in st.session_state:
+        st.session_state["corp_sector_cuf_map"] = {s: 65.0 for s in FOUR_CORE_SECTORS}
+
+    # Regulatory Updates in Corporate Sidebar (Single-Column, Newest First, DD MMM, Regulatory Hyperlinks)
+    st.sidebar.markdown("---")
+    st.sidebar.markdown("<div style='font-size:13px; font-weight:800; color:#6ee7b7; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px;'>📢 Regulatory Updates</div>", unsafe_allow_html=True)
+    if _corp_news_list:
+        for _sn in _corp_news_list[:5]:
+            _sd = format_dd_mmm(_sn.get("date", ""))
+            _st_t = str(_sn.get("title", ""))
+            _ssum = str(_sn.get("summary", ""))
+            _surl = str(_sn.get("url", "")).strip() if _sn.get("is_regulatory", True) else ""
+            _slink = f' <a href="{_surl}" target="_blank" style="color:#6ee7b7; font-weight:700; text-decoration:underline;">Source ↗</a>' if _surl else ""
+            st.sidebar.markdown(
+                f"<div style='background:rgba(255,255,255,0.06); border-left:3px solid #10b981; border-radius:6px; padding:8px 10px; margin-bottom:8px; font-size:12.5px; color:#f1f5f9; line-height:1.45;'>"
+                f"<strong style='color:#6ee7b7;'>{_sd}</strong> • <strong>{_st_t}</strong><br>{_ssum}{_slink}</div>",
+                unsafe_allow_html=True,
+            )
+    else:
+        st.sidebar.caption("No active regulatory updates.")
 
     is_future_yr = (compliance_yr > 2026)
 
@@ -2856,9 +2907,19 @@ if _ss("role") == "corp":
     my_base_plants = sim_market_df.loc[my_indices].copy()
     sim_market_df = apply_sidebar_adjustments(
         sim_market_df, compliance_yr, banking_carry_pct, cuf_shock_val,
-        policy_uplift_pct=float(policy_uplift_pct),
+        policy_uplift_pct=0.0,
         operating_months_map=op_months_map,
         excluded_regs=excluded_regs_set,
+    )
+    # Apply isolated Sector Effort (0-2%, default 1%), Default CUF (65% vs 80% ref), & optional 80:20 Sector CCC Overrides
+    sim_market_df, corp_sector_formula_df = apply_sector_market_overrides(
+        sim_market_df,
+        sector_effort_map=st.session_state["corp_sector_effort_map"],
+        sector_cuf_map=st.session_state["corp_sector_cuf_map"],
+        sector_ccc_overrides=st.session_state["corp_sector_ccc_overrides"],
+        base_cuf_ref=80.0,
+        default_cuf_pct=65.0,
+        default_effort_pct=1.0,
     )
     my_active_plants = sim_market_df.loc[my_indices].copy()
 
@@ -2887,7 +2948,17 @@ if _ss("role") == "corp":
         run_both = True
 
     seller_banking_pct = float(st.session_state.get("corp_seller_banking_pct", 0.0) or 0.0)
-    sim1_sig = (comp, int(compliance_yr), float(cuf_shock_val), float(policy_uplift_pct), bool(st.session_state.get("corp_neutral_mode", False)), json.dumps(op_months_map, sort_keys=True), sorted(list(excluded_regs_set)), bool(sbx_add_p2), json.dumps(user_ov, sort_keys=True, default=str))
+    sim1_sig = (
+        comp, int(compliance_yr), float(cuf_shock_val), float(policy_uplift_pct),
+        bool(st.session_state.get("corp_neutral_mode", False)),
+        json.dumps(op_months_map, sort_keys=True),
+        sorted(list(excluded_regs_set)),
+        bool(sbx_add_p2),
+        json.dumps(user_ov, sort_keys=True, default=str),
+        json.dumps(st.session_state.get("corp_sector_effort_map", {}), sort_keys=True),
+        json.dumps(st.session_state.get("corp_sector_cuf_map", {}), sort_keys=True),
+        json.dumps(st.session_state.get("corp_sector_ccc_overrides", {}), sort_keys=True),
+    )
     sim2_sig = (sim1_sig, float(banking_carry_pct), float(seller_banking_pct), float(corp_price_floor), float(corp_price_cap), str(corp_engine), str(corp_price_mode), float(corp_manual_px), float(fy27_demand_shock_pct), json.dumps(macc_ov, sort_keys=True, default=str), json.dumps(auction_bid_ov, sort_keys=True, default=str))
 
     _has_s1 = _ss("corp_full_res_df") is not None
@@ -3127,7 +3198,7 @@ if _ss("role") == "corp":
 
     decarb_table = _build_decarb_df(my_active_plants)
 
-    # Unified 7-Tab Guided Pill Navigation (Zero Repetition • Next Button on Every Tab)
+    # Unified 9-Tab Guided Pill Navigation (Zero Repetition • Standalone History & Sandbox)
     UNIFIED_TABS = [
         "📊 1. Plants & Intake",
         "🏭 2. MACC Levers",
@@ -3136,6 +3207,8 @@ if _ss("role") == "corp":
         "📈 5. Sector Peers",
         "🌍 6. CBAM Export Shield",
         "❓ 7. Knowledge & FAQs",
+        "🗂️ 8. Simulation History",
+        "🧪 9. Make Your Own Market",
     ]
     if "corp_unified_tab" not in st.session_state or st.session_state["corp_unified_tab"] not in UNIFIED_TABS:
         st.session_state["corp_unified_tab"] = UNIFIED_TABS[0]
@@ -3267,13 +3340,60 @@ if _ss("role") == "corp":
         )
 
         if _s1_mode.startswith("Option 1"):
-            st.info("🏷️ **Public-Data Estimate (Pre-Calibration):** Uses CLIC's empirical 4-year BRSR trajectory + P10–P90 uncertainty range across all 248 plants (never a single-point estimate).")
+            st.info("🏷️ **Public-Data Estimate (Pre-Calibration):** Outside-in 4-year BRSR trend + per-sector CCTS effort uplift (`default CUF: 65%`, P10–P90 range across 248 plants).")
+            st.markdown("##### Sector-Wise CCTS Effort Lever (`0% – 2%`, Default `1%`) & Transparent Formula")
+            _ec_cols = st.columns(4)
+            _new_eff_map = {}
+            for _ei, _esec in enumerate(FOUR_CORE_SECTORS):
+                _cur_ev = float(st.session_state["corp_sector_effort_map"].get(_esec, 1.0))
+                _new_eff_map[_esec] = float(_ec_cols[_ei].slider(
+                    f"{_esec} Effort (%)", 0.0, 2.0, _cur_ev, step=0.25,
+                    key=f"s1_eff_{_esec}_{comp}_{compliance_yr}"
+                ))
+            st.session_state["corp_sector_effort_map"] = _new_eff_map
+            if corp_sector_formula_df is not None and not corp_sector_formula_df.empty:
+                st.dataframe(
+                    corp_sector_formula_df[["Sector", "Baseline GEI", "Effort (%)", "Formula", "Avg Reduction (tCO₂e/t)"]],
+                    use_container_width=True, hide_index=True,
+                )
+
+            with st.expander("⚖️ Optional: Sector-Wise Market-Level CCC Overrides (80:20 Anchored Backward Solve)", expanded=False):
+                st.caption("Adjust national sector net CCC surplus (`+`) or deficit (`-`) on an isolated copy (`sandbox_df = base_market_df.copy()`). Uses an 80% intensity / 20% production split with physical guardrails; never mutates baseline datasets.")
+                _sc_cols = st.columns(4)
+                _new_ccc_ov = dict(st.session_state.get("corp_sector_ccc_overrides", {}))
+                for _si, _ssec in enumerate(FOUR_CORE_SECTORS):
+                    _prev_sc = _new_ccc_ov.get(_ssec, None)
+                    _val_sc = _sc_cols[_si].text_input(
+                        f"{_ssec} Net CCC",
+                        value="" if _prev_sc is None else f"{float(_prev_sc):.0f}",
+                        placeholder="Auto",
+                        key=f"s1_ccc_ov_{_ssec}_{comp}_{compliance_yr}"
+                    )
+                    if str(_val_sc).strip() == "":
+                        _new_ccc_ov.pop(_ssec, None)
+                    else:
+                        try:
+                            _new_ccc_ov[_ssec] = float(str(_val_sc).replace(",", "").strip())
+                        except ValueError:
+                            pass
+                _ov_b1, _ov_b2 = st.columns(2)
+                if _ov_b1.button("✅ Apply Sector Market CCC Overrides", key=f"s1_ccc_ov_apply_{comp}_{compliance_yr}", use_container_width=True):
+                    st.session_state["corp_sector_ccc_overrides"] = _new_ccc_ov
+                    st.session_state["corp_sim1_sig"] = None
+                    st.rerun()
+                if _ov_b2.button("🧹 Clear Sector Overrides (Auto)", key=f"s1_ccc_ov_clr_{comp}_{compliance_yr}", use_container_width=True):
+                    st.session_state["corp_sector_ccc_overrides"] = {}
+                    st.session_state["corp_sim1_sig"] = None
+                    st.rerun()
+
             if st.button("🔄 Reset to CLIC Projection Range", key=f"wiz_opt1_reset_{comp}_{compliance_yr}"):
                 for _, _r1 in my_base_plants.iterrows():
                     user_ov.pop(str(_r1["Reg_Number"]), None)
                     opt3_ov.pop(str(_r1["Reg_Number"]), None)
                 st.session_state[ov_storage_key] = user_ov
                 st.session_state[opt3_storage_key] = opt3_ov
+                st.session_state["corp_sector_effort_map"] = {s: 1.0 for s in FOUR_CORE_SECTORS}
+                st.session_state["corp_sector_ccc_overrides"] = {}
                 st.session_state[grid_ver_key] += 1
                 st.rerun()
 
@@ -3423,6 +3543,7 @@ if _ss("role") == "corp":
 
         if st.button("🚀 Execute Simulation", type="primary", use_container_width=True, key="wiz_exec_btn"):
             st.session_state["corp_trigger_full_run"] = True
+            st.session_state["corp_log_next_run"] = True
             st.rerun()
 
         if corp_effective_res is None or corp_price_summary is None:
@@ -3506,6 +3627,29 @@ if _ss("role") == "corp":
 </div>""", unsafe_allow_html=True)
 
             st.caption(f"ℹ️ Seller Banking: **{seller_banking_pct:.0f}%** • Market Peer Banking: **{banking_carry_pct}%** • Unfilled shortfall risk: **₹{_unfilled_pen_w/1e7:,.2f} Cr** at **2× penalty** • Over/under-estimates across 248 peers tend to cancel out nationally.")
+            if st.session_state.pop("corp_log_next_run", False):
+                from datetime import datetime as _dt_sh
+                _rid_sh = f"RUN-{_dt_sh.now().strftime('%Y%m%d-%H%M%S')}"
+                save_simulation_snapshot({
+                    "run_id": _rid_sh,
+                    "timestamp": _dt_sh.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "client_id": str(comp),
+                    "company": str(display_comp),
+                    "mode": f"Main Flow ({_active_s1_mode.split(':')[0]})",
+                    "cycle_year": int(compliance_yr),
+                    "cuf_pct": 65.0,
+                    "effort_map": dict(st.session_state.get("corp_sector_effort_map", {})),
+                    "banking_pct": float(banking_carry_pct),
+                    "seller_banking_pct": float(seller_banking_pct),
+                    "price_band": f"₹{corp_price_floor:,.0f}–₹{corp_price_cap:,.0f}",
+                    "sector_ccc_overrides": dict(st.session_state.get("corp_sector_ccc_overrides", {})),
+                    "mcp_p10": round(_p10_w, 0),
+                    "mcp_p50": round(_p50_w, 0),
+                    "mcp_expected": round(_emcp_w, 0),
+                    "mcp_p90": round(_p90_w, 0),
+                    "net_ccc_p50": round(_sell_p50_w - _buy_p50_w, 0),
+                    "cashflow_expected_cr": round(_cf_exp_w / 1e7, 2),
+                })
 
             # 1 Main Chart: Supply vs Demand Equilibrium X-Curve
             if corp_curves_df is not None and not corp_curves_df.empty:
@@ -5757,6 +5901,178 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
     elif active_tab == UNIFIED_TABS[6]:
         render_knowledge_base_faq(portal_type="corporate")
 
+    # =========================================================================
+    # TAB 8: Simulation History (Run A vs Run B vs Run C Deltas)
+    # =========================================================================
+    elif active_tab == UNIFIED_TABS[7]:
+        st.subheader(f"🗂️ Simulation History & Scenario Comparison ({display_comp})")
+        st.caption("Every click of **Execute Simulation** (Main Flow) or **Run Custom Market Sandbox** (Tab 9) automatically logs a lightweight snapshot.")
+        _all_hist = load_simulation_history()
+        _my_hist = [h for h in _all_hist if str(h.get("client_id", "")).lower() == str(comp).lower()]
+        if not _my_hist:
+            st.info("No saved simulations yet for this entity. Run **Tab 3 (Execute Simulation)** or **Tab 9 (Make Your Own Market)** to create your first snapshot.")
+        else:
+            _h_df = pd.DataFrame([
+                {
+                    "Run ID": h.get("run_id", ""),
+                    "Timestamp": h.get("timestamp", ""),
+                    "Mode / Scenario": h.get("mode", ""),
+                    "Year": h.get("cycle_year", 2026),
+                    "CUF %": h.get("cuf_pct", 65.0),
+                    "Banking %": h.get("banking_pct", 0.0),
+                    "Price Band": h.get("price_band", "₹600–₹1,600"),
+                    "MCP P10–P90 (₹)": f"₹{float(h.get('mcp_p10',0)):,.0f} – ₹{float(h.get('mcp_p90',0)):,.0f}",
+                    "MCP Expected (₹)": float(h.get("mcp_expected", 0)),
+                    "Net CCC (P50)": float(h.get("net_ccc_p50", 0)),
+                    "Cashflow (₹ Cr)": float(h.get("cashflow_expected_cr", 0)),
+                }
+                for h in _my_hist
+            ])
+            st.dataframe(
+                _h_df.style.format({
+                    "CUF %": "{:.1f}%", "Banking %": "{:.0f}%",
+                    "MCP Expected (₹)": "₹{:,.0f}", "Net CCC (P50)": "{:+,.0f}", "Cashflow (₹ Cr)": "₹{:+,.2f} Cr",
+                }),
+                use_container_width=True, hide_index=True,
+            )
+
+            st.markdown("##### Side-by-Side Comparison (Run A vs. Run B vs. Run C)")
+            _opts_h = [f"{h.get('run_id')} | {h.get('mode')} | ₹{float(h.get('mcp_expected',0)):,.0f}" for h in _my_hist]
+            _sel_cmp = st.multiselect("Select up to 3 runs to compare side-by-side", options=_opts_h, default=_opts_h[:min(3, len(_opts_h))], max_selections=3, key=f"sh_cmp_{comp}")
+            if len(_sel_cmp) >= 2:
+                _picked = [_my_hist[_opts_h.index(x)] for x in _sel_cmp]
+                _base_r = _picked[0]
+                _cmp_rows = []
+                for _i, _rr in enumerate(_picked):
+                    _lbl = f"Run {'ABC'[_i]} ({_rr.get('run_id','')[-6:]})"
+                    _dm = float(_rr.get("mcp_expected", 0)) - float(_base_r.get("mcp_expected", 0))
+                    _dc = float(_rr.get("net_ccc_p50", 0)) - float(_base_r.get("net_ccc_p50", 0))
+                    _dcf = float(_rr.get("cashflow_expected_cr", 0)) - float(_base_r.get("cashflow_expected_cr", 0))
+                    _cmp_rows.append({
+                        "Run": _lbl,
+                        "Scenario": _rr.get("mode", ""),
+                        "CUF %": f"{float(_rr.get('cuf_pct',65)):.1f}%",
+                        "Banking %": f"{float(_rr.get('banking_pct',0)):.0f}%",
+                        "MCP Expected": f"₹{float(_rr.get('mcp_expected',0)):,.0f}" + ("" if _i == 0 else f" ({_dm:+,.0f})"),
+                        "Net CCC (P50)": f"{float(_rr.get('net_ccc_p50',0)):+,.0f}" + ("" if _i == 0 else f" ({_dc:+,.0f})"),
+                        "Cashflow (₹ Cr)": f"₹{float(_rr.get('cashflow_expected_cr',0)):+,.2f} Cr" + ("" if _i == 0 else f" ({_dcf:+,.2f})"),
+                    })
+                st.dataframe(pd.DataFrame(_cmp_rows), use_container_width=True, hide_index=True)
+
+    # =========================================================================
+    # TAB 9: Make Your Own Market (Completely Isolated Sandbox)
+    # =========================================================================
+    elif active_tab == UNIFIED_TABS[8]:
+        st.markdown(
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">'
+            '<span style="font-size:21px; font-weight:900; color:#0f172a;">🧪 Make Your Own Market — Isolated Sandbox</span>'
+            '<span style="background:#fef3c7; color:#92400e; border:1.5px solid #f59e0b; font-size:12px; font-weight:800; padding:4px 12px; border-radius:999px;">Custom Market Scenario — Main Model Unchanged</span>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+        st.info("**Fair-Value Anchor Note:** MACC-anchored bidding represents the fundamental fair-value anchor. Real-world exchange clearing prices can diverge due to **banking/hoarding**, **compliance-deadline penalty pressure**, **CapEx inertia**, and **thin early liquidity**.")
+
+        _mx1, _mx2, _mx3 = st.columns(3)
+        with _mx1:
+            _myom_bank = st.slider("Market Peer Banking / Holdback %", 0, 100, 0, step=5, key="myom_sbx_bank")
+            _myom_floor = st.number_input("Floor Price Override (₹/CCC)", min_value=100.0, max_value=3000.0, value=float(DEFAULT_PRICE_FLOOR), step=25.0, key="myom_sbx_floor")
+            _myom_cap = st.number_input("Forbearance Price Override (₹/CCC)", min_value=200.0, max_value=5000.0, value=float(DEFAULT_PRICE_CAP), step=25.0, key="myom_sbx_cap")
+        with _mx2:
+            _myom_macc_shock = st.slider("MACC Cost Curve Shock (%)", -20, 20, 0, step=5, key="myom_macc_shock", help="Scale marginal abatement costs up or down (±20% CapEx / fuel-cost shock).")
+            _myom_bid_mode = st.selectbox("Bidding Behavior Model", [ENGINE_MACC, ENGINE_RANDOM], index=0, key="myom_bid_mode", help="Compare rational MACC-anchored bidding vs. uniform random tick clearing.")
+            _myom_res_prem = st.slider("Seller Reservation Premium (%)", 0, 30, 0, step=5, key="myom_res_prem", help="Markup demanded by sellers under hoarding or compliance-deadline tightness.")
+        with _mx3:
+            _myom_target_px = st.number_input("Price-to-Market Backward Check (₹/CCC)", min_value=100.0, max_value=5000.0, value=1200.0, step=25.0, key="myom_bwd_px", help="Read backward along the aggregate MACC curve without mutating plant data.")
+            _bwd_res = compute_price_to_market_backward_check(_myom_target_px, macc_data, sector_emissions, all_plants, macc_cost_scale=1.0 + (_myom_macc_shock / 100.0))
+            st.metric(
+                f"Implied Abatement @ ₹{_myom_target_px:,.0f}",
+                f"{_bwd_res['implied_abatement_tco2']:,.0f} tCO₂",
+                f"{_bwd_res['utilization_pct']:.1f}% of national MACC stack",
+            )
+
+        st.markdown("##### Per-Sector CUF (`60%–70%`, Default `65%`), Effort (`0%–2%`) & Market CCC Overrides")
+        _mcuf_cols = st.columns(4)
+        _myom_cuf_map = {}
+        _myom_eff_map = {}
+        _myom_ccc_ov = {}
+        for _mi, _msec in enumerate(FOUR_CORE_SECTORS):
+            with _mcuf_cols[_mi]:
+                st.markdown(f"**{_msec}**")
+                _myom_cuf_map[_msec] = float(st.slider("CUF (%)", 60, 70, 65, step=1, key=f"myom_cuf_{_msec}"))
+                _myom_eff_map[_msec] = float(st.slider("Effort (%)", 0.0, 2.0, 1.0, step=0.25, key=f"myom_eff_{_msec}"))
+                _m_ov_txt = st.text_input("Net CCC Override", value="", placeholder="Auto", key=f"myom_ccc_{_msec}")
+                if str(_m_ov_txt).strip():
+                    try:
+                        _myom_ccc_ov[_msec] = float(str(_m_ov_txt).replace(",", "").strip())
+                    except ValueError:
+                        pass
+
+        if st.button("🚀 Run Custom Market Sandbox (Isolated — Main Model Unchanged)", type="primary", use_container_width=True, key="btn_run_myom"):
+            with st.spinner("Running isolated custom market simulation…"):
+                _sbx_df, _sbx_tbl = apply_sector_market_overrides(
+                    all_plants,
+                    sector_effort_map=_myom_eff_map,
+                    sector_cuf_map=_myom_cuf_map,
+                    sector_ccc_overrides=_myom_ccc_ov,
+                    base_cuf_ref=80.0,
+                    default_cuf_pct=65.0,
+                    default_effort_pct=1.0,
+                )
+                _sbx_res, _sbx_sum, _ = _cached_run_ccc_mc(_sbx_df, N_CCC_SIM, SEED)
+                _bf_s = max(0.0, 1.0 - float(_myom_bank) / 100.0)
+                _dem_s = _sbx_res["Expected_Purchases_Demand"].to_numpy(dtype=float).copy()
+                _sup_s = _sbx_res["Expected_Credits_Surplus"].to_numpy(dtype=float).copy() * _bf_s
+                _m_scale = 1.0 + (float(_myom_macc_shock) / 100.0)
+                _mcaps_s = []
+                for _si_r, _sr_r in _sbx_res.iterrows():
+                    _bem_s = (float(_sr_r["Actual_Production"] or 0.0)) * (float(_sr_r["Baseline_GEI"] or 0.0))
+                    _mt_s = compute_plant_macc_table(str(_sr_r.get("Sector", "Cement")), _bem_s, macc_data, sector_emissions)
+                    _cap_val = get_marginal_abatement_cap(_mt_s, float(_dem_s[_si_r]), float(_myom_floor), float(_myom_cap)) * _m_scale
+                    _mcaps_s.append(_cap_val * (1.0 + float(_myom_res_prem) / 100.0))
+                _sbx_ps, _, _, _, _, _ = _cached_run_price_disc(
+                    _dem_s, _sup_s, float(_myom_floor), float(max(_myom_cap, _myom_floor + 50)),
+                    N_PRICE_SESSIONS, SEED, _myom_bid_mode, np.array(_mcaps_s, dtype=float), (), ()
+                )
+                _sbx_my = _sbx_res[_sbx_res["Company"].astype(str).str.lower() == str(comp).lower()]
+                _sbx_net_c = float(_sbx_my["Mean_Net_Position_CCC"].sum()) if not _sbx_my.empty else 0.0
+                _sbx_emcp = float(_sbx_ps.get("expected_mcp", 0.0))
+                _sbx_cf_cr = (_sbx_net_c * _sbx_emcp) / 1e7
+                st.session_state["myom_last_result"] = {
+                    "ps": _sbx_ps, "tbl": _sbx_tbl, "net_ccc": _sbx_net_c, "cf_cr": _sbx_cf_cr,
+                    "dem_tot": float(_dem_s.sum()), "sup_tot": float(_sup_s.sum()),
+                }
+                from datetime import datetime as _dt_my
+                save_simulation_snapshot({
+                    "run_id": f"MYOM-{_dt_my.now().strftime('%Y%m%d-%H%M%S')}",
+                    "timestamp": _dt_my.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "client_id": str(comp),
+                    "company": str(display_comp),
+                    "mode": f"Tab 9 Sandbox ({_myom_bid_mode.split()[0]})",
+                    "cycle_year": int(compliance_yr),
+                    "cuf_pct": round(float(np.mean(list(_myom_cuf_map.values()))), 1),
+                    "effort_map": dict(_myom_eff_map),
+                    "banking_pct": float(_myom_bank),
+                    "seller_banking_pct": 0.0,
+                    "price_band": f"₹{_myom_floor:,.0f}–₹{_myom_cap:,.0f}",
+                    "sector_ccc_overrides": dict(_myom_ccc_ov),
+                    "mcp_p10": round(float(_sbx_ps.get("p10", _sbx_emcp)), 0),
+                    "mcp_p50": round(float(_sbx_ps.get("p50", _sbx_emcp)), 0),
+                    "mcp_expected": round(_sbx_emcp, 0),
+                    "mcp_p90": round(float(_sbx_ps.get("p90", _sbx_emcp)), 0),
+                    "net_ccc_p50": round(_sbx_net_c, 0),
+                    "cashflow_expected_cr": round(_sbx_cf_cr, 2),
+                })
+
+        if "myom_last_result" in st.session_state:
+            _mr = st.session_state["myom_last_result"]
+            _mps = _mr["ps"]
+            mc1, mc2, mc3, mc4 = st.columns(4)
+            mc1.metric("Sandbox Expected MCP", f"₹{float(_mps.get('expected_mcp',0)):,.0f}/CCC", f"P10 ₹{float(_mps.get('p10',0)):,.0f} | P90 ₹{float(_mps.get('p90',0)):,.0f}")
+            mc2.metric("Sandbox Demand / Supply", f"{_mr['dem_tot']:,.0f}", f"Spot Supply: {_mr['sup_tot']:,.0f} CCC")
+            mc3.metric("Your Net CCC (Sandbox)", f"{_mr['net_ccc']:+,.0f} CCC")
+            mc4.metric("Your Est. Cashflow", f"₹{_mr['cf_cr']:+,.2f} Cr", f"Fill Rate: {float(_mps.get('mkt_fill_rate',1.0))*100:.1f}%")
+            st.dataframe(_mr["tbl"], use_container_width=True, hide_index=True)
+
     render_climactio_footer()
     st.stop()
 
@@ -5782,6 +6098,28 @@ if _ss("role") == "admin":
 
     render_news_banner()
     render_market_ticker_strip()
+    with st.expander("🗂️ Client Simulation History Log (All Logged Runs Tagged by Client ID)", expanded=False):
+        _adm_hist = load_simulation_history()
+        if not _adm_hist:
+            st.caption("No client simulation runs logged yet.")
+        else:
+            _adm_hdf = pd.DataFrame([
+                {
+                    "Run ID": h.get("run_id", ""),
+                    "Timestamp": h.get("timestamp", ""),
+                    "Client ID": h.get("client_id", ""),
+                    "Mode": h.get("mode", ""),
+                    "Year": h.get("cycle_year", 2026),
+                    "CUF %": h.get("cuf_pct", 65.0),
+                    "Banking %": h.get("banking_pct", 0.0),
+                    "Price Band": h.get("price_band", ""),
+                    "MCP Exp (₹)": float(h.get("mcp_expected", 0)),
+                    "Net CCC": float(h.get("net_ccc_p50", 0)),
+                    "Cashflow (₹ Cr)": float(h.get("cashflow_expected_cr", 0)),
+                }
+                for h in _adm_hist
+            ])
+            st.dataframe(_adm_hdf, use_container_width=True, hide_index=True)
 
     # Model Controls Sidebar
     with st.sidebar:

@@ -525,64 +525,314 @@ def get_next_last_thursday(ref_date=None):
     return candidate, days_away
 
 
+PLACEHOLDER_2027_PRICES = [840, 880, 950, 920, 995, 1085, 1045, 1135, 1180, 1150, 1225, 1290]
+PLACEHOLDER_2027_VOLUMES = [1.50, 1.68, 2.24, 1.82, 2.15, 2.48, 1.96, 2.60, 2.42, 2.30, 2.88, 3.15]
+PLACEHOLDER_2027_DATES = [
+    ("2027-01-28", "28 Jan"),
+    ("2027-02-25", "25 Feb"),
+    ("2027-03-25", "25 Mar"),
+    ("2027-04-29", "29 Apr"),
+    ("2027-05-27", "27 May"),
+    ("2027-06-24", "24 Jun"),
+    ("2027-07-29", "29 Jul"),
+    ("2027-08-26", "26 Aug"),
+    ("2027-09-30", "30 Sep"),
+    ("2027-10-28", "28 Oct"),
+    ("2027-11-25", "25 Nov"),
+    ("2027-12-30", "30 Dec"),
+]
+SIM_HISTORY_PATH = os.path.join(APP_DIR, "config", "simulation_history.json")
+FOUR_CORE_SECTORS = ["Aluminium", "Cement", "Chlor-Alkali", "Pulp & Paper"]
+
+
+def format_dd_mmm(date_str: str) -> str:
+    """Convert YYYY-MM-DD (or parseable date string) into strict 'DD MMM' format (e.g. '29 Jan')."""
+    from datetime import datetime
+    s = str(date_str or "").strip()
+    if not s:
+        return ""
+    for fmt in ("%Y-%m-%d", "%d %b %Y", "%b %d, %Y", "%d-%m-%Y", "%Y/%m/%d"):
+        try:
+            return datetime.strptime(s, fmt).strftime("%d %b")
+        except ValueError:
+            continue
+    return s[:6]
+
+
 def load_ccts_ticker_data(status_mode: str = "PREVIEW MODE") -> dict:
     """
-    Isolated data loader for the CCTS Last-Thursday Monthly Trading Ticker.
-    -----------------------------------------------------------------------
-    HOW TO PLUG IN LIVE EXCHANGE DATA LATER (Post March-April 2027 Go-Live):
-    1. Replace `monthly_rows` below with a fetch from `load_monthly_auctions()`
-       or an IEX/PXIL settlement CSV/API feed keyed by Last-Thursday dates.
+    Isolated data loader for the 2027 CCTS Last-Thursday Monthly Trading Ticker.
+    ----------------------------------------------------------------------------
+    HOW TO PLUG IN LIVE 2027 EXCHANGE DATA LATER:
+    1. Replace `PLACEHOLDER_2027_PRICES` / `PLACEHOLDER_2027_VOLUMES` above with
+       actual monthly settlement values from IEX/PXIL or `load_monthly_auctions()`.
     2. Set `status_mode = "LIVE"` to switch the badge from PREVIEW MODE to LIVE.
     """
     next_thu, days_away = get_next_last_thursday()
 
-    # Illustrative 12-month Last-Thursday settlement series + upcoming month projection
-    monthly_rows = [
-        {"date": "2026-01-29", "label": "Jan 29", "price_inr": 820,  "volume_m": 1.45, "band_low": 770,  "band_high": 870,  "is_forecast": False},
-        {"date": "2026-02-26", "label": "Feb 26", "price_inr": 850,  "volume_m": 1.62, "band_low": 800,  "band_high": 905,  "is_forecast": False},
-        {"date": "2026-03-26", "label": "Mar 26", "price_inr": 940,  "volume_m": 2.18, "band_low": 885,  "band_high": 995,  "is_forecast": False},
-        {"date": "2026-04-30", "label": "Apr 30", "price_inr": 910,  "volume_m": 1.74, "band_low": 860,  "band_high": 965,  "is_forecast": False},
-        {"date": "2026-05-28", "label": "May 28", "price_inr": 980,  "volume_m": 2.05, "band_low": 925,  "band_high": 1040, "is_forecast": False},
-        {"date": "2026-06-25", "label": "Jun 25", "price_inr": 1090, "volume_m": 2.41, "band_low": 1020, "band_high": 1150, "is_forecast": False},
-        {"date": "2026-07-30", "label": "Jul 30", "price_inr": 1020, "volume_m": 1.88, "band_low": 960,  "band_high": 1085, "is_forecast": False},
-        {"date": "2026-08-27", "label": "Aug 27", "price_inr": 1140, "volume_m": 2.52, "band_low": 1075, "band_high": 1205, "is_forecast": False},
-        {"date": "2026-09-24", "label": "Sep 24", "price_inr": 1165, "volume_m": 2.34, "band_low": 1100, "band_high": 1230, "is_forecast": False},
-        {"date": "2026-10-29", "label": "Oct 29", "price_inr": 1120, "volume_m": 2.26, "band_low": 1060, "band_high": 1185, "is_forecast": False},
-        {"date": "2026-11-26", "label": "Nov 26", "price_inr": 1210, "volume_m": 2.84, "band_low": 1145, "band_high": 1275, "is_forecast": False},
-        {"date": next_thu.strftime("%Y-%m-%d"), "label": f"{next_thu.strftime('%b %d')} (Proj)", "price_inr": 1280, "volume_m": 3.10, "band_low": 1240, "band_high": 1320, "is_forecast": True},
-    ]
+    monthly_rows = []
+    for idx, ((dt_iso, lbl), px, vol) in enumerate(zip(PLACEHOLDER_2027_DATES, PLACEHOLDER_2027_PRICES, PLACEHOLDER_2027_VOLUMES)):
+        spread = max(45, round(px * 0.055))
+        monthly_rows.append({
+            "date": dt_iso,
+            "label": lbl,
+            "price_inr": float(px),
+            "volume_m": float(vol),
+            "band_low": float(px - spread),
+            "band_high": float(px + spread),
+            "is_forecast": idx >= 10,  # Illustrative 2027 curve; final 2 months marked forward corridor
+        })
     df_m = pd.DataFrame(monthly_rows)
     df_m["mom_pct"] = df_m["price_inr"].pct_change().fillna(0.0) * 100.0
 
-    # 2030 Horizon Outlook trajectory (illustrative multi-year tightening curve)
     horizon_rows = [
-        {"date": "2026-11-26", "label": "FY26 (Spot)",    "price_inr": 1210, "volume_m": 2.84, "band_low": 1145, "band_high": 1275, "is_forecast": False},
-        {"date": "2027-06-24", "label": "FY27 (Steel In)", "price_inr": 1380, "volume_m": 4.90, "band_low": 1260, "band_high": 1520, "is_forecast": True},
-        {"date": "2028-06-29", "label": "FY28 (Tighten)",  "price_inr": 1590, "volume_m": 6.40, "band_low": 1410, "band_high": 1790, "is_forecast": True},
-        {"date": "2029-06-28", "label": "FY29 (Deep Cut)", "price_inr": 1820, "volume_m": 7.80, "band_low": 1580, "band_high": 2080, "is_forecast": True},
-        {"date": "2030-06-27", "label": "FY30 (NDC)",      "price_inr": 2100, "volume_m": 9.20, "band_low": 1800, "band_high": 2450, "is_forecast": True},
+        {"date": "2027-01-28", "label": "FY27 Start",     "price_inr": 840,  "volume_m": 1.50, "band_low": 780,  "band_high": 910,  "is_forecast": False},
+        {"date": "2027-12-30", "label": "FY27 Close",     "price_inr": 1290, "volume_m": 3.15, "band_low": 1200, "band_high": 1380, "is_forecast": True},
+        {"date": "2028-06-29", "label": "FY28 (Tighten)", "price_inr": 1520, "volume_m": 5.80, "band_low": 1360, "band_high": 1710, "is_forecast": True},
+        {"date": "2029-06-28", "label": "FY29 (Deep Cut)","price_inr": 1790, "volume_m": 7.40, "band_low": 1560, "band_high": 2040, "is_forecast": True},
+        {"date": "2030-06-27", "label": "FY30 (NDC)",     "price_inr": 2080, "volume_m": 9.10, "band_low": 1780, "band_high": 2420, "is_forecast": True},
     ]
     df_h = pd.DataFrame(horizon_rows)
     df_h["mom_pct"] = df_h["price_inr"].pct_change().fillna(0.0) * 100.0
 
     actual_df = df_m[~df_m["is_forecast"]]
     last_row = actual_df.iloc[-1]
-    proj_row = df_m[df_m["is_forecast"]].iloc[0]
+    proj_row = df_m[df_m["is_forecast"]].iloc[-1]
 
     return {
         "status": status_mode,
-        "badge": "Illustrative Preview — Live Exchange Feed Activates on Market Launch",
+        "badge": "Illustrative / Predicted 2027 — Live Exchange Feed Activates on Market Launch",
         "last_price": float(last_row["price_inr"]),
         "last_mom_pct": float(last_row["mom_pct"]),
         "last_volume_m": float(last_row["volume_m"]),
-        "last_label": str(last_row["label"]),
-        "next_thu_str": next_thu.strftime("%b %d, %Y"),
+        "last_label": f"{last_row['label']} 2027",
+        "next_thu_str": next_thu.strftime("%d %b %Y"),
         "days_away": int(days_away),
         "forward_low": float(proj_row["band_low"]),
         "forward_high": float(proj_row["band_high"]),
         "forward_mid": float(proj_row["price_inr"]),
         "monthly_df": df_m,
         "horizon_2030_df": df_h,
+    }
+
+
+def render_marquee_ticker_html(
+    ticker_data: dict,
+    price_floor: float = 600.0,
+    price_cap: float = 1600.0,
+    live_mcp: Optional[float] = None,
+    reg_headline: str = "CERC trading bands pending (expected early 2027)",
+    fuel_cue: str = "Thermal Coal: ₹6,420/t (+1.4%)  •  Petcoke: ₹11,850/t (-0.8%)",
+    grid_cue: str = "Grid Tariff Avg: ₹7.45/kWh (+0.6%)  •  REC/RE PPA Spread: -₹180/tCO₂",
+) -> str:
+    """Thin, single-line CSS marquee ticker that pauses on hover."""
+    lp = float(live_mcp) if (live_mcp is not None and live_mcp > 0) else float(ticker_data.get("last_price", 1150.0))
+    f_lo = float(ticker_data.get("forward_low", 1200.0))
+    f_hi = float(ticker_data.get("forward_high", 1360.0))
+    mom = float(ticker_data.get("last_mom_pct", 0.0))
+    mom_clr = "#34d399" if mom >= 0 else "#f87171"
+    status = str(ticker_data.get("status", "PREVIEW MODE"))
+
+    items = [
+        f"<span style='color:#6ee7b7;font-weight:800;'>[{status}]</span>",
+        f"<span>PRICE BAND: <b>₹{price_floor:,.0f} – ₹{price_cap:,.0f}/CCC</b></span>",
+        f"<span>INDICATIVE MCP: <b>₹{lp:,.0f}/CCC</b> <span style='color:{mom_clr};font-weight:800;'>({mom:+.1f}%)</span></span>",
+        f"<span>2027 FORWARD RANGE: <b>₹{f_lo:,.0f} – ₹{f_hi:,.0f}</b></span>",
+        f"<span>{fuel_cue}</span>",
+        f"<span>{grid_cue}</span>",
+        f"<span style='color:#fde68a;'>REG NOTICE: {reg_headline}</span>",
+    ]
+    joined = "&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;".join(items)
+    return f"""
+<style>
+.clic-marquee-wrap {{
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  background: #0f172a;
+  color: #f8fafc;
+  border-top: 2px solid #10b981;
+  border-bottom: 2px solid #10b981;
+  border-radius: 8px;
+  padding: 9px 0;
+  margin: 6px 0 12px 0;
+  font-size: 13.5px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.14);
+}}
+.clic-marquee-track {{
+  display: inline-block;
+  padding-left: 100%;
+  animation: clicMarquee 36s linear infinite;
+}}
+.clic-marquee-wrap:hover .clic-marquee-track {{
+  animation-play-state: paused;
+}}
+@keyframes clicMarquee {{
+  0%   {{ transform: translateX(0); }}
+  100% {{ transform: translateX(-100%); }}
+}}
+</style>
+<div class="clic-marquee-wrap" title="Hover to pause ticker">
+  <div class="clic-marquee-track">{joined}&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;{joined}</div>
+</div>
+"""
+
+
+def apply_sector_market_overrides(
+    base_df: pd.DataFrame,
+    sector_effort_map: Optional[Dict[str, float]] = None,
+    sector_cuf_map: Optional[Dict[str, float]] = None,
+    sector_ccc_overrides: Optional[Dict[str, float]] = None,
+    base_cuf_ref: float = 80.0,
+    default_cuf_pct: float = 65.0,
+    default_effort_pct: float = 1.0,
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """
+    Isolated copy overlay for Sector Effort (0-2%), Sector CUF (60-70%, default 65%),
+    and Sector-Wise Market-Level CCC Overrides using an 80:20 anchored backward solve.
+    Never mutates `base_df`.
+    Returns (sandbox_df, transparency_table_df).
+    """
+    sandbox_df = base_df.copy()
+    if "Sector" not in sandbox_df.columns:
+        sandbox_df["Sector"] = "Cement"
+    if "Verified_Actual" not in sandbox_df.columns:
+        sandbox_df["Verified_Actual"] = False
+
+    eff_map = sector_effort_map or {}
+    cuf_map = sector_cuf_map or {}
+    ccc_ov = sector_ccc_overrides or {}
+
+    summary_rows = []
+    for sec in sorted(sandbox_df["Sector"].astype(str).unique().tolist()):
+        sec_mask = (sandbox_df["Sector"].astype(str) == sec) & (~sandbox_df["Verified_Actual"].astype(bool))
+        if not sec_mask.any():
+            continue
+
+        cuf_pct = float(np.clip(cuf_map.get(sec, default_cuf_pct), 40.0, 95.0))
+        eff_pct = float(np.clip(eff_map.get(sec, default_effort_pct), 0.0, 2.0))
+
+        # 1. CUF scaling relative to 80% Excel reference
+        cuf_factor = cuf_pct / float(base_cuf_ref)
+        sandbox_df.loc[sec_mask, "Actual_Production"] = (
+            sandbox_df.loc[sec_mask, "Actual_Production"].astype(float).fillna(0.0) * cuf_factor
+        )
+
+        # 2. Sector Effort % applied transparently: Projected GEI = Historical Trend GEI * (1 - Effort %)
+        base_gei_mean = float(sandbox_df.loc[sec_mask, "Baseline_GEI"].astype(float).fillna(0.0).mean())
+        pre_eff_gei = sandbox_df.loc[sec_mask, "Mode_GEI"].astype(float).fillna(0.0).copy()
+        post_eff_gei = np.maximum(0.001, pre_eff_gei * (1.0 - eff_pct / 100.0))
+        gei_red_mean = float((pre_eff_gei - post_eff_gei).mean())
+        sandbox_df.loc[sec_mask, "Mode_GEI"] = post_eff_gei
+        sandbox_df.loc[sec_mask, "Min_GEI"] = np.maximum(
+            0.001, sandbox_df.loc[sec_mask, "Min_GEI"].astype(float).fillna(0.0) * (1.0 - eff_pct / 100.0)
+        )
+        sandbox_df.loc[sec_mask, "Max_GEI"] = np.maximum(
+            sandbox_df.loc[sec_mask, "Min_GEI"].astype(float),
+            sandbox_df.loc[sec_mask, "Max_GEI"].astype(float).fillna(0.0) * (1.0 - eff_pct / 100.0),
+        )
+
+        # 3. Anchored Backward Solve (80% intensity / 20% production) when sector CCC override is active
+        if sec in ccc_ov and ccc_ov[sec] is not None:
+            tgt_col = sandbox_df.loc[sec_mask, "Target_GEI"].astype(float).fillna(0.0)
+            mod_col = sandbox_df.loc[sec_mask, "Mode_GEI"].astype(float).fillna(0.0)
+            prd_col = sandbox_df.loc[sec_mask, "Actual_Production"].astype(float).fillna(0.0)
+            curr_net_ccc = float(((tgt_col - mod_col) * prd_col).sum())
+            target_net_ccc = float(ccc_ov[sec])
+            delta_ccc = target_net_ccc - curr_net_ccc
+            tot_prod = float(prd_col.sum())
+
+            if tot_prod > 0 and abs(delta_ccc) > 1.0:
+                # 80% absorbed via intensity shift (clamped physically >= 0.001)
+                d_gei = -(0.80 * delta_ccc) / tot_prod
+                new_mod = np.maximum(0.001, mod_col + d_gei)
+                # Guardrail: clamp single-step intensity swing within +/- 25% of baseline mean
+                if base_gei_mean > 0:
+                    new_mod = np.clip(new_mod, max(0.001, mod_col * 0.75), mod_col * 1.25)
+                sandbox_df.loc[sec_mask, "Mode_GEI"] = new_mod
+                sandbox_df.loc[sec_mask, "Min_GEI"] = np.maximum(0.001, sandbox_df.loc[sec_mask, "Min_GEI"].astype(float) + (new_mod - mod_col))
+                sandbox_df.loc[sec_mask, "Max_GEI"] = np.maximum(new_mod, sandbox_df.loc[sec_mask, "Max_GEI"].astype(float) + (new_mod - mod_col))
+
+                # 20% absorbed via production shift (clamped safely within +/- 15% of CUF-adjusted output)
+                gap_per_t = float(((tgt_col - new_mod) * prd_col).sum())
+                if abs(gap_per_t) > 100.0:
+                    rem_delta = 0.20 * delta_ccc
+                    scale_p = float(np.clip(1.0 + (rem_delta / max(abs(gap_per_t), 1.0)), 0.85, 1.15))
+                    sandbox_df.loc[sec_mask, "Actual_Production"] = prd_col * scale_p
+
+        summary_rows.append({
+            "Sector": sec,
+            "Baseline GEI": round(base_gei_mean, 4),
+            "CUF (%)": round(cuf_pct, 1),
+            "Effort (%)": round(eff_pct, 2),
+            "Formula": f"Trend GEI × (1 - {eff_pct:.2f}%)",
+            "Avg Reduction (tCO₂e/t)": round(gei_red_mean, 4),
+            "CCC Override": f"{float(ccc_ov[sec]):+,.0f}" if (sec in ccc_ov and ccc_ov[sec] is not None) else "Auto",
+        })
+
+    return sandbox_df, pd.DataFrame(summary_rows)
+
+
+def load_simulation_history(path: str = SIM_HISTORY_PATH) -> List[dict]:
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return list(data) if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def save_simulation_snapshot(snapshot: dict, path: str = SIM_HISTORY_PATH, max_keep: int = 200) -> List[dict]:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    hist = load_simulation_history(path)
+    hist.insert(0, snapshot)
+    hist = hist[:max_keep]
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(hist, f, indent=2)
+    except Exception:
+        pass
+    return hist
+
+
+def compute_price_to_market_backward_check(
+    target_price_inr: float,
+    macc_data: dict,
+    sector_emissions: dict,
+    base_df: pd.DataFrame,
+    macc_cost_scale: float = 1.0,
+) -> dict:
+    """
+    Read backward along the aggregate 248-plant MACC curve without mutating plant data.
+    Returns implied abatement potential & net market shift at `target_price_inr`.
+    """
+    from engine.macc_cbam import compute_plant_macc_table
+
+    tot_abate_at_px = 0.0
+    tot_potential = 0.0
+    sec_breakdown = {}
+    if base_df is not None and not base_df.empty and macc_data:
+        for sec, grp in base_df.groupby("Sector"):
+            bem_sec = float((grp["Actual_Production"].fillna(0.0) * grp["Baseline_GEI"].fillna(0.0)).sum())
+            mt = compute_plant_macc_table(str(sec), bem_sec, macc_data, sector_emissions)
+            if mt is not None and not mt.empty:
+                cost_col = "Abatement_Cost_INR_per_tCO2" if "Abatement_Cost_INR_per_tCO2" in mt.columns else mt.columns[-1]
+                pot_col = "Potential_tCO2" if "Potential_tCO2" in mt.columns else mt.columns[1]
+                costs = pd.to_numeric(mt[cost_col], errors="coerce").fillna(99999.0) * float(macc_cost_scale)
+                pots = pd.to_numeric(mt[pot_col], errors="coerce").fillna(0.0)
+                sub_p = float(pots[costs <= float(target_price_inr)].sum())
+                tot_abate_at_px += sub_p
+                tot_potential += float(pots.sum())
+                sec_breakdown[str(sec)] = round(sub_p, 0)
+    return {
+        "target_price_inr": float(target_price_inr),
+        "implied_abatement_tco2": tot_abate_at_px,
+        "total_macc_potential_tco2": tot_potential,
+        "utilization_pct": (tot_abate_at_px / tot_potential * 100.0) if tot_potential > 0 else 0.0,
+        "sector_breakdown": sec_breakdown,
     }
 
 
@@ -683,14 +933,14 @@ def build_ccts_ticker_compact_fig(ticker_data: dict):
         ))
 
     fig.update_layout(
-        title="CCTS Monthly Settlement Trend — Last-Thursday Sessions (Illustrative Preview)",
+        title="2027 CCTS Market Price Trend — Last-Thursday Sessions (Illustrative / Predicted)",
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(248,250,252,0.65)",
-        font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=12),
+        plot_bgcolor="rgba(248,250,252,0.75)",
+        font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=13),
         yaxis=dict(title="Price (₹ / CCC)", gridcolor="rgba(148,163,184,0.22)", tickprefix="₹"),
-        xaxis=dict(title="", showgrid=False),
-        height=310,
-        margin=dict(t=42, b=24, l=50, r=20),
+        xaxis=dict(title="2027 Last-Thursday Trading Dates (DD MMM)", showgrid=False),
+        height=320,
+        margin=dict(t=44, b=36, l=55, r=20),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
     return fig
