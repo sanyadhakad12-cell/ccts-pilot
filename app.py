@@ -2845,7 +2845,7 @@ if _ss("role") == "corp":
     if "corp_sector_ccc_overrides" not in st.session_state:
         st.session_state["corp_sector_ccc_overrides"] = {}
     if "corp_sector_cuf_map" not in st.session_state:
-        st.session_state["corp_sector_cuf_map"] = {s: 65.0 for s in FOUR_CORE_SECTORS}
+        st.session_state["corp_sector_cuf_map"] = {s: 80.0 for s in FOUR_CORE_SECTORS}
 
     # Regulatory Updates in Corporate Sidebar (Single-Column, Newest First, DD MMM, Regulatory Hyperlinks)
     st.sidebar.markdown("---")
@@ -2914,14 +2914,14 @@ if _ss("role") == "corp":
         operating_months_map=op_months_map,
         excluded_regs=excluded_regs_set,
     )
-    # Apply isolated Sector Effort (0-2%, default 1%), Default CUF (65% vs 80% ref), & 0-centered Sector Shift Levers
+    # Apply isolated Sector Effort (0-2%, default 1%), Default CUF (80% = 1.00x baseline), & 0-centered Sector Shift Levers
     sim_market_df, corp_sector_formula_df = apply_sector_market_overrides(
         sim_market_df,
         sector_effort_map=st.session_state["corp_sector_effort_map"],
         sector_cuf_map=st.session_state["corp_sector_cuf_map"],
         sector_ccc_overrides={},
         base_cuf_ref=80.0,
-        default_cuf_pct=65.0,
+        default_cuf_pct=80.0,
         default_effort_pct=1.0,
         sector_shift_pct_map=st.session_state.get("corp_sector_shift_map", {}),
         stress_test_bounds=False,
@@ -3342,7 +3342,7 @@ if _ss("role") == "corp":
         )
 
         if _s1_mode.startswith("Option 1"):
-            st.info("🏷️ **Public-Data Estimate (Pre-Calibration):** Outside-in 4-year BRSR trend + per-sector CCTS effort uplift (`default CUF: 65%`, P10–P90 range across 248 plants).")
+            st.info("🏷️ **Public-Data Estimate (Pre-Calibration):** Outside-in 4-year BRSR trend + per-sector CCTS effort uplift (`default CUF: 80% = 1.00× baseline`, P10–P90 range across 248 plants).")
             st.markdown("##### Your Sector CCTS Effort Lever (`0% – 2%`, Default `1%`) & Transparent Formula")
             _client_secs = sorted([s for s in my_active_plants["Sector"].astype(str).unique().tolist() if s]) if ("Sector" in my_active_plants.columns and not my_active_plants.empty) else ["Cement"]
             _ec_cols = st.columns(max(1, len(_client_secs)))
@@ -3641,7 +3641,7 @@ if _ss("role") == "corp":
                     "company": str(display_comp),
                     "mode": f"Main Flow ({_active_s1_mode.split(':')[0]})",
                     "cycle_year": int(compliance_yr),
-                    "cuf_pct": 65.0,
+                    "cuf_pct": 80.0,
                     "effort_map": dict(st.session_state.get("corp_sector_effort_map", {})),
                     "banking_pct": float(banking_carry_pct),
                     "seller_banking_pct": float(seller_banking_pct),
@@ -5995,7 +5995,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
                 f"{_bwd_res['utilization_pct']:.1f}% of national MACC stack",
             )
 
-        st.markdown("##### Per-Sector CUF (`60%–70%`, Default `65%`), Effort (`0%–2%`) & Deficit ↔ Surplus Lever (`0` = Default)")
+        st.markdown("##### Per-Sector CUF (`60%–90%`, Default `80%`), Effort (`0%–2%`) & Deficit ↔ Surplus Lever (`0` = Default)")
         _mcuf_cols = st.columns(4)
         _myom_cuf_map = {}
         _myom_eff_map = {}
@@ -6003,7 +6003,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
         for _mi, _msec in enumerate(FOUR_CORE_SECTORS):
             with _mcuf_cols[_mi]:
                 st.markdown(f"**{_msec}**")
-                _myom_cuf_map[_msec] = float(st.slider("CUF (%)", 60, 70, 65, step=1, key=f"myom_cuf_{_msec}"))
+                _myom_cuf_map[_msec] = float(st.slider("CUF (%)", 60, 90, 80, step=1, key=f"myom_cuf_{_msec}"))
                 _myom_eff_map[_msec] = float(st.slider("Effort (%)", 0.0, 2.0, 1.0, step=0.25, key=f"myom_eff_{_msec}"))
                 _myom_shift_map[_msec] = float(st.slider(
                     "Deficit ↔ Surplus", -100, 100, 0, step=10,
@@ -6026,7 +6026,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
                     sector_cuf_map=_myom_cuf_map,
                     sector_ccc_overrides={},
                     base_cuf_ref=80.0,
-                    default_cuf_pct=65.0,
+                    default_cuf_pct=80.0,
                     default_effort_pct=1.0,
                     sector_shift_pct_map=_myom_shift_map,
                     stress_test_bounds=bool(_myom_stress_b),

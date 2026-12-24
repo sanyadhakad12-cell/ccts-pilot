@@ -693,7 +693,7 @@ def apply_sector_market_overrides(
     sector_cuf_map: Optional[Dict[str, float]] = None,
     sector_ccc_overrides: Optional[Dict[str, float]] = None,
     base_cuf_ref: float = 80.0,
-    default_cuf_pct: float = 65.0,
+    default_cuf_pct: float = 80.0,
     default_effort_pct: float = 1.0,
     sector_shift_pct_map: Optional[Dict[str, float]] = None,
     stress_test_bounds: bool = False,
