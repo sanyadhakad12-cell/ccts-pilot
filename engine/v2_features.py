@@ -757,7 +757,7 @@ def apply_sector_market_overrides(
                 new_mod = np.maximum(0.001, mod_col + d_gei)
                 # Guardrail: clamp single-step intensity swing within +/- 25% of baseline mean
                 if base_gei_mean > 0:
-                    new_mod = np.clip(new_mod, max(0.001, mod_col * 0.75), mod_col * 1.25)
+                    new_mod = np.clip(new_mod, np.maximum(0.001, mod_col * 0.75), np.maximum(0.001, mod_col * 1.25))
                 sandbox_df.loc[sec_mask, "Mode_GEI"] = new_mod
                 sandbox_df.loc[sec_mask, "Min_GEI"] = np.maximum(0.001, sandbox_df.loc[sec_mask, "Min_GEI"].astype(float) + (new_mod - mod_col))
                 sandbox_df.loc[sec_mask, "Max_GEI"] = np.maximum(new_mod, sandbox_df.loc[sec_mask, "Max_GEI"].astype(float) + (new_mod - mod_col))
