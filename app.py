@@ -3362,7 +3362,7 @@ if _ss("role") == "corp":
                 )
 
             with st.expander("⚖️ Optional: Sector Deficit ↔ Surplus Shift Lever (0 = Default Calculated Baseline)", expanded=False):
-                st.caption("Leave at **`0`** for CLIC's default calculated balance per sector. Slide **left (`-100`)** to push any sector into **Deficit**, or **right (`+100`)** to flip it into **Surplus** (80:20 anchored backward solve on an isolated copy).")
+                st.caption("Leave at **`0`** for CLIC's default calculated balance per sector. Slide **left (`-100`)** to push any sector into **Deficit**, or **right (`+100`)** to flip it into **Surplus** (20:80 anchored backward solve on an isolated copy — 20% GEI / 80% Production).")
                 _sc_cols = st.columns(4)
                 if "corp_sector_shift_map" not in st.session_state:
                     st.session_state["corp_sector_shift_map"] = {s: 0.0 for s in FOUR_CORE_SECTORS}

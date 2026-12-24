@@ -701,7 +701,7 @@ def apply_sector_market_overrides(
     """
     Isolated copy overlay for Sector Effort (0-2%), Sector CUF (60-70%, default 65%),
     and Sector Deficit/Surplus Shift Levers (-100% Deficit <- 0 Default -> +100% Surplus)
-    using an 80:20 anchored backward solve. Never mutates `base_df`.
+    using a 20:80 anchored backward solve (20% GEI intensity / 80% production). Never mutates `base_df`.
     Default realistic annual clamps: ±1% GEI intensity / ±4% production.
     Optional `stress_test_bounds=True` unlocks ±25% GEI / ±15% production.
     """
@@ -765,11 +765,11 @@ def apply_sector_market_overrides(
         active_net_ccc = default_net_ccc
         d_gei_pct = 0.0
         d_prd_pct = 0.0
-        # 3. Anchored Backward Solve (80% intensity / 20% production)
+        # 3. Anchored Backward Solve (20% intensity / 80% production)
         if target_net_ccc is not None:
             delta_ccc = target_net_ccc - default_net_ccc
             if tot_prod > 0 and abs(delta_ccc) > 1.0:
-                d_gei = -(0.80 * delta_ccc) / tot_prod
+                d_gei = -(0.20 * delta_ccc) / tot_prod
                 new_mod = np.maximum(0.001, mod_col + d_gei)
                 if base_gei_mean > 0:
                     new_mod = np.clip(new_mod, np.maximum(0.001, mod_col * gei_lo_m), np.maximum(0.001, mod_col * gei_hi_m))
@@ -782,8 +782,8 @@ def apply_sector_market_overrides(
 
                 gap_per_t = float(((tgt_col - new_mod) * prd_col).sum())
                 if abs(gap_per_t) > 100.0:
-                    rem_delta = 0.20 * delta_ccc
-                    scale_p = float(np.clip(1.0 + (rem_delta / max(abs(gap_per_t), 1.0)), prd_lo_m, prd_hi_m))
+                    rem_delta = 0.80 * delta_ccc
+                    scale_p = float(np.clip(1.0 + (rem_delta / gap_per_t), prd_lo_m, prd_hi_m))
                     sandbox_df.loc[sec_mask, "Actual_Production"] = prd_col * scale_p
                     d_prd_pct = (scale_p - 1.0) * 100.0
                 active_net_ccc = float(((tgt_col - sandbox_df.loc[sec_mask, "Mode_GEI"].astype(float)) * sandbox_df.loc[sec_mask, "Actual_Production"].astype(float)).sum())
