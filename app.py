@@ -2923,6 +2923,7 @@ if _ss("role") == "corp":
         base_cuf_ref=80.0,
         default_cuf_pct=65.0,
         default_effort_pct=1.0,
+        sector_shift_pct_map=st.session_state.get("corp_sector_shift_map", {}),
     )
     my_active_plants = sim_market_df.loc[my_indices].copy()
 
@@ -3359,31 +3360,31 @@ if _ss("role") == "corp":
                     use_container_width=True, hide_index=True,
                 )
 
-            with st.expander("⚖️ Optional: Sector-Wise Market-Level CCC Overrides (80:20 Anchored Backward Solve)", expanded=False):
-                st.caption("Adjust national sector net CCC surplus (`+`) or deficit (`-`) on an isolated copy (`sandbox_df = base_market_df.copy()`). Uses an 80% intensity / 20% production split with physical guardrails; never mutates baseline datasets.")
+            with st.expander("⚖️ Optional: Sector Deficit ↔ Surplus Shift Lever (0 = Default Calculated Baseline)", expanded=False):
+                st.caption("Leave at **`0`** for CLIC's default calculated balance per sector. Slide **left (`-100`)** to push any sector into **Deficit**, or **right (`+100`)** to flip it into **Surplus** (80:20 anchored backward solve on an isolated copy).")
                 _sc_cols = st.columns(4)
-                _new_ccc_ov = dict(st.session_state.get("corp_sector_ccc_overrides", {}))
+                if "corp_sector_shift_map" not in st.session_state:
+                    st.session_state["corp_sector_shift_map"] = {s: 0.0 for s in FOUR_CORE_SECTORS}
+                _new_shift_map = dict(st.session_state.get("corp_sector_shift_map", {}))
                 for _si, _ssec in enumerate(FOUR_CORE_SECTORS):
-                    _prev_sc = _new_ccc_ov.get(_ssec, None)
-                    _val_sc = _sc_cols[_si].text_input(
-                        f"{_ssec} Net CCC",
-                        value="" if _prev_sc is None else f"{float(_prev_sc):.0f}",
-                        placeholder="Auto",
-                        key=f"s1_ccc_ov_{_ssec}_{comp}_{compliance_yr}"
-                    )
-                    if str(_val_sc).strip() == "":
-                        _new_ccc_ov.pop(_ssec, None)
-                    else:
-                        try:
-                            _new_ccc_ov[_ssec] = float(str(_val_sc).replace(",", "").strip())
-                        except ValueError:
-                            pass
+                    _prev_sh = int(round(float(_new_shift_map.get(_ssec, 0.0))))
+                    _def_row = corp_sector_formula_df[corp_sector_formula_df["Sector"] == _ssec] if (corp_sector_formula_df is not None and not corp_sector_formula_df.empty) else pd.DataFrame()
+                    _def_n = float(_def_row["Default Net CCC"].iloc[0]) if (not _def_row.empty and "Default Net CCC" in _def_row.columns) else 0.0
+                    _act_n = float(_def_row["Active Net CCC"].iloc[0]) if (not _def_row.empty and "Active Net CCC" in _def_row.columns) else _def_n
+                    _new_shift_map[_ssec] = float(_sc_cols[_si].slider(
+                        f"{_ssec} Shift", -100, 100, _prev_sh, step=10,
+                        key=f"s1_shift_{_ssec}_{comp}_{compliance_yr}",
+                        help="0 = Default simulated Net CCC. -100 pushes deep Deficit; +100 flips to Surplus."
+                    ))
+                    _sc_cols[_si].caption(f"Base: `{_def_n:+,.0f}` → Now: `{_act_n:+,.0f}` ({'Surplus' if _act_n >= 0 else 'Deficit'})")
                 _ov_b1, _ov_b2 = st.columns(2)
-                if _ov_b1.button("✅ Apply Sector Market CCC Overrides", key=f"s1_ccc_ov_apply_{comp}_{compliance_yr}", use_container_width=True):
-                    st.session_state["corp_sector_ccc_overrides"] = _new_ccc_ov
+                if _ov_b1.button("✅ Apply Sector Shifts", key=f"s1_ccc_ov_apply_{comp}_{compliance_yr}", use_container_width=True):
+                    st.session_state["corp_sector_shift_map"] = _new_shift_map
+                    st.session_state["corp_sector_ccc_overrides"] = {}
                     st.session_state["corp_sim1_sig"] = None
                     st.rerun()
-                if _ov_b2.button("🧹 Clear Sector Overrides (Auto)", key=f"s1_ccc_ov_clr_{comp}_{compliance_yr}", use_container_width=True):
+                if _ov_b2.button("🧹 Reset All Shifts to 0 (Default)", key=f"s1_ccc_ov_clr_{comp}_{compliance_yr}", use_container_width=True):
+                    st.session_state["corp_sector_shift_map"] = {s: 0.0 for s in FOUR_CORE_SECTORS}
                     st.session_state["corp_sector_ccc_overrides"] = {}
                     st.session_state["corp_sim1_sig"] = None
                     st.rerun()
@@ -5993,22 +5994,21 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
                 f"{_bwd_res['utilization_pct']:.1f}% of national MACC stack",
             )
 
-        st.markdown("##### Per-Sector CUF (`60%–70%`, Default `65%`), Effort (`0%–2%`) & Market CCC Overrides")
+        st.markdown("##### Per-Sector CUF (`60%–70%`, Default `65%`), Effort (`0%–2%`) & Deficit ↔ Surplus Lever (`0` = Default)")
         _mcuf_cols = st.columns(4)
         _myom_cuf_map = {}
         _myom_eff_map = {}
-        _myom_ccc_ov = {}
+        _myom_shift_map = {}
         for _mi, _msec in enumerate(FOUR_CORE_SECTORS):
             with _mcuf_cols[_mi]:
                 st.markdown(f"**{_msec}**")
                 _myom_cuf_map[_msec] = float(st.slider("CUF (%)", 60, 70, 65, step=1, key=f"myom_cuf_{_msec}"))
                 _myom_eff_map[_msec] = float(st.slider("Effort (%)", 0.0, 2.0, 1.0, step=0.25, key=f"myom_eff_{_msec}"))
-                _m_ov_txt = st.text_input("Net CCC Override", value="", placeholder="Auto", key=f"myom_ccc_{_msec}")
-                if str(_m_ov_txt).strip():
-                    try:
-                        _myom_ccc_ov[_msec] = float(str(_m_ov_txt).replace(",", "").strip())
-                    except ValueError:
-                        pass
+                _myom_shift_map[_msec] = float(st.slider(
+                    "Deficit ↔ Surplus", -100, 100, 0, step=10,
+                    key=f"myom_shift_{_msec}",
+                    help="0 = Default simulated Net CCC. Slide left (-100) for Deficit, right (+100) for Surplus."
+                ))
 
         if st.button("🚀 Run Custom Market Sandbox (Isolated — Main Model Unchanged)", type="primary", use_container_width=True, key="btn_run_myom"):
             with st.spinner("Running isolated custom market simulation…"):
@@ -6016,10 +6016,11 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
                     all_plants,
                     sector_effort_map=_myom_eff_map,
                     sector_cuf_map=_myom_cuf_map,
-                    sector_ccc_overrides=_myom_ccc_ov,
+                    sector_ccc_overrides={},
                     base_cuf_ref=80.0,
                     default_cuf_pct=65.0,
                     default_effort_pct=1.0,
+                    sector_shift_pct_map=_myom_shift_map,
                 )
                 _sbx_res, _sbx_sum, _ = _cached_run_ccc_mc(_sbx_df, N_CCC_SIM, SEED)
                 _bf_s = max(0.0, 1.0 - float(_myom_bank) / 100.0)
@@ -6057,7 +6058,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
                     "banking_pct": float(_myom_bank),
                     "seller_banking_pct": 0.0,
                     "price_band": f"₹{_myom_floor:,.0f}–₹{_myom_cap:,.0f}",
-                    "sector_ccc_overrides": dict(_myom_ccc_ov),
+                    "sector_ccc_overrides": dict(_myom_shift_map),
                     "mcp_p10": round(float(_sbx_ps.get("p10", _sbx_emcp)), 0),
                     "mcp_p50": round(float(_sbx_ps.get("p50", _sbx_emcp)), 0),
                     "mcp_expected": round(_sbx_emcp, 0),
