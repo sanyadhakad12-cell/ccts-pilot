@@ -2841,7 +2841,7 @@ if _ss("role") == "corp":
     cuf_shock_val = 0
     policy_uplift_pct = 0.0
     if "corp_sector_effort_map" not in st.session_state:
-        st.session_state["corp_sector_effort_map"] = {s: 1.0 for s in FOUR_CORE_SECTORS}
+        st.session_state["corp_sector_effort_map"] = {s: 0.0 for s in FOUR_CORE_SECTORS}
     if "corp_sector_ccc_overrides" not in st.session_state:
         st.session_state["corp_sector_ccc_overrides"] = {}
     if "corp_sector_cuf_map" not in st.session_state:
@@ -2914,7 +2914,7 @@ if _ss("role") == "corp":
         operating_months_map=op_months_map,
         excluded_regs=excluded_regs_set,
     )
-    # Apply isolated Sector Effort (0-2%, default 1%), Default CUF (80% = 1.00x baseline), & 0-centered Sector Shift Levers
+    # Apply isolated Sector Effort (0-2%, default 0% = pure Excel), Original Excel CUF (1.00x), & 0-centered Sector Shift Levers
     sim_market_df, corp_sector_formula_df = apply_sector_market_overrides(
         sim_market_df,
         sector_effort_map=st.session_state["corp_sector_effort_map"],
@@ -2922,7 +2922,7 @@ if _ss("role") == "corp":
         sector_ccc_overrides={},
         base_cuf_ref=80.0,
         default_cuf_pct=80.0,
-        default_effort_pct=1.0,
+        default_effort_pct=0.0,
         sector_shift_pct_map=st.session_state.get("corp_sector_shift_map", {}),
         stress_test_bounds=False,
     )
@@ -3343,12 +3343,12 @@ if _ss("role") == "corp":
 
         if _s1_mode.startswith("Option 1"):
             st.info("🏷️ **Public-Data Estimate (Pre-Calibration):** Outside-in 4-year BRSR trend + per-sector CCTS effort uplift (`default CUF: 80% = 1.00× baseline`, P10–P90 range across 248 plants).")
-            st.markdown("##### Your Sector CCTS Effort Lever (`0% – 2%`, Default `1%`) & Transparent Formula")
+            st.markdown("##### Your Sector CCTS Effort Lever (`0% – 2%`, Default `0%` = Pure Excel) & Transparent Formula")
             _client_secs = sorted([s for s in my_active_plants["Sector"].astype(str).unique().tolist() if s]) if ("Sector" in my_active_plants.columns and not my_active_plants.empty) else ["Cement"]
             _ec_cols = st.columns(max(1, len(_client_secs)))
             _new_eff_map = dict(st.session_state["corp_sector_effort_map"])
             for _ei, _esec in enumerate(_client_secs):
-                _cur_ev = float(_new_eff_map.get(_esec, 1.0))
+                _cur_ev = float(_new_eff_map.get(_esec, 0.0))
                 _new_eff_map[_esec] = float(_ec_cols[_ei].slider(
                     f"{_esec} Effort (%)", 0.0, 2.0, _cur_ev, step=0.25,
                     key=f"s1_eff_{_esec}_{comp}_{compliance_yr}"
@@ -3396,7 +3396,7 @@ if _ss("role") == "corp":
                     opt3_ov.pop(str(_r1["Reg_Number"]), None)
                 st.session_state[ov_storage_key] = user_ov
                 st.session_state[opt3_storage_key] = opt3_ov
-                st.session_state["corp_sector_effort_map"] = {s: 1.0 for s in FOUR_CORE_SECTORS}
+                st.session_state["corp_sector_effort_map"] = {s: 0.0 for s in FOUR_CORE_SECTORS}
                 st.session_state["corp_sector_ccc_overrides"] = {}
                 st.session_state[grid_ver_key] += 1
                 st.rerun()
@@ -6004,7 +6004,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
             with _mcuf_cols[_mi]:
                 st.markdown(f"**{_msec}**")
                 _myom_cuf_map[_msec] = float(st.slider("CUF (%)", 60, 90, 80, step=1, key=f"myom_cuf_{_msec}"))
-                _myom_eff_map[_msec] = float(st.slider("Effort (%)", 0.0, 2.0, 1.0, step=0.25, key=f"myom_eff_{_msec}"))
+                _myom_eff_map[_msec] = float(st.slider("Effort (%)", 0.0, 2.0, 0.0, step=0.25, key=f"myom_eff_{_msec}"))
                 _myom_shift_map[_msec] = float(st.slider(
                     "Deficit ↔ Surplus", -100, 100, 0, step=10,
                     key=f"myom_shift_{_msec}",
@@ -6027,7 +6027,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
                     sector_ccc_overrides={},
                     base_cuf_ref=80.0,
                     default_cuf_pct=80.0,
-                    default_effort_pct=1.0,
+                    default_effort_pct=0.0,
                     sector_shift_pct_map=_myom_shift_map,
                     stress_test_bounds=bool(_myom_stress_b),
                 )
