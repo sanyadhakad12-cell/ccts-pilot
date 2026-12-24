@@ -729,11 +729,12 @@ def apply_sector_market_overrides(
         eff_pct = float(np.clip(eff_map.get(sec, default_effort_pct), 0.0, 2.0))
         shift_pct = float(np.clip(shift_map.get(sec, 0.0), -100.0, 100.0))
 
-        # 1. CUF scaling relative to 80% Excel reference
-        cuf_factor = cuf_pct / float(base_cuf_ref)
-        sandbox_df.loc[sec_mask, "Actual_Production"] = (
-            sandbox_df.loc[sec_mask, "Actual_Production"].astype(float).fillna(0.0) * cuf_factor
-        )
+        # 1. CUF scaling ONLY when explicitly changed from Excel baseline (base_cuf_ref = 1.00x untouched)
+        if abs(cuf_pct - float(base_cuf_ref)) > 1e-6:
+            cuf_factor = cuf_pct / float(base_cuf_ref)
+            sandbox_df.loc[sec_mask, "Actual_Production"] = (
+                sandbox_df.loc[sec_mask, "Actual_Production"].astype(float).fillna(0.0) * cuf_factor
+            )
 
         # 2. Sector Effort % applied transparently: Projected GEI = Historical Trend GEI * (1 - Effort %)
         base_gei_mean = float(sandbox_df.loc[sec_mask, "Baseline_GEI"].astype(float).fillna(0.0).mean())
