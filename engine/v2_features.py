@@ -696,13 +696,14 @@ def apply_sector_market_overrides(
     default_cuf_pct: float = 65.0,
     default_effort_pct: float = 1.0,
     sector_shift_pct_map: Optional[Dict[str, float]] = None,
+    stress_test_bounds: bool = False,
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
     """
     Isolated copy overlay for Sector Effort (0-2%), Sector CUF (60-70%, default 65%),
     and Sector Deficit/Surplus Shift Levers (-100% Deficit <- 0 Default -> +100% Surplus)
-    or absolute Sector-Wise CCC Overrides using an 80:20 anchored backward solve.
-    Never mutates `base_df`.
-    Returns (sandbox_df, transparency_table_df).
+    using an 80:20 anchored backward solve. Never mutates `base_df`.
+    Default realistic annual clamps: ±1% GEI intensity / ±4% production.
+    Optional `stress_test_bounds=True` unlocks ±25% GEI / ±15% production.
     """
     sandbox_df = base_df.copy()
     if "Sector" not in sandbox_df.columns:
@@ -714,6 +715,9 @@ def apply_sector_market_overrides(
     cuf_map = sector_cuf_map or {}
     ccc_ov = sector_ccc_overrides or {}
     shift_map = sector_shift_pct_map or {}
+
+    gei_lo_m, gei_hi_m = (0.75, 1.25) if stress_test_bounds else (0.99, 1.01)
+    prd_lo_m, prd_hi_m = (0.85, 1.15) if stress_test_bounds else (0.96, 1.04)
 
     summary_rows = []
     for sec in sorted(sandbox_df["Sector"].astype(str).unique().tolist()):
@@ -751,36 +755,37 @@ def apply_sector_market_overrides(
         default_net_ccc = float(((tgt_col - mod_col) * prd_col).sum())
         tot_prod = float(prd_col.sum())
 
-        # Determine target Net CCC from either shift lever (-100..+100) or explicit override
         target_net_ccc = None
         if abs(shift_pct) > 1e-6:
-            # Guaranteed big enough to flip ANY sector between Deficit and Surplus
             swing = max(abs(default_net_ccc) * 2.0, tot_prod * max(base_gei_mean, 0.01) * 0.05, 500_000.0)
             target_net_ccc = default_net_ccc + (shift_pct / 100.0) * swing
         elif sec in ccc_ov and ccc_ov[sec] is not None:
             target_net_ccc = float(ccc_ov[sec])
 
         active_net_ccc = default_net_ccc
-        # 3. Anchored Backward Solve (80% intensity / 20% production) when shift lever or override is active
+        d_gei_pct = 0.0
+        d_prd_pct = 0.0
+        # 3. Anchored Backward Solve (80% intensity / 20% production)
         if target_net_ccc is not None:
             delta_ccc = target_net_ccc - default_net_ccc
             if tot_prod > 0 and abs(delta_ccc) > 1.0:
-                # 80% absorbed via intensity shift (clamped physically >= 0.001)
                 d_gei = -(0.80 * delta_ccc) / tot_prod
                 new_mod = np.maximum(0.001, mod_col + d_gei)
-                # Guardrail: clamp single-step intensity swing within +/- 25%
                 if base_gei_mean > 0:
-                    new_mod = np.clip(new_mod, np.maximum(0.001, mod_col * 0.75), np.maximum(0.001, mod_col * 1.25))
+                    new_mod = np.clip(new_mod, np.maximum(0.001, mod_col * gei_lo_m), np.maximum(0.001, mod_col * gei_hi_m))
                 sandbox_df.loc[sec_mask, "Mode_GEI"] = new_mod
                 sandbox_df.loc[sec_mask, "Min_GEI"] = np.maximum(0.001, sandbox_df.loc[sec_mask, "Min_GEI"].astype(float) + (new_mod - mod_col))
                 sandbox_df.loc[sec_mask, "Max_GEI"] = np.maximum(new_mod, sandbox_df.loc[sec_mask, "Max_GEI"].astype(float) + (new_mod - mod_col))
+                mod_mean_0 = float(mod_col.mean())
+                if mod_mean_0 > 0:
+                    d_gei_pct = ((float(new_mod.mean()) - mod_mean_0) / mod_mean_0) * 100.0
 
-                # 20% absorbed via production shift (clamped safely within +/- 15% of CUF-adjusted output)
                 gap_per_t = float(((tgt_col - new_mod) * prd_col).sum())
                 if abs(gap_per_t) > 100.0:
                     rem_delta = 0.20 * delta_ccc
-                    scale_p = float(np.clip(1.0 + (rem_delta / max(abs(gap_per_t), 1.0)), 0.85, 1.15))
+                    scale_p = float(np.clip(1.0 + (rem_delta / max(abs(gap_per_t), 1.0)), prd_lo_m, prd_hi_m))
                     sandbox_df.loc[sec_mask, "Actual_Production"] = prd_col * scale_p
+                    d_prd_pct = (scale_p - 1.0) * 100.0
                 active_net_ccc = float(((tgt_col - sandbox_df.loc[sec_mask, "Mode_GEI"].astype(float)) * sandbox_df.loc[sec_mask, "Actual_Production"].astype(float)).sum())
 
         summary_rows.append({
@@ -793,6 +798,8 @@ def apply_sector_market_overrides(
             "Default Net CCC": round(default_net_ccc, 0),
             "Shift (%)": round(shift_pct, 0),
             "Active Net CCC": round(active_net_ccc, 0),
+            "Delta GEI (%)": round(d_gei_pct, 2),
+            "Delta Output (%)": round(d_prd_pct, 2),
             "Status": "Surplus (+)" if active_net_ccc >= 0 else "Deficit (-)",
         })
 

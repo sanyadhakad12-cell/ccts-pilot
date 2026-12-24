@@ -2914,16 +2914,17 @@ if _ss("role") == "corp":
         operating_months_map=op_months_map,
         excluded_regs=excluded_regs_set,
     )
-    # Apply isolated Sector Effort (0-2%, default 1%), Default CUF (65% vs 80% ref), & optional 80:20 Sector CCC Overrides
+    # Apply isolated Sector Effort (0-2%, default 1%), Default CUF (65% vs 80% ref), & 0-centered Sector Shift Levers
     sim_market_df, corp_sector_formula_df = apply_sector_market_overrides(
         sim_market_df,
         sector_effort_map=st.session_state["corp_sector_effort_map"],
         sector_cuf_map=st.session_state["corp_sector_cuf_map"],
-        sector_ccc_overrides=st.session_state["corp_sector_ccc_overrides"],
+        sector_ccc_overrides={},
         base_cuf_ref=80.0,
         default_cuf_pct=65.0,
         default_effort_pct=1.0,
         sector_shift_pct_map=st.session_state.get("corp_sector_shift_map", {}),
+        stress_test_bounds=False,
     )
     my_active_plants = sim_market_df.loc[my_indices].copy()
 
@@ -3376,7 +3377,7 @@ if _ss("role") == "corp":
                         key=f"s1_shift_{_ssec}_{comp}_{compliance_yr}",
                         help="0 = Default simulated Net CCC. -100 pushes deep Deficit; +100 flips to Surplus."
                     ))
-                    _sc_cols[_si].caption(f"Base: `{_def_n:+,.0f}` → Now: `{_act_n:+,.0f}` ({'Surplus' if _act_n >= 0 else 'Deficit'})")
+                    _sc_cols[_si].caption(f"Default: `{_def_n:+,.0f}` → Adjusted: `{_act_n:+,.0f}` ({'Surplus' if _act_n >= 0 else 'Deficit'})")
                 _ov_b1, _ov_b2 = st.columns(2)
                 if _ov_b1.button("✅ Apply Sector Shifts", key=f"s1_ccc_ov_apply_{comp}_{compliance_yr}", use_container_width=True):
                     st.session_state["corp_sector_shift_map"] = _new_shift_map
@@ -6010,6 +6011,13 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
                     help="0 = Default simulated Net CCC. Slide left (-100) for Deficit, right (+100) for Surplus."
                 ))
 
+        _myom_stress_b = st.checkbox(
+            "🔓 Extreme Stress-Test Bounds (Unlocks ±25% Intensity / ±15% Output instead of realistic ±1% / ±4%)",
+            value=False, key="myom_stress_bounds",
+        )
+        if _myom_stress_b:
+            st.warning("⚠️ **Stress Test Mode Active:** Bounds unlocked beyond typical 1-year engineering limits.")
+
         if st.button("🚀 Run Custom Market Sandbox (Isolated — Main Model Unchanged)", type="primary", use_container_width=True, key="btn_run_myom"):
             with st.spinner("Running isolated custom market simulation…"):
                 _sbx_df, _sbx_tbl = apply_sector_market_overrides(
@@ -6021,6 +6029,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
                     default_cuf_pct=65.0,
                     default_effort_pct=1.0,
                     sector_shift_pct_map=_myom_shift_map,
+                    stress_test_bounds=bool(_myom_stress_b),
                 )
                 _sbx_res, _sbx_sum, _ = _cached_run_ccc_mc(_sbx_df, N_CCC_SIM, SEED)
                 _bf_s = max(0.0, 1.0 - float(_myom_bank) / 100.0)
