@@ -1984,8 +1984,8 @@ def generate_commercial_advisory_pdf(
         ax_p3_note.axis('off')
         ax_p3_note.add_patch(patches.Rectangle((0, 0), 1, 1, facecolor='#f0fdf4', edgecolor='#a7f3d0', linewidth=1.0))
         readout_txt = (
-            f"Executive Market Readout: Across 5,000 simulated double-auctions, fair credit price averages "
-            f"₹{emcp:,.0f}/CCC (50/50 midpoint: ₹{p50_val:,.0f}). Treasuries should provision at the 90% Safe Ceiling (₹{p90_val:,.0f}/CCC)."
+            f"Executive Market Readout: Across 5,000 simulated double-auctions, the median clearing price (P50) is "
+            f"₹{p50_val:,.0f}/CCC. Treasuries should provision at the 90% Safe Ceiling (₹{p90_val:,.0f}/CCC)."
         )
         ax_p3_note.text(0.018, 0.50, textwrap.fill(readout_txt, width=96), color='#064e3b', fontsize=7.2, fontweight='bold', va='center')
 
@@ -1997,7 +1997,7 @@ def generate_commercial_advisory_pdf(
             ax_mo.plot(curves_data["Avg_Demand"], curves_data["Price_Tick_INR"], color='#0284c7', label='Aggregate Buy Demand', linewidth=2.0)
             ax_mo.plot(curves_data["Avg_Supply"], curves_data["Price_Tick_INR"], color='#e11d48', label='Aggregate Sell Supply', linewidth=2.0)
             if price_sum:
-                vol_pt = price_sum.get("avg_cleared_volume", 0.0); ax_mo.scatter([vol_pt], [emcp], color='#059669', s=75, zorder=5, label=f'Expected MCP: ₹{emcp:.0f}')
+                vol_pt = price_sum.get("avg_cleared_volume", 0.0); ax_mo.scatter([vol_pt], [p50_val], color='#059669', s=75, zorder=5, label=f'Median Price (P50): ₹{p50_val:.0f}')
             ax_mo.set_title("1. Supply vs. Demand Intersection (Merit-Order Equilibrium)", color='#064e3b', fontsize=8.8, fontweight='bold', pad=6)
             ax_mo.set_xlabel("Market Volume (CCCs)", fontsize=7.5); ax_mo.set_ylabel("Price (INR)", fontsize=7.5)
             ax_mo.tick_params(labelsize=7.2)
@@ -2009,7 +2009,7 @@ def generate_commercial_advisory_pdf(
         for spine in ["bottom", "left"]: ax_pr.spines[spine].set_color('#cbd5e1')
         if price_tick is not None and not price_tick.empty:
             ax_pr.bar(price_tick["Price_Tick_INR"], price_tick["Assigned_Probability"] * 100, color='#047857', alpha=0.85, width=18, label='Clearing Probability (%)')
-            ax_pr.axvline(emcp, color='#0284c7', linestyle='--', linewidth=1.5, label=f'Expected MCP ₹{emcp:.0f}')
+            ax_pr.axvline(p50_val, color='#0284c7', linestyle='--', linewidth=1.5, label=f'Median (P50) ₹{p50_val:.0f}')
             ax_pr.axvline(p90_val, color='#dc2626', linestyle=':', linewidth=1.5, label=f'90% Safe Ceiling ₹{p90_val:.0f}')
             ax_pr.set_title("2. Where Market Prices Cluster Most Often (5,000 Sessions)", color='#064e3b', fontsize=8.8, fontweight='bold', pad=6)
             ax_pr.set_xlabel("Price Tick (INR/CCC)", fontsize=7.5); ax_pr.set_ylabel("Likelihood (%)", fontsize=7.5)
@@ -2330,7 +2330,9 @@ if _ss("role") is None:
 
     # climactio.in Branded Top Utility Bar + White Navbar + Dark-Navy Hero Banner
     st.markdown("""<style>
-    .clim-top-strip { background: linear-gradient(90deg, #065f46, #047857); color: #ffffff; padding: 9px 24px; border-radius: 10px 10px 0 0; font-size: 13px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .clim-top-strip { background: linear-gradient(90deg, #065f46, #047857) !important; color: #ffffff !important; padding: 11px 24px; border-radius: 10px 10px 0 0; font-size: 14px !important; font-weight: 600 !important; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .clim-top-strip span, .clim-top-strip div { color: #ffffff !important; }
+    .clim-top-strip strong, .clim-top-strip b { color: #6ee7b7 !important; font-weight: 800 !important; }
     .clim-navbar { background: #ffffff; border: 1.5px solid #cbd5e1; border-top: none; border-radius: 0 0 12px 12px; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); }
     .clim-hero-dark { background: radial-gradient(circle at 75% 40%, #0f3a4a 0%, #071426 65%, #040b16 100%); color: #ffffff; padding: 40px 36px; border-radius: 14px; margin: 12px 0 22px 0; border: 1px solid #1e293b; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14); }
     </style>""", unsafe_allow_html=True)
@@ -2441,26 +2443,37 @@ Supporting India’s 2030 NDC target (<strong>45% GDP emissions intensity cut</s
 
         _pub_tab = st.session_state["pub_nav_tab"]
         if _pub_tab == "Market & Updates":
+            st.markdown(render_ccts_ticker_strip_html(_pub_tk), unsafe_allow_html=True)
             st.plotly_chart(build_ccts_ticker_compact_fig(_pub_tk), use_container_width=True)
-            st.markdown("""<div style="background:linear-gradient(135deg,#ffffff 0%,#f0fdf4 100%); border:1.5px solid #a7f3d0; border-left:5px solid #047857; border-radius:12px; padding:18px 22px; margin:8px 0 18px 0; box-shadow:0 3px 12px rgba(4,120,87,0.06);">
-<div style="font-size:12.5px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:4px;">INDIA'S NATIONAL CARBON MARKET • OVERVIEW</div>
-<div style="font-size:21px; font-weight:900; color:#0f172a; margin-bottom:8px;">What is India’s Carbon Credit Trading Scheme (CCTS)?</div>
-<ul style="font-size:15px; color:#0f172a; line-height:1.7; margin:0; padding-left:20px;">
+            st.markdown("""<div style="background:linear-gradient(135deg,#ffffff 0%,#f0fdf4 100%); border:1.5px solid #a7f3d0; border-left:5px solid #047857; border-radius:12px; padding:22px 26px; margin:10px 0 20px 0; box-shadow:0 3px 12px rgba(4,120,87,0.06);">
+<div style="font-size:13.5px; font-weight:800; color:#047857; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px;">INDIA'S NATIONAL CARBON MARKET • OVERVIEW</div>
+<div style="font-size:23px; font-weight:900; color:#0f172a; margin-bottom:10px;">What is India’s Carbon Credit Trading Scheme (CCTS)?</div>
+<ul style="font-size:16px; color:#0f172a; line-height:1.78; margin:0; padding-left:22px;">
 <li><strong>What &amp; When:</strong> Flagship framework for the <strong>Indian Carbon Market (ICM)</strong> — enacted via the <strong>Energy Conservation (Amendment) Act, 2022</strong>, notified in <strong>Jun 2023</strong>, detailed rules in <strong>Jul 2024</strong>.</li>
 <li><strong>Why:</strong> Transitions legacy PAT into a binding GHG compliance market supporting India’s 2030 NDC (<strong>45% GDP emissions-intensity cut</strong> vs. 2005).</li>
 <li><strong>How It Works:</strong> Plant-level <strong>GEI targets (tCO₂e/t)</strong> with <strong>1 CCC = 1 tCO₂e</strong> — beat target to earn bankable/tradable CCCs; miss target to buy CCCs or pay <strong>2× Environmental Compensation</strong>.</li>
 </ul>
 </div>""", unsafe_allow_html=True)
             if _pub_news_mq:
-                st.markdown("#### Latest Regulatory Updates")
+                st.markdown("### 📢 Regulatory Updates (Newest First)")
+                _last_phase = None
                 for _rn in _pub_news_mq:
-                    _rd_lbl = format_dd_mmm(_rn.get("date", ""))
+                    _ph = str(_rn.get("phase", "")).strip()
+                    if _ph and _ph != _last_phase:
+                        st.markdown(f"<div style='font-size:15.5px; font-weight:800; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:8px 14px; margin:14px 0 8px 0;'>{_ph}</div>", unsafe_allow_html=True)
+                        _last_phase = _ph
+                    _rd_lbl = str(_rn.get("date_display") or format_dd_mmm(_rn.get("date", "")))
                     _rt_lbl = str(_rn.get("title", ""))
                     _rs_lbl = str(_rn.get("summary", ""))
-                    _r_url = str(_rn.get("url", "")).strip() if _rn.get("is_regulatory", True) else ""
-                    _link_html = f' <a href="{_r_url}" target="_blank" style="color:#047857; font-weight:700; text-decoration:underline;">Source ↗</a>' if _r_url else ""
-                    st.markdown(f"""<div style="background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid #047857; border-radius:8px; padding:11px 16px; margin-bottom:8px; font-size:14.5px; color:#0f172a; line-height:1.55;">
-<strong>{_rd_lbl}</strong> &nbsp;•&nbsp; <strong>{_rt_lbl}</strong>: {_rs_lbl}{_link_html}
+                    _links = []
+                    if str(_rn.get("url", "")).strip():
+                        _links.append(f'<a href="{str(_rn["url"]).strip()}" target="_blank" style="color:#047857; font-weight:800; text-decoration:underline;">{str(_rn.get("link_label") or "Source ↗")}</a>')
+                    if str(_rn.get("url2", "")).strip():
+                        _links.append(f'<a href="{str(_rn["url2"]).strip()}" target="_blank" style="color:#0284c7; font-weight:800; text-decoration:underline;">{str(_rn.get("link2_label") or "Reference ↗")}</a>')
+                    _link_html = (" &nbsp;|&nbsp; " + " &nbsp;•&nbsp; ".join(_links)) if _links else ""
+                    st.markdown(f"""<div style="background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid #047857; border-radius:8px; padding:13px 18px; margin-bottom:10px; font-size:15.5px; color:#0f172a; line-height:1.6;">
+<strong style="color:#047857;">{_rd_lbl}</strong> &nbsp;•&nbsp; <strong>{_rt_lbl}</strong><br>
+<span style="color:#1e293b; font-size:15px;">{_rs_lbl}</span>{_link_html}
 </div>""", unsafe_allow_html=True)
             if True:
                 st.markdown("#### 1. CCTS Rollout Timeline & Current Status *(As of December 2026)*")
@@ -2719,6 +2732,7 @@ if _ss("role") == "corp":
         render_marquee_ticker_html(_corp_tk_data, DEFAULT_PRICE_FLOOR, DEFAULT_PRICE_CAP, _live_mcp_hdr, _corp_reg_hl),
         unsafe_allow_html=True,
     )
+    st.markdown(render_ccts_ticker_strip_html(_corp_tk_data), unsafe_allow_html=True)
 
     from engine.data_pipeline import load_main_sheet_from_excel, add_sector_column, apply_sidebar_adjustments
     from engine.macc_cbam import load_macc, get_sector_emissions_mtco2, compute_plant_macc_table, get_marginal_abatement_cap, compute_cbam_liability
@@ -3613,9 +3627,9 @@ if _ss("role") == "corp":
 </div>""", unsafe_allow_html=True)
             w2.markdown(f"""<div style="{_k_style}">
 <div style="font-size:12.5px; font-weight:800; color:#475569; text-transform:uppercase;">Market Clearing Price</div>
-<div style="font-size:23px; font-weight:900; color:#047857; margin-top:8px;">P50: <span style="background:#ecfdf5; padding:2px 8px; border-radius:6px;">₹{_p50_w:,.0f}</span></div>
-<div style="font-size:13.5px; font-weight:700; color:#334155; margin-top:8px;">P10: ₹{_p10_w:,.0f} &nbsp;|&nbsp; P90: ₹{_p90_w:,.0f}</div>
-<div style="font-size:13px; font-weight:600; color:#0284c7; margin-top:4px;">Expected MCP: ₹{_emcp_w:,.0f}/CCC</div>
+<div style="font-size:24px; font-weight:900; color:#047857; margin-top:8px;">P50: <span style="background:#ecfdf5; padding:2px 8px; border-radius:6px;">₹{_p50_w:,.0f}</span></div>
+<div style="font-size:14px; font-weight:700; color:#334155; margin-top:8px;">P10: ₹{_p10_w:,.0f} &nbsp;|&nbsp; P90: ₹{_p90_w:,.0f}</div>
+<div style="font-size:13px; font-weight:600; color:#0284c7; margin-top:4px;">Median Clearing Price (P50)</div>
 </div>""", unsafe_allow_html=True)
             w3.markdown(f"""<div style="{_k_style}">
 <div style="font-size:12.5px; font-weight:800; color:#475569; text-transform:uppercase;">Financial Exposure</div>
@@ -3660,7 +3674,7 @@ if _ss("role") == "corp":
                 fig_w = go.Figure()
                 fig_w.add_trace(go.Scatter(x=corp_curves_df["Price_Tick_INR"], y=corp_curves_df["Avg_Demand"], mode="lines", name="Market Buy Demand", line=dict(color="#0284c7", width=3)))
                 fig_w.add_trace(go.Scatter(x=corp_curves_df["Price_Tick_INR"], y=corp_curves_df["Avg_Supply"], mode="lines", name="Market Sell Supply", line=dict(color="#dc2626", width=3)))
-                fig_w.add_vline(x=_emcp_w, line=dict(color="#059669", width=2, dash="dash"), annotation_text=f"Expected MCP ₹{_emcp_w:,.0f}")
+                fig_w.add_vline(x=_p50_w, line=dict(color="#059669", width=2, dash="dash"), annotation_text=f"Median (P50) ₹{_p50_w:,.0f}")
                 fig_w.add_vline(x=_p90_w, line=dict(color="#b91c1c", width=1.5, dash="dot"), annotation_text=f"P90 ₹{_p90_w:,.0f}")
                 fig_w.update_layout(title="National CCC Supply vs. Demand Equilibrium", xaxis_title="Price (₹/CCC)", yaxis_title="Volume (CCCs)", template=get_plotly_template(), height=360, margin=dict(t=40, b=25))
                 st.plotly_chart(fig_w, use_container_width=True)
@@ -3766,7 +3780,7 @@ if _ss("role") == "corp":
                     _fig_mp_u = make_subplots(specs=[[{"secondary_y": True}]])
                     _fig_mp_u.add_trace(go.Bar(x=corp_price_tick_df["Price_Tick_INR"], y=corp_price_tick_df["Assigned_Probability"] * 100, name="Likelihood (%)", marker_color="#0284c7"), secondary_y=False)
                     _fig_mp_u.add_trace(go.Scatter(x=corp_price_tick_df["Price_Tick_INR"], y=corp_price_tick_df["Avg_Cleared_Volume"], mode="lines+markers", name="Volume Traded", line=dict(color="#f59e0b", width=3)), secondary_y=True)
-                    _fig_mp_u.add_vline(x=_emcp_w, line=dict(color="#059669", width=2, dash="dash"), annotation_text=f"Expected ₹{_emcp_w:,.0f}")
+                    _fig_mp_u.add_vline(x=_p50_w, line=dict(color="#059669", width=2, dash="dash"), annotation_text=f"Median (P50) ₹{_p50_w:,.0f}")
                     _fig_mp_u.add_vline(x=_p90_w, line=dict(color="#dc2626", width=2, dash="dot"), annotation_text=f"90% Ceiling ₹{_p90_w:,.0f}")
                     _fig_mp_u.update_layout(template=get_plotly_template(), height=320, margin=dict(t=20, b=25))
                     st.plotly_chart(_fig_mp_u, use_container_width=True)
@@ -5926,7 +5940,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
                     "Banking %": h.get("banking_pct", 0.0),
                     "Price Band": h.get("price_band", "₹600–₹1,600"),
                     "MCP P10–P90 (₹)": f"₹{float(h.get('mcp_p10',0)):,.0f} – ₹{float(h.get('mcp_p90',0)):,.0f}",
-                    "MCP Expected (₹)": float(h.get("mcp_expected", 0)),
+                    "Median Price P50 (₹)": float(h.get("mcp_p50", h.get("mcp_expected", 0))),
                     "Net CCC (P50)": float(h.get("net_ccc_p50", 0)),
                     "Cashflow (₹ Cr)": float(h.get("cashflow_expected_cr", 0)),
                 }
@@ -5935,7 +5949,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
             st.dataframe(
                 _h_df.style.format({
                     "CUF %": "{:.1f}%", "Banking %": "{:.0f}%",
-                    "MCP Expected (₹)": "₹{:,.0f}", "Net CCC (P50)": "{:+,.0f}", "Cashflow (₹ Cr)": "₹{:+,.2f} Cr",
+                    "Median Price P50 (₹)": "₹{:,.0f}", "Net CCC (P50)": "{:+,.0f}", "Cashflow (₹ Cr)": "₹{:+,.2f} Cr",
                 }),
                 use_container_width=True, hide_index=True,
             )
@@ -6080,7 +6094,7 @@ Instead of requesting speculative 2027–2029 technology mixes from operating te
             _mr = st.session_state["myom_last_result"]
             _mps = _mr["ps"]
             mc1, mc2, mc3, mc4 = st.columns(4)
-            mc1.metric("Sandbox Expected MCP", f"₹{float(_mps.get('expected_mcp',0)):,.0f}/CCC", f"P10 ₹{float(_mps.get('p10',0)):,.0f} | P90 ₹{float(_mps.get('p90',0)):,.0f}")
+            mc1.metric("Sandbox Median Price (P50)", f"₹{float(_mps.get('p50',0)):,.0f}/CCC", f"P10 ₹{float(_mps.get('p10',0)):,.0f} | P90 ₹{float(_mps.get('p90',0)):,.0f}")
             mc2.metric("Sandbox Demand / Supply", f"{_mr['dem_tot']:,.0f}", f"Spot Supply: {_mr['sup_tot']:,.0f} CCC")
             mc3.metric("Your Net CCC (Sandbox)", f"{_mr['net_ccc']:+,.0f} CCC")
             mc4.metric("Your Est. Cashflow", f"₹{_mr['cf_cr']:+,.2f} Cr", f"Fill Rate: {float(_mps.get('mkt_fill_rate',1.0))*100:.1f}%")

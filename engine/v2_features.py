@@ -870,52 +870,50 @@ def compute_price_to_market_backward_check(
 
 
 def render_ccts_ticker_strip_html(ticker_data: dict) -> str:
-    """Return HTML for the sleek horizontal CCTS Last-Thursday ticker bar + 4 KPI cards."""
-    lp = ticker_data["last_price"]
-    mom = ticker_data["last_mom_pct"]
-    vol = ticker_data["last_volume_m"]
-    next_s = ticker_data["next_thu_str"]
-    days_a = ticker_data["days_away"]
-    f_lo = ticker_data["forward_low"]
-    f_hi = ticker_data["forward_high"]
-    status = ticker_data["status"]
-    badge = ticker_data["badge"]
-    mom_clr = "#10b981" if mom >= 0 else "#ef4444"
-    mom_arrow = "▲" if mom >= 0 else "▼"
+    """Return HTML for the 5-box CCTS illustrative clearing strip above the trading graph (28 Jan / ₹775)."""
+    status = ticker_data.get("status", "PREVIEW MODE")
     status_bg = "#064e3b" if status == "LIVE" else "#78350f"
     status_fg = "#6ee7b7" if status == "LIVE" else "#fde68a"
 
     return f"""
-<div style="background:linear-gradient(135deg,#0f172a 0%,#064e3b 100%); border:1.5px solid #047857; border-radius:14px; padding:16px 20px; margin-bottom:14px; color:#ffffff; box-shadow:0 6px 20px rgba(15,23,42,0.12);">
-  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid rgba(167,243,208,0.2); padding-bottom:10px; margin-bottom:12px;">
-    <div style="font-size:12.5px; font-weight:800; letter-spacing:0.8px; color:#6ee7b7; text-transform:uppercase;">
-      📈 CCTS Monthly Clearing Ticker (Last-Thursday Exchange Cycle)
+<style>
+.clic-tk-strip, .clic-tk-strip div, .clic-tk-strip span {{ color: #f8fafc !important; }}
+</style>
+<div class="clic-tk-strip" style="background:linear-gradient(135deg,#0f172a 0%,#064e3b 100%); border:1.5px solid #047857; border-radius:14px; padding:18px 22px; margin:10px 0 14px 0; box-shadow:0 6px 20px rgba(15,23,42,0.14);">
+  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid rgba(167,243,208,0.22); padding-bottom:10px; margin-bottom:14px;">
+    <div style="font-size:13.5px; font-weight:900; letter-spacing:0.8px; color:#6ee7b7 !important; text-transform:uppercase;">
+      📈 CCTS Monthly Clearing Snapshot (Last-Thursday Exchange Cycle)
     </div>
-    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <span style="font-size:11.5px; color:#cbd5e1;">{badge}</span>
-      <span style="background:{status_bg}; color:{status_fg}; border:1px solid rgba(255,255,255,0.2); font-size:11px; font-weight:900; padding:3px 10px; border-radius:999px; letter-spacing:0.6px;">{status}</span>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span style="font-size:12.5px; color:#e2e8f0 !important;">Illustrative Preview — Live Exchange Feed Activates on Market Launch</span>
+      <span style="background:{status_bg}; color:{status_fg} !important; border:1px solid rgba(255,255,255,0.25); font-size:11.5px; font-weight:900; padding:4px 12px; border-radius:999px; letter-spacing:0.6px;">{status}</span>
     </div>
   </div>
-  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px;">
-    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(167,243,208,0.18); border-radius:10px; padding:12px 14px;">
-      <div style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Last Settlement ({ticker_data['last_label']})</div>
-      <div style="font-size:22px; font-weight:900; color:#ffffff; margin:3px 0;">₹{lp:,.0f} <span style="font-size:12px; font-weight:600; color:#cbd5e1;">/ CCC</span></div>
-      <div style="font-size:12.5px; font-weight:800; color:{mom_clr};">{mom_arrow} {mom:+.1f}% MoM</div>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px;">
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(167,243,208,0.25); border-radius:10px; padding:14px 16px;">
+      <div style="font-size:12px; font-weight:800; color:#6ee7b7 !important; text-transform:uppercase;">Last Traded Price</div>
+      <div style="font-size:26px; font-weight:900; color:#ffffff !important; margin:4px 0;">₹775 <span style="font-size:13px; font-weight:600; color:#e2e8f0 !important;">/ CCC</span></div>
+      <div style="font-size:12.5px; color:#cbd5e1 !important;">Clearing Price (Illustrative)</div>
     </div>
-    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(167,243,208,0.18); border-radius:10px; padding:12px 14px;">
-      <div style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Last Traded Volume</div>
-      <div style="font-size:22px; font-weight:900; color:#ffffff; margin:3px 0;">{vol:.2f}M <span style="font-size:12px; font-weight:600; color:#cbd5e1;">CCCs</span></div>
-      <div style="font-size:12px; color:#cbd5e1;">Closed Double-Sided Auction</div>
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(167,243,208,0.25); border-radius:10px; padding:14px 16px;">
+      <div style="font-size:12px; font-weight:800; color:#6ee7b7 !important; text-transform:uppercase;">Last Traded Volume</div>
+      <div style="font-size:26px; font-weight:900; color:#ffffff !important; margin:4px 0;">—</div>
+      <div style="font-size:12.5px; color:#cbd5e1 !important;">Pending Exchange Launch</div>
     </div>
-    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(167,243,208,0.18); border-radius:10px; padding:12px 14px;">
-      <div style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Next Trading Session</div>
-      <div style="font-size:20px; font-weight:900; color:#6ee7b7; margin:3px 0;">{next_s}</div>
-      <div style="font-size:12px; font-weight:700; color:#fde68a;">Last Thursday • {days_a} Days Away</div>
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(167,243,208,0.25); border-radius:10px; padding:14px 16px;">
+      <div style="font-size:12px; font-weight:800; color:#6ee7b7 !important; text-transform:uppercase;">Last Clearing Date</div>
+      <div style="font-size:23px; font-weight:900; color:#ffffff !important; margin:6px 0;">28 Jan 2027</div>
+      <div style="font-size:12.5px; color:#cbd5e1 !important;">Last Thursday Session</div>
     </div>
-    <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(167,243,208,0.18); border-radius:10px; padding:12px 14px;">
-      <div style="font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Simulated Forward Range</div>
-      <div style="font-size:20px; font-weight:900; color:#ffffff; margin:3px 0;">₹{f_lo:,.0f} – ₹{f_hi:,.0f}</div>
-      <div style="font-size:12px; color:#cbd5e1;">Predicted Clearing Corridor</div>
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(167,243,208,0.25); border-radius:10px; padding:14px 16px;">
+      <div style="font-size:12px; font-weight:800; color:#6ee7b7 !important; text-transform:uppercase;">Next Trading Date</div>
+      <div style="font-size:23px; font-weight:900; color:#fde68a !important; margin:6px 0;">25 Feb 2027</div>
+      <div style="font-size:12.5px; color:#cbd5e1 !important;">Upcoming Last Thursday</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(167,243,208,0.25); border-radius:10px; padding:14px 16px;">
+      <div style="font-size:12px; font-weight:800; color:#6ee7b7 !important; text-transform:uppercase;">Climactio Prediction</div>
+      <div style="font-size:26px; font-weight:900; color:#ffffff !important; margin:4px 0;">—</div>
+      <div style="font-size:12.5px; color:#cbd5e1 !important;">Median (P50) Outlook</div>
     </div>
   </div>
 </div>
@@ -923,60 +921,8 @@ def render_ccts_ticker_strip_html(ticker_data: dict) -> str:
 
 
 def build_ccts_ticker_compact_fig(ticker_data: dict):
-    """Compact Plotly Last-Thursday settlement line + forward corridor for Public Dashboard."""
-    import plotly.graph_objects as go
-
-    df = ticker_data["monthly_df"].copy()
-    act = df[~df["is_forecast"]]
-    proj = df[df["is_forecast"]]
-
-    fig = go.Figure()
-    # Shaded predicted clearing corridor
-    fig.add_trace(go.Scatter(
-        x=pd.concat([df["label"], df["label"][::-1]]),
-        y=pd.concat([df["band_high"], df["band_low"][::-1]]),
-        fill="toself",
-        fillcolor="rgba(16, 185, 129, 0.12)",
-        line=dict(color="rgba(255,255,255,0)"),
-        hoverinfo="skip",
-        name="Predicted Clearing Corridor",
-    ))
-    # Actual / illustrative Last-Thursday settlement line
-    fig.add_trace(go.Scatter(
-        x=act["label"],
-        y=act["price_inr"],
-        mode="lines+markers",
-        name="Last-Thursday Settlement",
-        line=dict(color="#047857", width=3),
-        marker=dict(size=9, color="#10b981", line=dict(width=2, color="#ffffff")),
-        customdata=np.stack([act["date"], act["mom_pct"], act["volume_m"]], axis=-1),
-        hovertemplate="<b>%{x}</b> (%{customdata[0]})<br>Settlement: <b>₹%{y:,.0f}/CCC</b><br>MoM: %{customdata[1]:+.1f}%<br>Volume: %{customdata[2]:.2f}M CCCs<extra></extra>",
-    ))
-    # Connector to upcoming forecast session
-    if not proj.empty and not act.empty:
-        conn_x = [act["label"].iloc[-1], proj["label"].iloc[0]]
-        conn_y = [act["price_inr"].iloc[-1], proj["price_inr"].iloc[0]]
-        fig.add_trace(go.Scatter(
-            x=conn_x, y=conn_y,
-            mode="lines+markers",
-            name="Upcoming Session Projection",
-            line=dict(color="#0284c7", width=2.5, dash="dot"),
-            marker=dict(size=10, color="#0284c7", symbol="diamond"),
-            hovertemplate="<b>%{x}</b><br>Projected Mid: <b>₹%{y:,.0f}/CCC</b><extra></extra>",
-        ))
-
-    fig.update_layout(
-        title="2027 CCTS Market Price Trend — Last-Thursday Sessions (Illustrative / Predicted)",
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(248,250,252,0.75)",
-        font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=13),
-        yaxis=dict(title="Price (₹ / CCC)", gridcolor="rgba(148,163,184,0.22)", tickprefix="₹"),
-        xaxis=dict(title="2027 Last-Thursday Trading Dates (DD MMM)", showgrid=False),
-        height=320,
-        margin=dict(t=44, b=36, l=55, r=20),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-    )
-    return fig
+    """Upgraded dual-panel Plotly Price + Volume chart for Public Dashboard (bold, large dates & ticks)."""
+    return build_ccts_ticker_expanded_fig(ticker_data, view_mode="12-Month View", macc_breakeven_inr=None)
 
 
 def build_ccts_ticker_expanded_fig(ticker_data: dict, view_mode: str = "12-Month View", macc_breakeven_inr: Optional[float] = None):
@@ -1045,15 +991,26 @@ def build_ccts_ticker_expanded_fig(ticker_data: dict, view_mode: str = "12-Month
     ), row=2, col=1)
 
     fig.update_layout(
-        title=f"CCTS Monthly Settlement & Volume — {view_mode}",
+        title=dict(text=f"<b>CCTS Monthly Settlement & Volume — {view_mode} (Illustrative / Predicted 2027)</b>", font=dict(size=16, color="#0f172a")),
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(248,250,252,0.65)",
-        font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=12),
-        height=470,
-        margin=dict(t=45, b=25, l=55, r=20),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        plot_bgcolor="rgba(248,250,252,0.75)",
+        font=dict(family="Plus Jakarta Sans, sans-serif", color="#0f172a", size=14),
+        height=490,
+        margin=dict(t=64, b=38, l=68, r=24),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, font=dict(size=13, color="#0f172a")),
     )
-    fig.update_yaxes(title_text="Price (₹/CCC)", gridcolor="rgba(148,163,184,0.22)", tickprefix="₹", row=1, col=1)
-    fig.update_yaxes(title_text="Vol (M)", gridcolor="rgba(148,163,184,0.18)", row=2, col=1)
-    fig.update_xaxes(showgrid=False, row=2, col=1)
+    fig.update_yaxes(
+        title=dict(text="<b>Price (₹/CCC)</b>", font=dict(size=13.5, color="#0f172a")),
+        tickfont=dict(size=13, color="#0f172a"),
+        gridcolor="rgba(148,163,184,0.28)", tickprefix="₹", row=1, col=1,
+    )
+    fig.update_yaxes(
+        title=dict(text="<b>Vol (M)</b>", font=dict(size=13.5, color="#0f172a")),
+        tickfont=dict(size=13, color="#0f172a"),
+        gridcolor="rgba(148,163,184,0.22)", row=2, col=1,
+    )
+    fig.update_xaxes(
+        tickfont=dict(size=13.5, color="#0f172a"),
+        showgrid=False, row=2, col=1,
+    )
     return fig
