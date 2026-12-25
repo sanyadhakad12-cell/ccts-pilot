@@ -2732,7 +2732,6 @@ if _ss("role") == "corp":
         render_marquee_ticker_html(_corp_tk_data, DEFAULT_PRICE_FLOOR, DEFAULT_PRICE_CAP, _live_mcp_hdr, _corp_reg_hl),
         unsafe_allow_html=True,
     )
-    st.markdown(render_ccts_ticker_strip_html(_corp_tk_data), unsafe_allow_html=True)
 
     from engine.data_pipeline import load_main_sheet_from_excel, add_sector_column, apply_sidebar_adjustments
     from engine.macc_cbam import load_macc, get_sector_emissions_mtco2, compute_plant_macc_table, get_marginal_abatement_cap, compute_cbam_liability
